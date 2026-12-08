@@ -4,6 +4,7 @@ import { listContent } from "@/lib/content";
 import { serialize } from "@/lib/public-content";
 import { siteForPage } from "@/lib/site-settings";
 export const dynamic = "force-dynamic";
+export const metadata = { alternates: { canonical: "/" } };
 const empty = { data: [], total: 0, current: 1, pageSize: 10, pages: 0 };
 export default async function Home() {
   const [posts, notes, dynamics] = await Promise.allSettled([

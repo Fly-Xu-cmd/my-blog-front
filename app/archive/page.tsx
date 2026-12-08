@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import { publicPath } from '@/lib/seo';
 import { shanghaiDate } from '@/lib/markdown';
 import Link from 'next/link';
 export const dynamic = 'force-dynamic';
@@ -27,8 +28,8 @@ export default async function Archive({
     }),
   ]);
   const all = [
-    ...posts.map((p) => ({ ...p, url: '/posts/' + p.slug })),
-    ...notes.map((p) => ({ ...p, url: '/notes/' + p.slug })),
+    ...posts.map((p) => ({ ...p, url: publicPath('post', p.slug) })),
+    ...notes.map((p) => ({ ...p, url: publicPath('note', p.slug) })),
   ].sort((a, b) => +(b.publishedAt ?? 0) - +(a.publishedAt ?? 0) || a.url.localeCompare(b.url));
   const rows = all.slice((page - 1) * 50, page * 50);
   return (

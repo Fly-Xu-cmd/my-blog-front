@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
-import { publicContent } from '@/lib/public-content';
-import { absoluteUrl, articleOpenGraph, extractDescription } from '@/lib/seo';
+import { publicArticle } from '@/lib/public-content';
+import { absoluteUrl, articleOpenGraph, extractDescription, publicPath } from '@/lib/seo';
 import { safeJson } from '@/lib/markdown';
 import Article from '@/components/Article';
 import { siteForPage } from '@/lib/site-settings';
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const key = (await params).slug;
-  const data = await publicContent('note', key);
+  const data = await publicArticle('note', (await params).slug);
   const site = await siteForPage();
   return {
     title: data.title || '笔记',
@@ -16,16 +15,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ...articleOpenGraph(
       data.title || '笔记',
       data.excerpt || extractDescription(data.content),
-      absoluteUrl('/notes/' + key),
+      absoluteUrl(publicPath('note', data.slug)),
       'cover' in data ? data.cover : undefined,
       site.name,
     ),
   };
 }
 export default async function Page({ params }: Props) {
-  const key = (await params).slug;
-  const data = await publicContent('note', key);
-  const url = '/notes/' + key;
+  const data = await publicArticle('note', (await params).slug);
+  const url = publicPath('note', data.slug);
   const site = await siteForPage();
   const structured = {
     '@context': 'https://schema.org',

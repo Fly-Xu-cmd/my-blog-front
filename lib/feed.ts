@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { absoluteUrl } from "@/lib/seo";
+import { absoluteUrl, publicPath } from "@/lib/seo";
 
 export interface FeedEntry {
   title: string;
@@ -7,6 +7,7 @@ export interface FeedEntry {
   publishedAt: Date | null;
   path: string;
   url: string;
+  guid: string;
   kind: "post" | "note";
 }
 
@@ -26,12 +27,15 @@ export async function readFeedEntries(): Promise<FeedEntry[]> {
     ...posts.map((p) => ({
       ...p,
       kind: "post" as const,
-      path: "/posts/" + p.slug,
+      path: publicPath("post", p.slug),
+      // Keep the legacy RSS item identity so URL normalization does not republish it.
+      guid: absoluteUrl("/posts/" + p.slug),
     })),
     ...notes.map((p) => ({
       ...p,
       kind: "note" as const,
-      path: "/notes/" + p.slug,
+      path: publicPath("note", p.slug),
+      guid: absoluteUrl("/notes/" + p.slug),
     })),
   ]
     .map((p) => ({ ...p, url: absoluteUrl(p.path) }))

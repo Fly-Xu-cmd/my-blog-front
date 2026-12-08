@@ -1,18 +1,16 @@
+import type { Metadata } from 'next';
+import { cache } from 'react';
+import { publicPath } from '@/lib/seo';
 import { prisma } from '@/lib/prisma';
 import { listContent } from '@/lib/content';
-import { serialize } from '@/lib/public-content';
+import { decodePageSegment, serialize } from '@/lib/public-content';
 import PublicList from '@/components/PublicList';
 import { notFound } from 'next/navigation';
 export const dynamic = 'force-dynamic';
-export default async function TagPage({ params }: { params: Promise<{ tag: string }> }) {
-  const { tag: encodedTag } = await params;
-  let tag: string;
-  try {
-    tag = decodeURIComponent(encodedTag);
-  } catch {
-    notFound();
-  }
+type Props = { params: Promise<{ tag: string }> };
+const readTag = cache(async (tag: string) => {
   const visible = await prisma.tag.findFirst({
+    select: { name: true },
     where: {
       name: tag,
       OR: [
@@ -22,6 +20,20 @@ export default async function TagPage({ params }: { params: Promise<{ tag: strin
     },
   });
   if (!visible) notFound();
+  return visible.name;
+});
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const tag = await readTag(decodePageSegment((await params).tag));
+  return {
+    title: `#${tag}`,
+    description: `围绕 ${tag} 的公开文章与笔记。`,
+    alternates: { canonical: publicPath('tag', tag) },
+  };
+}
+
+export default async function TagPage({ params }: Props) {
+  const tag = await readTag(decodePageSegment((await params).tag));
   const p = new URLSearchParams({ tags: tag });
   const [posts, notes] = await Promise.all([listContent('post', p), listContent('note', p)]);
   return (

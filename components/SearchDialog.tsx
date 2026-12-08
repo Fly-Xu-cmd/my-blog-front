@@ -15,12 +15,12 @@ import { Search } from "lucide-react";
 import type { SearchHit, SearchResult, SearchType } from "@/lib/search";
 import { trackInteraction } from "@/lib/interaction-client";
 import { literalMatches } from "@/lib/text-match";
+import { publicPath } from "@/lib/seo";
 const labels = { post: "文章", TECH: "技术笔记", ESSAY: "随笔" };
 const groupOf = (hit: SearchHit) =>
   hit.kind === "post" ? "post" : hit.noteKind === "ESSAY" ? "ESSAY" : "TECH";
 const hrefOf = (hit: SearchHit, query: string) =>
-  (hit.kind === "post" ? "/posts/" : "/notes/") +
-  hit.slug +
+  publicPath(hit.kind, hit.slug) +
   "?highlight=" +
   encodeURIComponent(query) +
   "#search-" +

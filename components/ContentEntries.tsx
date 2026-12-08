@@ -2,6 +2,7 @@ import Link from 'next/link';
 import CdnImage from './CdnImage';
 import { ArrowUpRight } from 'lucide-react';
 import { shanghaiDate } from '@/lib/markdown';
+import { publicPath } from '@/lib/seo';
 
 export type Summary = {
   id: number;
@@ -27,7 +28,7 @@ export type Resource = 'post' | 'note' | 'dynamic';
 export const entryUrl = (item: Summary, resource: Resource = 'post') =>
   resource === 'dynamic'
     ? '/status/' + item.id
-    : (resource === 'post' ? '/posts/' : '/notes/') + item.slug;
+    : publicPath(resource, item.slug ?? '');
 export const entryDate = (item: Summary) => item.publishedAt ?? item.createdAt;
 export const entryMonth = (item: Summary) => {
   const [year, month] = shanghaiDate(entryDate(item)).split('/');
@@ -38,7 +39,7 @@ function Topics({ item }: { item: Summary }) {
     <div className="editorial-topics">
       {item.category && <span>{item.category.name}</span>}
       {item.tags?.slice(0, 3).map((tag) => (
-        <Link key={tag} href={'/tags/' + encodeURIComponent(tag)}>
+        <Link key={tag} href={publicPath('tag', tag)}>
           #{tag}
         </Link>
       ))}
@@ -96,10 +97,10 @@ export function FeaturedArticle({
             <aside className={'editorial-series' + (item.cover ? ' below-cover' : '')}>
               <span className="editorial-eyebrow">阅读系列</span>
               <h3>
-                <Link href={'/series/' + series.slug}>{series.name}</Link>
+                <Link href={publicPath('series', series.slug)}>{series.name}</Link>
               </h3>
               <p>{series.description || '按顺序阅读这一组文章。'}</p>
-              <Link href={'/series/' + series.slug} className="editorial-read-link">
+              <Link href={publicPath('series', series.slug)} className="editorial-read-link">
                 查看系列 <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             </aside>

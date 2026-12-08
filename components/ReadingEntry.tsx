@@ -1,3 +1,4 @@
+import { publicPath } from "@/lib/seo";
 import Link from "next/link";
 import { FeaturedArticle } from "./ContentEntries";
 import { publicReading } from "@/lib/reading-entry";
@@ -43,7 +44,7 @@ export default async function ReadingEntry() {
               {reading.starts.map((post) => (
                 <li key={post.id}>
                   <Link
-                    href={"/posts/" + post.slug}
+                    href={publicPath("post", post.slug)}
                     data-interaction="start_click"
                     data-target={"post:" + post.id}
                   >
@@ -61,7 +62,7 @@ export default async function ReadingEntry() {
               {reading.series.map((series) => (
                 <li key={series.id}>
                   <Link
-                    href={"/series/" + series.slug}
+                    href={publicPath("series", series.slug)}
                     data-interaction="series_click"
                     data-target={"series:" + series.id}
                   >

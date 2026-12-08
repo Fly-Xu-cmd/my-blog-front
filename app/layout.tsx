@@ -46,7 +46,6 @@ export async function generateMetadata(): Promise<Metadata> {
       "Next.js",
     ],
     applicationName: SITE_NAME,
-    alternates: { canonical: "/" },
     openGraph: {
       title: `${SITE_NAME} - 技术博客`,
       description: SITE_DESCRIPTION,
