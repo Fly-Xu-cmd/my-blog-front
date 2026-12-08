@@ -1,3 +1,4 @@
+import { publicPath } from "@/lib/seo";
 import Link from "next/link";
 import Markdown from "./Markdown";
 import ReadingTools from "./ReadingTools";
@@ -110,7 +111,7 @@ export default async function Article({
             {data.tags?.map((tag) => (
               <Link
                 className="text-cyan-600"
-                href={"/tags/" + encodeURIComponent(tag)}
+                href={publicPath("tag", tag)}
                 key={tag}
               >
                 #{tag}
@@ -126,7 +127,7 @@ export default async function Article({
               <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
                 <Link
                   className="min-w-0 max-w-full text-sm text-gray-500 dark:text-gray-400 [overflow-wrap:anywhere] hover:text-cyan-600 dark:hover:text-cyan-400"
-                  href={"/series/" + series.slug}
+                  href={publicPath("series", series.slug)}
                 >
                   <span className="underline decoration-gray-400/60 underline-offset-4">
                     {series.name}
@@ -143,7 +144,7 @@ export default async function Article({
                     {previous && (
                       <Link
                         className="min-w-0 max-w-full flex items-baseline gap-2 hover:text-cyan-600 dark:hover:text-cyan-400"
-                        href={"/posts/" + previous.slug}
+                        href={publicPath("post", previous.slug)}
                       >
                         <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400">
                           上一篇
@@ -156,7 +157,7 @@ export default async function Article({
                     {next && (
                       <Link
                         className="min-w-0 max-w-full flex items-baseline justify-end gap-2 text-right hover:text-cyan-600 dark:hover:text-cyan-400"
-                        href={"/posts/" + next.slug}
+                        href={publicPath("post", next.slug)}
                       >
                         <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400">
                           下一篇
@@ -184,7 +185,7 @@ export default async function Article({
                     >
                       <Link
                         className="hover:text-cyan-600 dark:hover:text-cyan-400"
-                        href={"/posts/" + p.slug}
+                        href={publicPath("post", p.slug)}
                       >
                         {p.title}
                       </Link>

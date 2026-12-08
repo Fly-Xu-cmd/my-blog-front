@@ -28,6 +28,18 @@ export function absoluteUrl(path: string = '/'): string {
   return `${getSiteUrl()}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
+/** Build the public URL from a stored slug or tag name, never from request text. */
+export function publicPath(
+  kind: 'post' | 'note' | 'series' | 'tag',
+  segment: string,
+): string {
+  const prefix = { post: '/posts/', note: '/notes/', series: '/series/', tag: '/tags/' };
+  const encoded = encodeURIComponent(segment).replace(/[!'()*]/g, (char) =>
+    '%' + char.charCodeAt(0).toString(16).toUpperCase(),
+  );
+  return prefix[kind] + encoded;
+}
+
 /**
  * 构造页面 title 文本，站点后缀由根布局统一添加
  * @param pageName 页面名（如"全部博客"）

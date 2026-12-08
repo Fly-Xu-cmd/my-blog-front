@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
-import { absoluteUrl } from '@/lib/seo';
+import { absoluteUrl, publicPath } from '@/lib/seo';
 
 // 运行时生成（CI 构建环境无数据库连接）
 export const dynamic = 'force-dynamic';
@@ -52,16 +52,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     return [
       ...staticEntries,
-      ...series.map((s) => ({ url: absoluteUrl('/series/' + s.slug), lastModified: s.updatedAt })),
-      ...tags.map((t) => ({ url: absoluteUrl('/tags/' + encodeURIComponent(t.name)) })),
+      ...series.map((s) => ({ url: absoluteUrl(publicPath('series', s.slug)), lastModified: s.updatedAt })),
+      ...tags.map((t) => ({ url: absoluteUrl(publicPath('tag', t.name)) })),
       ...posts.map((p) => ({
-        url: absoluteUrl(`/posts/${p.slug}`),
+        url: absoluteUrl(publicPath('post', p.slug)),
         lastModified: p.updatedAt,
         changeFrequency: 'weekly' as const,
         priority: 0.8,
       })),
       ...notes.map((n) => ({
-        url: absoluteUrl(`/notes/${n.slug}`),
+        url: absoluteUrl(publicPath('note', n.slug)),
         lastModified: n.updatedAt,
         changeFrequency: 'weekly' as const,
         priority: 0.7,

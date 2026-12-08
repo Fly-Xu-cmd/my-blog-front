@@ -1,3 +1,4 @@
+import { publicPath } from '@/lib/seo';
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { SiteFields } from "@/lib/site-default";
@@ -44,11 +45,11 @@ export default function HomeFeed({
           <aside className="editorial-series">
             <span className="editorial-eyebrow">阅读系列</span>
             <h2>
-              <Link href={"/series/" + series.slug}>{series.name}</Link>
+              <Link href={publicPath("series", series.slug)}>{series.name}</Link>
             </h2>
             <p>{series.description || "按顺序阅读这一组文章。"}</p>
             <Link
-              href={"/series/" + series.slug}
+              href={publicPath("series", series.slug)}
               className="editorial-read-link"
             >
               查看系列 <ArrowUpRight size={15} aria-hidden="true" />

@@ -19,7 +19,7 @@ export async function GET() {
           '</title><link>' +
           xml(p.url) +
           '</link><guid>' +
-          xml(p.url) +
+          xml(p.guid) +
           '</guid><description>' +
           xml(p.excerpt ?? '') +
           '</description>' +
