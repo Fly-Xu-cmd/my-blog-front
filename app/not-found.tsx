@@ -10,43 +10,41 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/**
- * 全局 404 未找到页面
- * 提供友好的错误提示和返回首页/导航链接
- */
+const actionClass =
+  "inline-flex min-h-11 items-center justify-center rounded-full px-6 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--editorial-accent)";
+
 export default function NotFound() {
   return (
-    <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 py-20">
-      <div className="text-center">
-        {/* 404 数字 */}
-        <h1 className="text-8xl md:text-9xl font-black bg-gradient-to-r from-cyan-500 to-violet-500 bg-clip-text text-transparent mb-4">
+    <main className="grid min-w-0 flex-1 place-items-center px-5 py-12 text-center sm:py-16">
+      <div className="w-full max-w-md">
+        <p
+          aria-hidden="true"
+          className="inline-block bg-linear-to-r from-cyan-600 via-brand-500 to-violet-600 bg-clip-text text-[clamp(5.5rem,13vw,8rem)] leading-none font-black tracking-tight text-transparent dark:from-cyan-300 dark:via-brand-400 dark:to-violet-400 forced-colors:text-[CanvasText]"
+        >
           404
+        </p>
+        <h1 className="mt-4 text-2xl font-bold text-(--editorial-ink) sm:text-3xl">
+          <span className="sr-only">404：</span>页面走丢了
         </h1>
-
-        {/* 错误信息 */}
-        <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-4">
-          页面走丢了
-        </h2>
-        <p className="text-gray-500 dark:text-white/50 mb-8 max-w-md mx-auto">
-          抱歉，您访问的页面不存在或已被移除。可能是链接输入错误，或者该内容已被作者删除。
+        <p className="mt-3 text-base leading-7 text-balance text-(--editorial-muted)">
+          链接可能有误，或页面已被移走。
         </p>
 
-        {/* 操作按钮 */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
             href="/"
-            className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-gradient-to-r from-cyan-500 to-violet-500 text-white font-semibold hover:shadow-lg hover:shadow-cyan-500/25 transition-all duration-300 hover:-translate-y-0.5"
+            className={`${actionClass} bg-brand-700 text-white hover:bg-brand-800 dark:bg-brand-300 dark:text-slate-950 dark:hover:bg-brand-200`}
           >
             返回首页
           </Link>
           <Link
             href="/allBlogs"
-            className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-white/70 font-semibold hover:bg-gray-200 dark:hover:bg-white/20 transition-all duration-300"
+            className={`${actionClass} border border-(--editorial-line) text-(--editorial-ink) hover:border-(--editorial-accent) hover:text-(--editorial-accent)`}
           >
             浏览博客
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
