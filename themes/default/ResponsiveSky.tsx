@@ -11,9 +11,8 @@ export interface SkyMeteor {
 }
 
 const excluded =
-  'a,button,input,textarea,select,label,summary,form,details,nav,header,footer,[role="button"],[role="link"],[role="combobox"],[role="dialog"],[contenteditable],[data-scene-no-interaction],.ant-select,.ant-popover,.ant-dropdown,.ant-modal,.ant-drawer,.ant-pagination';
-const overlays =
-  ".ant-popover,.ant-select-dropdown,.ant-dropdown,.ant-modal,.ant-drawer-open,dialog[open]";
+  'a,button,input,textarea,select,label,summary,form,details,nav,header,footer,[role="button"],[role="link"],[role="combobox"],[role="dialog"],[contenteditable],[data-scene-no-interaction],[data-ui-overlay]';
+const overlays = "[data-ui-overlay],dialog[open]";
 
 function hitsText(target: Element, x: number, y: number) {
   const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
@@ -147,7 +146,7 @@ export default function ResponsiveSky({
       if (!event.relatedTarget && event.pointerType !== "touch") reset();
     };
     window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("pointerdown", down, { passive: true });
+    window.addEventListener("pointerdown", down, { passive: true, capture: true });
     window.addEventListener("pointercancel", reset);
     window.addEventListener("pointerout", out);
     window.addEventListener("blur", reset);
@@ -156,7 +155,7 @@ export default function ResponsiveSky({
     return () => {
       reset();
       window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointerdown", down, true);
       window.removeEventListener("pointercancel", reset);
       window.removeEventListener("pointerout", out);
       window.removeEventListener("blur", reset);

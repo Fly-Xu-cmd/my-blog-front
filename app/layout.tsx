@@ -6,7 +6,6 @@ import { siteThemeId } from "@/themes/selection";
 import { bootstrapScript } from "@/themes/core/preference";
 import "../public/icon/iconfont.css";
 import ThemeProvider from "@/themes/core/ThemeProvider";
-import AntdStyleRegistry from "@/components/AntdStyleRegistry";
 import Background from "@/themes/core/Background";
 import Header from "@/components/Header";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
@@ -106,25 +105,23 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: bootstrapScript }} />
       </head>
       <body className="font-sans antialiased w-full">
-        <AntdStyleRegistry>
-          <ThemeProvider>
-            <SiteConfig value={site}>
-              <Background />
-              <AnalyticsTracker />
-              <InteractionTracker />
-              <div className="relative w-full flex flex-col min-h-screen">
-                <Header />
-                <div className="w-full flex flex-1">{children}</div>
-                <Footer />
-              </div>
-              {/* WebSite 结构化数据（JSON-LD） */}
-              <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: safeJson(websiteJsonLd) }}
-              />
-            </SiteConfig>
-          </ThemeProvider>
-        </AntdStyleRegistry>
+        <ThemeProvider>
+          <SiteConfig value={site}>
+            <Background />
+            <AnalyticsTracker />
+            <InteractionTracker />
+            <div className="relative isolate w-full flex flex-col min-h-screen">
+              <Header />
+              <div className="w-full flex flex-1">{children}</div>
+              <Footer />
+            </div>
+            {/* WebSite 结构化数据（JSON-LD） */}
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: safeJson(websiteJsonLd) }}
+            />
+          </SiteConfig>
+        </ThemeProvider>
       </body>
     </html>
   );

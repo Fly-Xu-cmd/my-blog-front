@@ -1,7 +1,13 @@
 "use client";
 import { useRef } from "react";
 import { Moon, Sun, Monitor } from "lucide-react";
-import { Button, Dropdown } from "antd";
+import { Button } from "./ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 import { useTheme } from "@/themes/core/ThemeProvider";
 import type { ModePreference } from "@/themes/core/types";
 
@@ -20,19 +26,6 @@ export default function ThemeToggle() {
   const { preference, setPreference } = useTheme();
   const btnRef = useRef<HTMLButtonElement>(null);
 
-  const items = options.map((o) => ({
-    key: o.key,
-    label: (
-      <div className="flex items-center gap-2">
-        {o.icon}
-        <span>{o.label}</span>
-        {o.key === preference && (
-          <span className="ml-auto text-(--color-primary)">✓</span>
-        )}
-      </div>
-    ),
-  }));
-
   /**
    * 获取按钮中心在视口中的坐标，作为动画扩散原点
    */
@@ -46,32 +39,43 @@ export default function ThemeToggle() {
   };
 
   return (
-    <Dropdown
-      menu={{
-        items,
-        selectable: true,
-        selectedKeys: [preference],
-        onClick: ({ key }) => setPreference(key as ModePreference, getOrigin()),
-      }}
-      trigger={["click"]}
-      placement="bottom"
-      getPopupContainer={() => document.body}
-      overlayStyle={{ marginTop: 8 }}
-    >
-      <Button
-        type="text"
-        shape="circle"
-        icon={
-          <span className="theme-toggle-symbol" aria-hidden="true">
-            <Sun size={16} className="theme-icon-light" />
-            <Moon size={16} className="theme-icon-dark" />
-            <Monitor size={16} className="theme-icon-system" />
-          </span>
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            size="icon"
+            ref={btnRef}
+            aria-label="切换主题"
+            className="theme-toggle"
+          />
         }
-        ref={btnRef}
-        aria-label="切换主题"
-        className="theme-toggle flex h-9 w-9 items-center justify-center rounded-full transition-colors"
-      />
-    </Dropdown>
+      >
+        <span className="theme-toggle-symbol" aria-hidden="true">
+          <Sun size={16} className="theme-icon-light" />
+          <Moon size={16} className="theme-icon-dark" />
+          <Monitor size={16} className="theme-icon-system" />
+        </span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="center" sideOffset={8}>
+        {options.map(({ key, icon, label }) => (
+          <DropdownMenuItem
+            key={key}
+            aria-current={preference === key ? "true" : undefined}
+            onClick={() => setPreference(key, getOrigin())}
+          >
+            {icon}
+            {label}
+            {preference === key && (
+              <span
+                aria-hidden="true"
+                className="ml-auto text-(--color-primary)"
+              >
+                ✓
+              </span>
+            )}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

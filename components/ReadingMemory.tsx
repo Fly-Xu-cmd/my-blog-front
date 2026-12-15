@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Button } from "antd";
+import { Button } from "./ui/button";
 import {
   isHistoryNavigation,
   readPositions,
@@ -146,8 +146,8 @@ export default function ReadingMemory({
     <div className="reading-resume-notice" role="status">
       已恢复上次阅读位置
       <Button
-        type="link"
-        size="small"
+        variant="link"
+        size="sm"
         onClick={() => {
           setRestored(false);
           window.scrollTo({ top: 0, behavior: "instant" });

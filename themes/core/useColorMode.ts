@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { readControlTheme } from "./antd";
 import {
   modeKey,
   modeQuery,
@@ -14,13 +13,14 @@ import type { ColorMode, ModePreference } from "./types";
 interface Appearance {
   preference: ModePreference;
   mode: ColorMode;
-  controls?: ReturnType<typeof readControlTheme>;
+  ready: boolean;
 }
 
 export function useColorMode() {
   const [appearance, setAppearance] = useState<Appearance>({
     preference: "system",
     mode: "light",
+    ready: false,
   });
   const pending = useRef(0);
 
@@ -29,7 +29,7 @@ export function useColorMode() {
     const mode = resolveMode(preference);
     root.dataset.themePreference = preference;
     root.dataset.mode = mode;
-    setAppearance({ preference, mode, controls: readControlTheme(root) });
+    setAppearance({ preference, mode, ready: true });
   }
 
   useEffect(() => {
@@ -73,5 +73,5 @@ export function useColorMode() {
     else revealMode(commit, origin);
   }
 
-  return { ...appearance, ready: !!appearance.controls, setPreference };
+  return { ...appearance, setPreference };
 }

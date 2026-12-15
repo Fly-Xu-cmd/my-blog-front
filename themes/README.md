@@ -17,7 +17,13 @@
 | `--duration-*`、`--ease-*` | 链接、控件、入场、主题扩散与搜索定位；搜索高亮和清理共用 `--duration-search`（s 或 ms） |
 | `--glow-*`、`--sky-*`、`--meteor-*` | 静态与动态光晕共用色板，星空底图、星点、闪烁和流星拖尾 |
 
-`core/antd.ts` 在恢复偏好和应用模式时读取根变量，`core/controls.css` 负责脚本加载前的控件外观。控件字号、圆角使用 px 或 rem，字重使用数值。Mermaid 由 `core/mermaid.ts` 将主题色映射到图表，切换模式时重绘。传给第三方调色算法的基础色使用具体色值（优先十六进制），避免直接传入 `color-mix()` 等表达式。调试时先在根节点覆盖变量，再切换模式验证第三方组件。
+## 前台组件
+
+`components.json` 选择 shadcn/ui 的 `base-nova` 风格。弹窗、菜单、浮层、提示和可搜索选择器取自 [shadcn/ui Base UI 组件](https://ui.shadcn.com/docs/components/base/dialog)，源码在 `components/ui/`，按需保留组合接口，保留上游 MIT 许可。移动导航使用右侧 Dialog，反馈通知使用 Base UI Toast。按钮、输入框、分页和分段单选使用原生 HTML 封装，订阅指南使用 `details`。
+
+业务组件从 `components/ui` 导入。控件通过 Tailwind 和 `core/controls.css` 的组件层直接使用根变量，包括挂在 body 上的弹层。交互弹层标记 `data-ui-overlay`，便于首页背景识别外部点击。应用外壳使用独立堆叠上下文，避免导航盖住弹层。新增组件时沿用现有主题变量、Lucide 图标和 `lib/utils.ts` 的 `cn`，避免引入第二套主题或交互库。
+
+Mermaid 由 `core/mermaid.ts` 读取具体色值（优先十六进制），切换明暗模式时重绘。普通控件直接响应 CSS 变量覆盖，不需要切换模式。
 
 ## 背景加载
 

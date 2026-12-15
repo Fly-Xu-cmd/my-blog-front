@@ -35,11 +35,8 @@ test("one theme override reaches the article, diagram and portal controls", asyn
   );
   await expect(node).toHaveCSS("fill", "rgb(105, 66, 131)");
   await page.getByRole("button", { name: "搜索", exact: true }).click();
-  await expect(page.locator(".ant-modal-content")).toHaveCSS(
-    "border-radius",
-    "20px",
-  );
-  await expect(page.locator(".ant-modal-mask")).toHaveCSS(
+  await expect(page.getByRole("dialog")).toHaveCSS("border-radius", "20px");
+  await expect(page.locator('[data-slot="dialog-overlay"]')).toHaveCSS(
     "background-color",
     "rgba(32, 10, 44, 0.65)",
   );
@@ -149,10 +146,12 @@ test("dark notes controls use the same colors before and after hydration", async
       const style = (selector: string, pseudo?: string) =>
         getComputedStyle(document.querySelector(selector)!, pseudo);
       return {
-        selected: style(".ant-segmented-item-selected").backgroundColor,
-        radius: style(".ant-segmented-item-selected").borderRadius,
+        selected: style(".editorial-note-types input:checked + span")
+          .backgroundColor,
+        radius: style(".editorial-note-types input:checked + span")
+          .borderRadius,
         font: style(".editorial-search input").fontFamily,
-        text: style(".ant-segmented-item-selected").color,
+        text: style(".editorial-note-types input:checked + span").color,
         placeholder: style(".editorial-search input", "::placeholder").color,
         search: style('header button[aria-label="搜索"]').color,
         header: style("header").backgroundColor,

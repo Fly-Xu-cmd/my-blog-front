@@ -116,8 +116,9 @@ test('home popup dismissal and text selection consume clicks before the sky', as
   const box = await page.locator('[data-scene-entry]').boundingBox();
   const point = { x: box!.x + box!.width - 8, y: box!.y + box!.height - 8 };
   await page.getByRole('button', { name: '切换主题' }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
   await page.mouse.click(point.x, point.y);
-  await expect(page.locator('.ant-dropdown')).toBeHidden();
+  await expect(page.getByRole('menu')).toBeHidden();
   await expect(page.locator('.meteor')).toHaveCount(0);
   await page.evaluate(() => {
     const range = document.createRange(); range.selectNodeContents(document.querySelector('h1')!);
@@ -444,11 +445,11 @@ test('editorial indexes retain covers, note filters and recoverable search failu
 
   await page.goto('/notes');
   await page.getByRole('textbox', { name: '搜索标题或正文' }).fill('E2E');
-  await page.locator('.ant-segmented-item-label').getByText('生活随笔', { exact: true }).click();
+  await page.getByRole('radiogroup', { name: '笔记类型' }).getByText('生活随笔', { exact: true }).click();
   await expect(page.getByRole('radio', { name: '生活随笔', exact: true })).toBeChecked();
   await expect(page.locator('.editorial-note-row')).toHaveCount(1);
   await expect(page.locator('.editorial-note-row')).toContainText('E2E Note');
-  await page.locator('.ant-segmented-item-label').getByText('技术笔记', { exact: true }).click();
+  await page.getByRole('radiogroup', { name: '笔记类型' }).getByText('技术笔记', { exact: true }).click();
   await expect(page.getByRole('radio', { name: '技术笔记', exact: true })).toBeChecked();
   await expect(page.locator('.editorial-note-row')).toHaveCount(1);
   await expect(page.locator('.editorial-note-row')).toContainText('E2E Technical Note');
@@ -463,8 +464,9 @@ test('editorial indexes retain covers, note filters and recoverable search failu
   await expect(serverPage.getByRole('heading', { name: '最近动态', exact: true })).toBeVisible();
   await expect(serverPage.locator('.editorial-feature-cover img')).toBeVisible();
   await serverPage.goto('/notes');
-  await expect(serverPage.locator('style[data-antd-ssr]').first()).toBeAttached();
-  await expect(serverPage.locator('.ant-segmented-group')).toHaveCSS('display', 'flex');
-  await expect(serverPage.locator('.ant-segmented-item-input').first()).toHaveCSS('opacity', '0');
+  const types = serverPage.getByRole('radiogroup', { name: '笔记类型' });
+  await expect(types).toHaveCSS('display', 'flex');
+  await expect(types.getByRole('radio', { name: '全部笔记' })).toBeChecked();
+  await expect(types.getByText('全部笔记')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await context.close();
 });

@@ -1,10 +1,8 @@
 "use client";
 import { createContext, useContext, type ReactNode } from "react";
-import { App, ConfigProvider, theme as antd } from "antd";
-import zhCN from "antd/locale/zh_CN";
 import { useColorMode } from "./useColorMode";
 
-type ThemeContextValue = Omit<ReturnType<typeof useColorMode>, "controls">;
+type ThemeContextValue = ReturnType<typeof useColorMode>;
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function useTheme() {
@@ -14,23 +12,11 @@ export function useTheme() {
 }
 
 export default function ThemeProvider({ children }: { children: ReactNode }) {
-  const { controls, ...appearance } = useColorMode();
+  const appearance = useColorMode();
 
   return (
     <ThemeContext.Provider value={appearance}>
-      <ConfigProvider
-        locale={zhCN}
-        theme={{
-          algorithm:
-            appearance.mode === "dark"
-              ? antd.darkAlgorithm
-              : antd.defaultAlgorithm,
-          components: controls?.components,
-          token: { zIndexPopupBase: 11000, ...controls?.token },
-        }}
-      >
-        <App component={false}>{children}</App>
-      </ConfigProvider>
+      {children}
     </ThemeContext.Provider>
   );
 }

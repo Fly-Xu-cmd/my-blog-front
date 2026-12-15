@@ -31,8 +31,8 @@ test("subscription controls and theme icon retain their theme before hydration",
       return {
         background: input.backgroundColor, text: input.color,
         primaryBackground: primary.backgroundColor, primaryText: primary.color,
-        reader: getComputedStyle(document.querySelector(".subscription-reader-row .ant-btn")!).color,
-        guide: getComputedStyle(document.querySelector(".subscription-guide .ant-collapse-header")!).color,
+        reader: getComputedStyle(document.querySelector(".subscription-reader-row a")!).color,
+        guide: getComputedStyle(document.querySelector(".subscription-guide summary")!).color,
         icon: getComputedStyle(document.querySelector(".theme-toggle")!).color,
       };
     });

@@ -1,13 +1,14 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Contact from "@/components/Contact";
 import ThemeToggle from "@/components/ThemeToggle";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, Search } from "lucide-react";
-import { Button, Drawer } from "antd";
+import { Menu, Search } from "lucide-react";
+import { Button } from "./ui/button";
+import { Dialog, DialogTrigger, DialogTitle, DialogContent } from "./ui/dialog";
 import { useSiteConfig } from "./SiteConfig";
 import { markHistoryNavigation } from "@/lib/reading-position";
 const SearchDialog = dynamic(() => import("./SearchDialog"), { ssr: false });
@@ -30,6 +31,7 @@ export default function Header() {
   const site = useSiteConfig();
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const searchTrigger = useRef<HTMLButtonElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   useEffect(() => {
     const shortcut = (e: KeyboardEvent) => {
@@ -97,85 +99,75 @@ export default function Header() {
         {/* 右侧：主题切换 + 联系方式 + 移动菜单 */}
         <div className="flex items-center gap-2">
           <Button
-            type="text"
-            shape="circle"
-            icon={<Search size={19} />}
+            size="icon"
+            ref={searchTrigger}
             aria-label="搜索"
             aria-haspopup="dialog"
             title="搜索（Ctrl / ⌘ K）"
             onClick={() => setSearchOpen(true)}
-          />
+          >
+            <Search size={19} />
+          </Button>
           <ThemeToggle />
           <div className="hidden lg:block">
             <Contact />
           </div>
-          <div className="lg:hidden">
-            <Button
-              type="text"
-              shape="circle"
-              icon={isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="网站导航"
-              aria-expanded={isMobileMenuOpen}
-            />
-          </div>
+          <Dialog open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+            <DialogTrigger
+              render={
+                <Button
+                  size="icon"
+                  className="lg:hidden"
+                  aria-label="网站导航"
+                />
+              }
+            >
+              <Menu size={24} />
+            </DialogTrigger>
+            <DialogContent side="right">
+              <DialogTitle className="flex items-center gap-2 border-b border-(--color-divider) py-5 pl-6">
+                <span className="w-1 h-5 bg-gradient-to-b from-(--color-highlight) to-(--color-gradient-end) rounded-full" />
+                网站导航
+              </DialogTitle>
+              <div className="flex flex-col flex-1 bg-(--color-panel)">
+                <ul className="flex flex-col py-2 px-4 space-y-1 m-0 list-none">
+                  {NAV_ITEMS.map((item) => (
+                    <li key={item.path}>
+                      <Link
+                        href={item.path}
+                        aria-current={isActive(item.path) ? "page" : undefined}
+                        className={`flex items-center px-4 py-3 rounded-(--radius-xl) transition-colors ${
+                          isActive(item.path)
+                            ? "bg-(--color-active) text-(--color-link) font-semibold"
+                            : "text-(--color-text) hover:bg-(--color-hover)"
+                        }`}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                      >
+                        <i className="iconfont mr-3 text-lg" aria-hidden="true">
+                          {item.icon}
+                        </i>
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-auto p-6 border-t border-(--color-divider)">
+                  <div className="text-xs uppercase tracking-wider mb-4 font-semibold px-2 text-(--color-muted)">
+                    联系方式
+                  </div>
+                  <Contact />
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
-
-      {/* Mobile Navigation Drawer */}
-      <Drawer
-        title={
-          <div className="flex items-center gap-2 py-1">
-            <span className="w-1 h-5 bg-gradient-to-b from-(--color-highlight) to-(--color-gradient-end) rounded-full" />
-            <span className="text-lg font-bold text-(--color-text)">
-              网站导航
-            </span>
-          </div>
-        }
-        placement="right"
-        onClose={() => setIsMobileMenuOpen(false)}
-        open={isMobileMenuOpen}
-        styles={{
-          wrapper: { boxShadow: "var(--shadow-popup)" },
-          body: { padding: "12px 0" },
-          header: {
-            borderBottom: "1px solid var(--color-divider)",
-            padding: "16px 24px",
-          },
-        }}
-        width={280}
-      >
-        <div className="flex flex-col h-full bg-(--color-panel)">
-          <ul className="flex flex-col py-2 px-4 space-y-1 m-0 list-none">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.path}>
-                <Link
-                  href={item.path}
-                  aria-current={isActive(item.path) ? "page" : undefined}
-                  className={`flex items-center px-4 py-3 rounded-(--radius-xl) transition-colors ${
-                    isActive(item.path)
-                      ? "bg-(--color-active) text-(--color-link) font-semibold"
-                      : "text-(--color-text) hover:bg-(--color-hover)"
-                  }`}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <i className="iconfont mr-3 text-lg" aria-hidden="true">
-                    {item.icon}
-                  </i>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-auto p-6 border-t border-(--color-divider)">
-            <div className="text-xs uppercase tracking-wider mb-4 font-semibold px-2 text-(--color-muted)">
-              联系方式
-            </div>
-            <Contact />
-          </div>
-        </div>
-      </Drawer>
-      {searchOpen && <SearchDialog onClose={() => setSearchOpen(false)} />}
+      {searchOpen && (
+        <SearchDialog
+          trigger={searchTrigger}
+          onClose={() => setSearchOpen(false)}
+        />
+      )}
     </header>
   );
 }
