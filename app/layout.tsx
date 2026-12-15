@@ -14,6 +14,7 @@ import Footer from "@/components/Footer";
 import { SITE_OG_IMAGE, absoluteUrl } from "@/lib/seo";
 import { siteForPage } from "@/lib/site-settings";
 import SiteConfig from "@/components/SiteConfig";
+import { TooltipProvider } from "@/components/ui/tooltip";
 export const dynamic = "force-dynamic";
 
 const geistSans = Geist({
@@ -110,11 +111,13 @@ export default async function RootLayout({
             <Background />
             <AnalyticsTracker />
             <InteractionTracker />
-            <div className="relative isolate w-full flex flex-col min-h-screen">
-              <Header />
-              <div className="w-full flex flex-1">{children}</div>
-              <Footer />
-            </div>
+            <TooltipProvider>
+              <div className="relative isolate w-full flex flex-col min-h-screen">
+                <Header />
+                <div className="w-full flex flex-1">{children}</div>
+                <Footer />
+              </div>
+            </TooltipProvider>
             {/* WebSite 结构化数据（JSON-LD） */}
             <script
               type="application/ld+json"

@@ -2,13 +2,14 @@
 import { SquarePen, Share2, LoaderCircle } from "lucide-react";
 import {
   Dialog,
+  DialogClose,
   DialogTrigger,
   DialogContent,
   DialogTitle,
   DialogDescription,
 } from "./ui/dialog";
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
+import { Button, CloseButton } from "./controls/button";
+import { Input } from "./controls/input";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -16,7 +17,7 @@ import {
   DropdownMenuItem,
 } from "./ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
-import { ToastProvider, useMessage } from "./ui/toast";
+import { ToastProvider, useMessage } from "./controls/toast";
 import { useEffect, useRef, useState } from "react";
 type Props = {
   resource: "post" | "note";
@@ -146,8 +147,14 @@ function ArticleActions({
           </TooltipTrigger>
           <TooltipContent>纠错与反馈</TooltipContent>
         </Tooltip>
-        <DialogContent showCloseButton={!sending} className="gap-4">
-          <DialogTitle>纠错与反馈</DialogTitle>
+        <DialogContent
+          data-ui-overlay=""
+          showCloseButton={false}
+          className="flex flex-col p-6 sm:max-w-lg"
+        >
+          <DialogTitle className="pr-10 text-lg font-semibold">
+            纠错与反馈
+          </DialogTitle>
           <DialogDescription>
             仅作者在后台可见，不会公开展示。无需登录，邮箱选填；这不是即时客服。
           </DialogDescription>
@@ -235,6 +242,7 @@ function ArticleActions({
               </Button>
             </fieldset>
           </form>
+          {!sending && <DialogClose render={<CloseButton />} />}
         </DialogContent>
       </Dialog>
       <DropdownMenu modal={false}>
@@ -243,7 +251,7 @@ function ArticleActions({
         >
           <Share2 size={17} />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent data-ui-overlay="" align="end">
           {nativeShare && (
             <DropdownMenuItem onClick={() => void share()}>
               系统分享

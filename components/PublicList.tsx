@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Button } from "./ui/button";
-import { SearchInput } from "./ui/input";
-import { Pagination } from "./ui/pagination";
-import { Segmented } from "./ui/segmented";
+import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
+import { Button } from "./controls/button";
+import { SearchInput } from "./controls/input";
+import { Pagination } from "./controls/pagination";
+import { Segmented } from "./controls/segmented";
 import {
   Popover,
   PopoverContent,
@@ -14,11 +15,12 @@ import {
   Combobox,
   ComboboxContent,
   ComboboxInput,
+  ComboboxTrigger,
   ComboboxList,
   ComboboxItem,
   ComboboxEmpty,
 } from "./ui/combobox";
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
 import {
   ArticleRow,
   NoteRow,
@@ -145,7 +147,11 @@ export default function PublicList({
               <PopoverTrigger render={<Button />}>
                 <SlidersHorizontal size={16} aria-hidden="true" /> 筛选
               </PopoverTrigger>
-              <PopoverContent align="end">
+              <PopoverContent
+                data-ui-overlay=""
+                align="end"
+                className="w-auto p-4"
+              >
                 <PopoverTitle className="sr-only">筛选</PopoverTitle>
                 <div className="editorial-filter-panel">
                   {categories.length > 0 && (
@@ -287,8 +293,23 @@ function FilterSelect({
       autoHighlight
       onValueChange={(next) => onChange(next ?? "")}
     >
-      <ComboboxInput label={label} placeholder={"全部" + label} />
-      <ComboboxContent>
+      <ComboboxInput
+        aria-label={label}
+        placeholder={"全部" + label}
+        showTrigger={false}
+      >
+        <ComboboxPrimitive.Clear
+          aria-label={"清除" + label}
+          className="grid size-6 shrink-0 cursor-pointer place-items-center"
+        >
+          <X size={14} />
+        </ComboboxPrimitive.Clear>
+        <ComboboxTrigger
+          aria-label={"展开" + label}
+          className="grid size-6 shrink-0 cursor-pointer place-items-center"
+        />
+      </ComboboxInput>
+      <ComboboxContent data-ui-overlay="">
         <ComboboxEmpty>没有匹配的{label}</ComboboxEmpty>
         <ComboboxList>
           {(name: string) => (

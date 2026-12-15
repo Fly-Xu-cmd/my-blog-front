@@ -1,12 +1,12 @@
 "use client";
 import Image from "next/image";
-import { Button } from "./ui/button";
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
+import { Button } from "./controls/button";
 import {
   Popover,
   PopoverTrigger,
   PopoverContent,
   PopoverTitle,
-  PopoverClose,
 } from "./ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { useSiteConfig } from "./SiteConfig";
@@ -44,18 +44,24 @@ export default function Contact() {
               {contact.icon}
             </i>
           </PopoverTrigger>
-          <PopoverContent align="end" className="text-center">
-            <PopoverTitle className="mb-2">{contact.name}二维码</PopoverTitle>
+          <PopoverContent
+            data-ui-overlay=""
+            align="end"
+            className="max-h-(--available-height) w-auto max-w-[calc(100vw-2rem)] items-center overflow-y-auto p-4 text-center"
+          >
+            <PopoverTitle>{contact.name}二维码</PopoverTitle>
             <Image
               src={contact.key === "wechat" ? site.wechatQr : site.qqQr}
               unoptimized
               alt={contact.name + "二维码"}
               width={176}
               height={176}
-              className="h-auto w-44"
+              className="h-auto max-h-[max(8rem,calc(var(--available-height)-9rem))] w-44 shrink-0 object-contain"
             />
-            <p className="mt-2">扫码添加{contact.name}</p>
-            <PopoverClose render={<Button variant="link" />}>关闭</PopoverClose>
+            <p>扫码添加{contact.name}</p>
+            <PopoverPrimitive.Close render={<Button variant="link" />}>
+              关闭
+            </PopoverPrimitive.Close>
           </PopoverContent>
         </Popover>
       ))}

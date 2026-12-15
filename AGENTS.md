@@ -6,6 +6,8 @@ Production uses official Next.js standalone output built on Linux x64. Copy publ
 
 Preserve unrelated working changes; stage task files explicitly. Use codex/ branches and reviewed PRs, never push main directly.
 
+Use the pinned official shadcn CLI with components.json (Base UI, base-nova). Preview with `pnpm exec shadcn add <name> --dry-run`, then add only the requested components. Review `--diff` before updating existing files. Keep components/ui/ CLI-generated; never hand-copy, trim or reformat registry files. Put simple controls and local wrappers in components/controls/ and theme overrides in CSS. See [the component workflow](themes/README.md#前台组件).
+
 Public reads must apply published visibility before search. scope=admin and every management mutation require JWT; sync endpoints use the separate sync credential. Do not put tokens in URLs. All embedded JSON uses safeJson; Markdown skips raw HTML. Keep existing slugs and first-publication dates stable.
 
 Use database unique constraints for slug and series conflicts. Do not retry non-slug errors as slug allocation. POST retries require the same idempotency key; AI preparation is outside database retries. Do not delete creation records or analytics history.

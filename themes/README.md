@@ -19,9 +19,35 @@
 
 ## 前台组件
 
-`components.json` 选择 shadcn/ui 的 `base-nova` 风格。弹窗、菜单、浮层、提示和可搜索选择器取自 [shadcn/ui Base UI 组件](https://ui.shadcn.com/docs/components/base/dialog)，源码在 `components/ui/`，按需保留组合接口，保留上游 MIT 许可。移动导航使用右侧 Dialog，反馈通知使用 Base UI Toast。按钮、输入框、分页和分段单选使用原生 HTML 封装，订阅指南使用 `details`。
+前台使用 Tailwind CSS v4 和 [shadcn/ui 官方 CLI](https://ui.shadcn.com/docs/cli)。`components.json` 已配置 Base UI、`base-nova` 和 Lucide。CLI 把组件源码写入项目，随代码和锁文件一起提交。仓库固定 CLI 版本，但官方注册表会更新。
 
-业务组件从 `components/ui` 导入。控件通过 Tailwind 和 `core/controls.css` 的组件层直接使用根变量，包括挂在 body 上的弹层。交互弹层标记 `data-ui-overlay`，便于首页背景识别外部点击。应用外壳使用独立堆叠上下文，避免导航盖住弹层。新增组件时沿用现有主题变量、Lucide 图标和 `lib/utils.ts` 的 `cn`，避免引入第二套主题或交互库。
+- `components/ui/` 只放 CLI 生成的组件和上游许可。保留完整实现及其依赖，禁止手抄、裁剪或批量格式化。移动导航使用 Sheet，搜索和反馈使用 Dialog。
+- `components/controls/` 放自研按钮、输入框、分页、分段单选和 Base UI Toast 封装。业务优先用这里的简单控件；`ui/button`、`ui/input` 等同名文件是官方组件的依赖。需要额外交互时，先用公开的 props、组合接口或同一套 Base UI 的原语。
+- `app/globals.css` 将 shadcn 语义色映射到站点变量；`core/controls.css` 统一适配圆角、阴影、遮罩和减少动画。业务在交互弹层的 Content 上加 `data-ui-overlay=""`，避免关闭弹层时触发首页流星。保留应用外壳的独立堆叠上下文，避免导航盖住挂在 body 上的弹层。
+
+### 新增和更新
+
+在前台仓库根目录使用本地 CLI。以弹窗为例：
+
+```sh
+pnpm exec shadcn add dialog --dry-run
+pnpm exec shadcn add dialog
+```
+
+1. 预览要写入的文件和连带依赖。新增时只指定需要的组件，不使用 `--all`，不重复运行 `init`。
+2. 更新已有组件时先执行 `pnpm exec shadcn add dialog --diff`。默认最多展示 5 个文件，其余按 `--dry-run` 清单用 `--diff <文件路径>` 检查。确认共享依赖和调用方兼容后，再对目标组件执行 `pnpm exec shadcn add dialog --overwrite`。升级 CLI 单独评审。
+3. 检查 Git 差异，尤其是依赖、锁文件和全局样式，避免连带修改 `deployment`。再跑一次 `--dry-run` 核对 `skip (identical)`，按仓库要求运行测试、类型检查、Lint 和构建；涉及弹层时验证键盘、窄屏和明暗模式。
+
+前台本身是 pnpm workspace 根项目。若 pnpm 提示 `ERR_PNPM_ADDING_TO_ROOT`，确认当前目录是前台根目录后，仅对该次安装设置 `pnpm_config_ignore_workspace_root_check=true`。
+
+本次初始化记录（仅供追溯）：
+
+```sh
+pnpm dlx shadcn@4.24.1 init --template next --base base --preset nova --no-monorepo --no-reinstall --yes
+pnpm exec shadcn add dialog sheet dropdown-menu popover tooltip combobox --yes
+```
+
+### 图表
 
 Mermaid 由 `core/mermaid.ts` 读取具体色值（优先十六进制），切换明暗模式时重绘。普通控件直接响应 CSS 变量覆盖，不需要切换模式。
 

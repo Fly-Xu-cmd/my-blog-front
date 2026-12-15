@@ -1,48 +1,19 @@
-"use client";
-import { useRef, type ComponentProps, type RefObject } from "react";
-import { Search, X } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Button } from "./button";
+import * as React from "react"
+import { Input as InputPrimitive } from "@base-ui/react/input"
+import { cn } from "cn"
 
-export function Input({ className, ...props }: ComponentProps<"input">) {
+function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
-    <input
+    <InputPrimitive
+      type={type}
       data-slot="input"
-      className={cn("ui-input w-full min-w-0", className)}
+      className={cn(
+        "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+        className
+      )}
       {...props}
     />
-  );
+  )
 }
 
-export function SearchInput({
-  className,
-  onClear,
-  ref,
-  ...props
-}: Omit<ComponentProps<"input">, "ref" | "value"> & {
-  value: string;
-  onClear: () => void;
-  ref?: RefObject<HTMLInputElement | null>;
-}) {
-  const localRef = useRef<HTMLInputElement>(null);
-  const input = ref ?? localRef;
-  return (
-    <div className={cn("ui-search flex items-center gap-2", className)}>
-      <Search size={17} aria-hidden="true" className="shrink-0" />
-      <Input {...props} ref={input} />
-      {props.value && (
-        <Button
-          size="icon"
-          className="size-7"
-          aria-label="清空搜索"
-          onClick={() => {
-            input.current?.focus();
-            onClear();
-          }}
-        >
-          <X size={15} />
-        </Button>
-      )}
-    </div>
-  );
-}
+export { Input }

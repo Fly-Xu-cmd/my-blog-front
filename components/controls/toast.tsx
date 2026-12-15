@@ -32,7 +32,7 @@ function Toaster() {
           <Toast.Root
             key={toast.id}
             toast={toast}
-            className="ui-popup flex items-center gap-3 px-4 py-3 text-sm data-limited:hidden"
+            className="ui-toast flex items-center gap-3 px-4 py-3 text-sm data-limited:hidden"
           >
             <Toast.Title
               className={

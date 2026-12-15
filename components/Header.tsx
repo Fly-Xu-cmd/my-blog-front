@@ -6,21 +6,37 @@ import ThemeToggle from "@/components/ThemeToggle";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, Search } from "lucide-react";
-import { Button } from "./ui/button";
-import { Dialog, DialogTrigger, DialogTitle, DialogContent } from "./ui/dialog";
+import {
+  Archive,
+  House,
+  Menu,
+  Newspaper,
+  NotebookPen,
+  Radio,
+  Rss,
+  Search,
+  UserRound,
+} from "lucide-react";
+import { Button, CloseButton } from "./controls/button";
+import {
+  Sheet,
+  SheetTrigger,
+  SheetTitle,
+  SheetContent,
+  SheetClose,
+} from "./ui/sheet";
 import { useSiteConfig } from "./SiteConfig";
 import { markHistoryNavigation } from "@/lib/reading-position";
 const SearchDialog = dynamic(() => import("./SearchDialog"), { ssr: false });
 
 const NAV_ITEMS = [
-  { path: "/", label: "首页", icon: "\ue606" },
-  { path: "/allBlogs", label: "博客", icon: "\ue634" },
-  { path: "/allStatus", label: "动态", icon: "\ue61d" },
-  { path: "/notes", label: "笔记", icon: "\ue612" },
-  { path: "/archive", label: "归档", icon: "\ue61d" },
-  { path: "/subscribe", label: "订阅", icon: "\ue612" },
-  { path: "/about", label: "关于我", icon: "\ue63d" },
+  { path: "/", label: "首页", icon: House },
+  { path: "/allBlogs", label: "博客", icon: Newspaper },
+  { path: "/allStatus", label: "动态", icon: Radio },
+  { path: "/notes", label: "笔记", icon: NotebookPen },
+  { path: "/archive", label: "归档", icon: Archive },
+  { path: "/subscribe", label: "订阅", icon: Rss },
+  { path: "/about", label: "关于我", icon: UserRound },
 ];
 
 /**
@@ -112,8 +128,8 @@ export default function Header() {
           <div className="hidden lg:block">
             <Contact />
           </div>
-          <Dialog open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-            <DialogTrigger
+          <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+            <SheetTrigger
               render={
                 <Button
                   size="icon"
@@ -123,12 +139,17 @@ export default function Header() {
               }
             >
               <Menu size={24} />
-            </DialogTrigger>
-            <DialogContent side="right">
-              <DialogTitle className="flex items-center gap-2 border-b border-(--color-divider) py-5 pl-6">
+            </SheetTrigger>
+            <SheetContent
+              side="right"
+              data-ui-overlay=""
+              showCloseButton={false}
+              className="gap-0 overflow-y-auto border-(--color-divider) text-base data-[side=right]:w-[min(17.5rem,92vw)]"
+            >
+              <SheetTitle className="flex items-center gap-2 border-b border-(--color-divider) py-5 pr-12 pl-6 text-lg font-semibold">
                 <span className="w-1 h-5 bg-gradient-to-b from-(--color-highlight) to-(--color-gradient-end) rounded-full" />
                 网站导航
-              </DialogTitle>
+              </SheetTitle>
               <div className="flex flex-col flex-1 bg-(--color-panel)">
                 <ul className="flex flex-col py-2 px-4 space-y-1 m-0 list-none">
                   {NAV_ITEMS.map((item) => (
@@ -143,9 +164,11 @@ export default function Header() {
                         }`}
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
-                        <i className="iconfont mr-3 text-lg" aria-hidden="true">
-                          {item.icon}
-                        </i>
+                        <item.icon
+                          className="mr-3"
+                          size={18}
+                          aria-hidden="true"
+                        />
                         {item.label}
                       </Link>
                     </li>
@@ -158,8 +181,9 @@ export default function Header() {
                   <Contact />
                 </div>
               </div>
-            </DialogContent>
-          </Dialog>
+              <SheetClose render={<CloseButton />} />
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
       {searchOpen && (

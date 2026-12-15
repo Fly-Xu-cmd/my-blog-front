@@ -1,7 +1,7 @@
 "use client";
 import { useRef } from "react";
 import { Moon, Sun, Monitor } from "lucide-react";
-import { Button } from "./ui/button";
+import { Button } from "./controls/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -56,7 +56,7 @@ export default function ThemeToggle() {
           <Monitor size={16} className="theme-icon-system" />
         </span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="center" sideOffset={8}>
+      <DropdownMenuContent data-ui-overlay="" align="center" sideOffset={8}>
         {options.map(({ key, icon, label }) => (
           <DropdownMenuItem
             key={key}

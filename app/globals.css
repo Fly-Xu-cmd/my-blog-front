@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "../themes/core/controls.css";
 @import "../themes/default/theme.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 .reading-entry-section {
   padding-top: 0;
@@ -21,6 +23,7 @@
   border-top: 0;
 }
 .blog-search-dialog {
+  max-width: none;
   width: min(760px, calc(100vw - 2rem));
   padding: 22px 24px 16px;
 }
@@ -222,6 +225,27 @@
 :root {
   color-scheme: light;
   @variant dark { color-scheme: dark; }
+
+  /* shadcn semantic colors follow the active blog theme, including portals. */
+  --background: var(--color-background);
+  --foreground: var(--color-text);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-text);
+  --popover: var(--color-panel);
+  --popover-foreground: var(--color-text);
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-on-primary);
+  --secondary: var(--color-hover);
+  --secondary-foreground: var(--color-text);
+  --muted: var(--color-hover);
+  --muted-foreground: var(--color-muted);
+  --accent: var(--color-hover);
+  --accent-foreground: var(--color-text);
+  --destructive: var(--color-error);
+  --border: var(--color-border);
+  --input: var(--color-border);
+  --ring: var(--color-focus);
+  --radius: var(--radius-lg);
 }
 .site-background [data-scene="dark"] { display: none; }
 .site-background {
@@ -255,6 +279,25 @@
   --tracking-wider: var(--tracking-label);
   --default-transition-duration: var(--duration-fast);
   --default-transition-timing-function: var(--ease-standard);
+  --font-heading: var(--font-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
 }
 
 /* ============ 基础 ============ */
@@ -505,7 +548,7 @@ a:not(.ui-button):focus-visible {
   width: 220px;
   max-width: calc(100vw - 64px);
 }
-.editorial-list .ui-search, .editorial-filter-panel .ui-input { background: transparent; box-shadow: none; }
+.editorial-list .ui-search { background: transparent; box-shadow: none; }
 .editorial-list-status {
   display: flex;
   justify-content: space-between;

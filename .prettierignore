@@ -1,0 +1,3 @@
+# Preserve the shadcn CLI output for registry diffs.
+/components/ui/
+/lib/utils.ts

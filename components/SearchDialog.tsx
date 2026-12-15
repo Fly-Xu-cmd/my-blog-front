@@ -2,11 +2,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Button } from "./ui/button";
-import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
-import { SearchInput } from "./ui/input";
-import { Segmented } from "./ui/segmented";
-import { Pagination } from "./ui/pagination";
+import { Button, CloseButton } from "./controls/button";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "./ui/dialog";
+import { SearchInput } from "./controls/input";
+import { Segmented } from "./controls/segmented";
+import { Pagination } from "./controls/pagination";
 import { LoaderCircle } from "lucide-react";
 import type { SearchHit, SearchResult, SearchType } from "@/lib/search";
 import { trackInteraction } from "@/lib/interaction-client";
@@ -144,11 +144,13 @@ export default function SearchDialog({
       }}
     >
       <DialogContent
-        className="blog-search-dialog"
+        data-ui-overlay=""
+        showCloseButton={false}
+        className="blog-search-dialog flex flex-col gap-0 text-base"
         initialFocus={input}
         finalFocus={trigger}
       >
-        <DialogTitle className="search-dialog-heading">
+        <DialogTitle className="search-dialog-heading pr-10 leading-normal">
           找到需要的那一段
         </DialogTitle>
         <SearchInput
@@ -338,6 +340,7 @@ export default function SearchDialog({
         <div className="search-dialog-hint">
           ↑ ↓ 选择 · Enter 打开 · Esc 关闭
         </div>
+        <DialogClose render={<CloseButton />} />
       </DialogContent>
     </Dialog>
   );
