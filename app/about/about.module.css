@@ -1,6 +1,6 @@
 .copy :global(.article-content) {
   color: var(--color-text);
-  line-height: 1.85;
+  line-height: var(--reading-leading);
 }
 .copy :global(.article-content) strong {
   color: var(--color-link);

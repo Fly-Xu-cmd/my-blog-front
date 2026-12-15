@@ -2,8 +2,7 @@ import { safeJson } from "@/lib/markdown";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { siteTheme } from "@/themes";
-import { themeStyles } from "@/themes/core/styles";
+import { siteThemeId } from "@/themes/selection";
 import { bootstrapScript } from "@/themes/core/preference";
 import "../public/icon/iconfont.css";
 import ThemeProvider from "@/themes/core/ThemeProvider";
@@ -89,7 +88,7 @@ export default async function RootLayout({
     inLanguage: "zh-CN",
   };
   return (
-    <html lang="zh-CN" data-theme={siteTheme.id} suppressHydrationWarning>
+    <html lang="zh-CN" data-theme={siteThemeId} suppressHydrationWarning>
       <head>
         <meta name="referrer" content="no-referrer" />
         <link
@@ -99,7 +98,6 @@ export default async function RootLayout({
           href="/feed.xml"
         />
         <meta name="baidu-site-verification" content="codeva-4lXFAVteOq" />
-        <style dangerouslySetInnerHTML={{ __html: themeStyles(siteTheme) }} />
         <script dangerouslySetInnerHTML={{ __html: bootstrapScript }} />
       </head>
       <body

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../themes/core/controls.css";
+@import "../themes/default/theme.css";
 
 .reading-entry-section {
   padding-top: 0;
@@ -221,8 +222,30 @@
   text-underline-offset: 4px;
 }
 
-/* 让 dark: 变体基于 .dark class（配合主题切换），而非仅系统偏好 */
-@custom-variant dark (&:where(.dark, .dark *));
+/* Explicit mode wins. Without JS the same dark rules follow the device. */
+@custom-variant dark {
+  &:where([data-mode="dark"], [data-mode="dark"] *) { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &:where(html:not([data-mode]), html:not([data-mode]) *) { @slot; }
+  }
+}
+
+:root {
+  color-scheme: light;
+  @variant dark { color-scheme: dark; }
+}
+.site-background [data-scene="dark"] { display: none; }
+.site-background {
+  @variant dark {
+    & [data-scene="dark"] { display: block; }
+    & [data-scene="light"] { display: none; }
+  }
+}
+.site-header { backdrop-filter: blur(var(--header-blur)); }
+.article-panel {
+  border-radius: var(--article-radius);
+  box-shadow: var(--article-shadow);
+}
 
 /* ============ 设计令牌 ============ */
 @theme {
@@ -367,14 +390,14 @@ html::-webkit-scrollbar-thumb:hover {
   border-radius: 3px;
 }
 
-.article-content {line-height:1.85;}
+.article-content {line-height:var(--reading-leading);}
 .article-content h1,.article-content h2,.article-content h3,.article-content h4 {font-weight:700;margin:1.5em 0 .7em;}
 .article-content h2 {font-size:1.5rem;}
 .article-content h3 {font-size:1.2rem;}
 .article-content p,.article-content ul,.article-content ol,.article-content pre {margin:1em 0;}
 .article-content ul {list-style:disc;padding-left:1.5em;}
 .article-content ol {list-style:decimal;padding-left:1.5em;}
-.article-content pre {overflow:auto;padding:1rem;background:var(--color-code);border-radius:.5rem;}
+.article-content pre {overflow:auto;padding:1rem;background:var(--color-code);border-radius:var(--code-radius);}
 .article-content a {color:var(--color-link);text-decoration:underline;}
 .article-content img {max-width:100%;height:auto;}
 .article-content table {display:block;overflow:auto;}
@@ -516,7 +539,7 @@ html::-webkit-scrollbar-thumb:hover {
 .editorial-feature-cover {
   display: block;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: var(--cover-radius);
 }
 .editorial-cover-image {
   width: 100%;
@@ -623,7 +646,7 @@ html::-webkit-scrollbar-thumb:hover {
   color: var(--color-link);
 }
 .editorial-row-visual .editorial-cover-image {
-  border-radius: 4px;
+  border-radius: calc(var(--cover-radius) * 2 / 3);
 }
 .editorial-note-types {
   padding: 12px 0 16px;

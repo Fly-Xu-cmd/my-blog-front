@@ -5,6 +5,49 @@ async function selectMode(page: Page, label: string) {
   await page.getByRole("menuitem", { name: label }).click();
 }
 
+test("each scene loads on demand without replacing or fetching stylesheets", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/archive");
+  await selectMode(page, "浅色");
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-theme-preference", "light");
+  await expect(page.locator(".glow-still")).toBeVisible();
+  await expect(page.locator(".glow-orbs")).toHaveCount(0);
+  const scripts = new Set<string>();
+  const styles: string[] = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "script") scripts.add(request.url());
+    if (request.resourceType() === "stylesheet") styles.push(request.url());
+  });
+  const sheets = () =>
+    page
+      .locator('link[rel="stylesheet"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  const initial = await sheets();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator(".glow-orbs")).toHaveCount(1);
+  const lightScripts = scripts.size;
+  expect(lightScripts).toBeGreaterThan(0);
+  await selectMode(page, "深色");
+  await expect(root).toHaveAttribute("data-mode", "dark");
+  await expect(page.locator(".responsive-sky")).toHaveAttribute(
+    "data-active",
+    "true",
+  );
+  await expect(page.locator(".glow-orbs")).toHaveCount(0);
+  expect(scripts.size).toBeGreaterThan(lightScripts);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".responsive-sky")).toHaveAttribute(
+    "data-active",
+    "false",
+  );
+  await expect(page.locator(".sky-picture")).toBeVisible();
+  expect(await sheets()).toEqual(initial);
+  expect(styles).toEqual([]);
+});
+
 test("blocked storage and unsupported transitions still allow manual and system modes", async ({
   page,
 }) => {

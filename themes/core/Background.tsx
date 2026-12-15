@@ -1,12 +1,23 @@
 "use client";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { siteTheme } from "@/themes";
 import { useTheme } from "./ThemeProvider";
 import { motionQuery } from "./preference";
+import type { SceneDefinition } from "./types";
+
+function lazyScene({ load, Still }: SceneDefinition) {
+  // A failed decorative chunk should leave the static artwork in place.
+  return lazy(() => load().catch(() => ({ default: Still })));
+}
+
+const scenes = {
+  light: lazyScene(siteTheme.modes.light),
+  dark: lazyScene(siteTheme.modes.dark),
+};
 
 export default function Background() {
-  const { mode } = useTheme();
+  const { mode, ready } = useTheme();
   const pathname = usePathname();
   const [motion, setMotion] = useState(false);
 
@@ -22,23 +33,27 @@ export default function Background() {
     };
   }, []);
 
-  // CSS picks the initial scene even without hydration. Only the visible
-  // scene may attach interaction handlers or schedule animation work.
+  // CSS can select the still before hydration. Wait for the actual mode to
+  // avoid starting the light chunk on an initial dark page.
+  const animate = ready && motion;
   return (
     <div
       aria-hidden="true"
       className="site-background pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-      data-motion={motion ? "active" : "paused"}
+      data-motion={animate ? "active" : "paused"}
     >
       {(["light", "dark"] as const).map((key) => {
-        const Scene = siteTheme.modes[key].Background;
+        const { Still } = siteTheme.modes[key];
+        const Scene = scenes[key];
         return (
-          <div
-            key={key}
-            className="absolute inset-0"
-            style={{ display: `var(--${key}-scene)` }}
-          >
-            <Scene active={motion && key === mode} pathname={pathname} />
+          <div key={key} className="absolute inset-0" data-scene={key}>
+            {animate && key === mode ? (
+              <Suspense fallback={<Still pathname={pathname} />}>
+                <Scene pathname={pathname} />
+              </Suspense>
+            ) : (
+              <Still pathname={pathname} />
+            )}
           </div>
         );
       })}

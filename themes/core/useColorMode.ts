@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { readControlTheme } from "./antd";
 import {
   modeKey,
   modeQuery,
@@ -13,6 +14,7 @@ import type { ColorMode, ModePreference } from "./types";
 interface Appearance {
   preference: ModePreference;
   mode: ColorMode;
+  controls?: ReturnType<typeof readControlTheme>;
 }
 
 export function useColorMode() {
@@ -26,8 +28,8 @@ export function useColorMode() {
     const root = document.documentElement;
     const mode = resolveMode(preference);
     root.dataset.themePreference = preference;
-    root.classList.toggle("dark", mode === "dark");
-    setAppearance({ preference, mode });
+    root.dataset.mode = mode;
+    setAppearance({ preference, mode, controls: readControlTheme(root) });
   }
 
   useEffect(() => {
@@ -71,5 +73,5 @@ export function useColorMode() {
     else revealMode(commit, origin);
   }
 
-  return { ...appearance, setPreference };
+  return { ...appearance, ready: !!appearance.controls, setPreference };
 }

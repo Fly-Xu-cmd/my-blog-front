@@ -1,0 +1,75 @@
+@import "./sky.css";
+
+:root[data-theme="default"] {
+  --font-display:
+    Georgia, "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+  --header-blur: 24px;
+  --article-radius: 1rem;
+  --article-shadow: 0 6px 24px rgb(20 36 60 / 3%);
+  --cover-radius: 6px;
+  --code-radius: 0.5rem;
+  --reading-leading: 1.85;
+  --glow-blur: 18px;
+
+  --color-background: #f6f8fc;
+  --color-surface: #ffffff;
+  --color-panel: #ffffff;
+  --color-header: rgb(255 255 255 / 75%);
+  --color-control: #ffffff;
+  --color-text: #202831;
+  --color-muted: #5b6775;
+  --color-border: #d5dde6;
+  --color-divider: rgb(209 217 227 / 60%);
+  --color-primary: #087f9b;
+  --color-on-primary: #ffffff;
+  --color-link: #076e87;
+  --color-highlight: #0891b2;
+  --color-code: rgb(128 128 128 / 10%);
+  --color-selection: #bfdbfe;
+  --color-on-selection: #1e3a8a;
+  --color-scrollbar: #cbd5e1;
+  --color-scrollbar-hover: #94a3b8;
+  --color-gradient-mid: #3b82f6;
+  --color-gradient-end: #7c3aed;
+  --color-action-bg: #1d4ed8;
+  --color-action-hover: #1e40af;
+
+  @variant dark {
+    --header-blur: 20px;
+    --article-shadow: 0 8px 32px rgb(0 0 0 / 12%);
+    --color-background: #05060a;
+    --color-surface: rgb(255 255 255 / 4%);
+    --color-panel: #101521;
+    --color-header: rgb(5 6 10 / 75%);
+    --color-control: #141414;
+    --color-text: #e8edf2;
+    --color-muted: #a0adb9;
+    --color-border: #35414e;
+    --color-divider: rgb(255 255 255 / 10%);
+    --color-primary: #78cce0;
+    --color-on-primary: #07171f;
+    --color-link: #78cce0;
+    --color-highlight: #22d3ee;
+    --color-code: rgb(128 128 128 / 10%);
+    --color-selection: #22d3ee;
+    --color-on-selection: #05060a;
+    --color-scrollbar: #334155;
+    --color-scrollbar-hover: #64748b;
+    --color-gradient-mid: #60a5fa;
+    --color-gradient-end: #a78bfa;
+    --color-action-bg: #93c5fd;
+    --color-action-hover: #bfdbfe;
+  }
+}
+
+.glow-still {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 10% 16%, #93c5fd36, transparent 16vh),
+    radial-gradient(circle at 78% 16%, #67e8f936, transparent 14vh),
+    radial-gradient(circle at 78% 71%, #c4b5fd36, transparent 14vh),
+    radial-gradient(circle at 39% 18%, #f9a8d42e, transparent 13vh),
+    radial-gradient(circle at 11% 65%, #a5b4fc36, transparent 13vh);
+  filter: blur(var(--glow-blur));
+}

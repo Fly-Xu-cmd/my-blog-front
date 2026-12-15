@@ -1,12 +1,23 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { randomUUID } from 'crypto';
+
+// Let React commit the lazy scene under the paused clock before measuring
+// the meteor interval or dispatching input to the interactive layer.
+async function activateSky(page: Page) {
+  const sky = page.locator('.responsive-sky');
+  await expect.poll(async () => {
+    await page.clock.runFor(50);
+    return sky.getAttribute('data-active');
+  }, { intervals: [50] }).toBe('true');
+  return sky;
+}
 
 test('quiet stellar landscape keeps meteors occasional and respects motion preferences', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
   await page.clock.install({ time: new Date('2026-11-18T00:00:00Z') });
   await page.clock.pauseAt(new Date('2026-11-18T00:00:01Z'));
   await page.goto('/posts/e2e-public');
-  const sky = page.locator('.responsive-sky');
+  const sky = await activateSky(page);
   await expect(sky).toHaveAttribute('data-renderer', 'image');
   await expect(sky).toHaveAttribute('data-interaction', 'none');
   await expect(page.locator('.site-background canvas')).toHaveCount(0);
@@ -30,6 +41,7 @@ test('quiet stellar landscape keeps meteors occasional and respects motion prefe
   await expect(page.locator('.meteor')).toHaveCount(0);
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(page.locator('.night-sky')).toBeVisible();
+  await expect(sky).toHaveAttribute('data-active', 'true');
   await page.clock.fastForward(40000);
   await expect(page.locator('.meteor')).toHaveCount(1);
 });
@@ -40,7 +52,7 @@ test('home entry responds with bounded parallax and click meteors then becomes q
   await page.clock.install({ time: new Date('2026-11-18T00:00:00Z') });
   await page.clock.pauseAt(new Date('2026-11-18T00:00:01Z'));
   await page.goto('/');
-  const sky = page.locator('.responsive-sky'), scene = page.locator('.sky-scene');
+  const sky = await activateSky(page), scene = page.locator('.sky-scene');
   await expect(sky).toHaveAttribute('data-interaction', 'entry');
   const box = await page.locator('[data-scene-entry]').boundingBox();
   expect(box).not.toBeNull();
@@ -85,6 +97,7 @@ test('reading and index pages keep a stable sky without requesting old GPU asset
     await page.goto(path);
     const sky = page.locator('.responsive-sky');
     await expect(sky).toHaveAttribute('data-renderer', 'image');
+    await expect(sky).toHaveAttribute('data-active', 'true');
     await expect(sky).toHaveAttribute('data-interaction', 'none');
     const before = await page.locator('.sky-scene').evaluate(el => (el as HTMLElement).style.transform);
     await page.mouse.move(5, 500); await page.mouse.click(5, 500);
@@ -99,6 +112,7 @@ test('reading and index pages keep a stable sky without requesting old GPU asset
 test('home popup dismissal and text selection consume clicks before the sky', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
   await page.goto('/');
+  await expect(page.locator('.responsive-sky')).toHaveAttribute('data-interaction', 'entry');
   const box = await page.locator('[data-scene-entry]').boundingBox();
   const point = { x: box!.x + box!.width - 8, y: box!.y + box!.height - 8 };
   await page.getByRole('button', { name: '切换主题' }).click();
@@ -125,6 +139,7 @@ test('home touch scrolling cancels interaction while a real tap can launch a met
   const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 }, colorScheme: 'dark', reducedMotion: 'no-preference' });
   const page = await context.newPage();
   await page.goto('/');
+  await expect(page.locator('.responsive-sky')).toHaveAttribute('data-interaction', 'entry');
   const box = await page.locator('[data-scene-entry]').boundingBox();
   const x = box!.x + box!.width - 8, y = box!.y + 8;
   expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('a'), { x, y })).toBeNull();

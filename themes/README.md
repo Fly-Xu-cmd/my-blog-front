@@ -1,12 +1,26 @@
 # 博客风格与明暗偏好
 
-站点在 `themes/index.ts` 选择一套风格，目前只提供 `default`。读者仍在原有菜单选择浅色、深色或跟随系统；`localStorage.theme` 只保存明暗偏好，跟随系统时删除该键。
+站点通过 `selection.ts` 指定风格 ID。目前只有 `default`。读者选择浅色、深色或跟随系统，原来的 `localStorage.theme` 只保存显式明暗偏好。
 
-- `default/theme.ts` 定义显示字体、两套语义色和对应的光晕、星空背景。颜色在这里维护一次，`core/styles.ts` 输出首屏 CSS 变量，`core/ThemeProvider.tsx` 为 Ant Design 提供同源令牌。
-- `app/layout.tsx` 在首屏加载前写入风格 ID、调色板和偏好脚本。`data-theme` 标识风格，`data-theme-preference` 表示偏好，`html.dark` 表示解析出的深色模式。禁用脚本时 CSS 直接跟随系统。
-- `core/useColorMode.ts` 处理浏览器接管、系统变化、跨标签页同步与手动切换。只有实际颜色变化才请求 `core/transition.ts` 播放过渡。
-- `core/Background.tsx` 用 CSS 决定首屏显示哪一层。背景组件在 `active=false` 时仍需提供静态呈现，并停止计时器和交互监听。首页可交互区域用 `data-scene-entry` 标记。
+## 静态样式
 
-页面按用途使用 `var(--color-text)`、`var(--color-muted)`、`var(--color-link)`、`var(--color-surface)` 等变量。首屏就可见的组件库控件如需覆盖服务端的默认配色，在 `core/controls.css` 中限定作用范围。不要让业务页面按风格 ID 分支。
+`app/globals.css` 在构建时引入 `default/theme.css` 和场景样式。根元素的 `data-theme` 选择风格，`data-mode` 指定实际明暗，`data-theme-preference` 用于菜单和图标。Tailwind 的 `@variant dark` 编译成属性选择器；没有 `data-mode` 时由系统的 `prefers-color-scheme` 决定。切换模式无需加载或替换 CSS 文件。
 
-新增风格时，实现 `core/types.ts` 中的 `ThemeVariation`，提供两个模式的完整调色板和场景，在入口选择新定义。风格定义只允许仓库内可信的静态值，不接收用户输入。共享页面、路由和内容数据不随风格改变。
+默认风格的颜色、标题字体和以下质感变量都在 `default/theme.css` 维护：
+
+| 变量 | 用途 |
+| --- | --- |
+| `--header-blur` | 导航背景磨砂，浅色 24px、深色 20px |
+| `--article-radius`、`--article-shadow` | 文章容器圆角与投影 |
+| `--cover-radius` | 主封面圆角，列表缩略图取其 2/3 |
+| `--code-radius` | 正文代码块圆角 |
+| `--reading-leading` | 文章和关于页正文行高 |
+| `--glow-blur` | 浅色光晕模糊半径 |
+
+页面按用途引用 `var(--color-text)`、`var(--color-link)` 等变量。Ant Design 的调色算法需要具体色值，由 `core/antd.ts` 在模式应用时读取同一套变量。首屏可见控件的样式在 `core/controls.css` 中按作用域适配。
+
+## 背景加载
+
+服务端布局只导入 `selection.ts`，避免把客户端背景模块带入首屏包。`default/Backdrop.tsx` 提供静态光晕和星空，`default/theme.ts` 为每种模式声明静态占位和异步加载函数。只有在偏好已恢复、页面可见且允许动画时，`core/Background.tsx` 才加载当前模式的交互组件。隐藏、减少动画、脚本失败时保留静态场景；交互组件卸载时必须清理监听和定时器。首页交互区使用 `data-scene-entry` 标记。
+
+新增风格时，在 `app/globals.css` 静态引入按风格 ID 限定的样式，为两种模式实现 `ThemeVariation`，在客户端入口 `index.ts` 注册，最后调整 `selection.ts`。动效模块不要单独导入样式文件。

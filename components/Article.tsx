@@ -79,7 +79,7 @@ export default async function Article({
     >
       <article
         id="article"
-        className="min-w-0 p-6 sm:p-10 rounded-2xl bg-(--color-surface) border border-(--color-divider)"
+        className="min-w-0 p-6 sm:p-10 article-panel bg-(--color-surface) border border-(--color-divider)"
       >
         <header className="border-b border-(--color-divider) pb-6 mb-8">
           <h1 className="text-3xl font-bold mb-4">{data.title || "动态"}</h1>

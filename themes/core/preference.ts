@@ -32,5 +32,5 @@ export const bootstrapScript = `(() => {
   if (p !== "light" && p !== "dark") p = "system";
   const root = document.documentElement;
   root.dataset.themePreference = p;
-  root.classList.toggle("dark", p === "dark" || (p === "system" && matchMedia("${modeQuery}").matches));
+  root.dataset.mode = p === "system" ? (matchMedia("${modeQuery}").matches ? "dark" : "light") : p;
 })();`;

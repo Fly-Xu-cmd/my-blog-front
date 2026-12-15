@@ -1,10 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ResponsiveSky, { type SkyMeteor } from "./ResponsiveSky";
-import "./sky.css";
 import type { SceneProps } from "../core/types";
 
-export default function StarryBackground({ active, pathname }: SceneProps) {
+export default function StarryBackground({ pathname }: SceneProps) {
   const [meteor, setMeteor] = useState<SkyMeteor | null>(null);
   const requestMeteorRef = useRef<(point: { x: number; y: number }) => boolean>(
     () => false,
@@ -17,7 +16,6 @@ export default function StarryBackground({ active, pathname }: SceneProps) {
   useEffect(() => {
     setMeteor(null);
     requestMeteorRef.current = () => false;
-    if (!active) return;
     let next: ReturnType<typeof setTimeout>;
     let finish: ReturnType<typeof setTimeout>;
     let lastMeteor = -Infinity;
@@ -57,17 +55,13 @@ export default function StarryBackground({ active, pathname }: SceneProps) {
       clearTimeout(next);
       clearTimeout(finish);
     };
-  }, [active, pathname]);
+  }, [pathname]);
 
   return (
     <div className="night-sky absolute inset-0">
-      <ResponsiveSky
-        active={active}
-        interactive={pathname === "/"}
-        onMeteor={requestMeteor}
-      />
+      <ResponsiveSky interactive={pathname === "/"} onMeteor={requestMeteor} />
 
-      {active && meteor && (
+      {meteor && (
         <span
           key={meteor.id}
           className="meteor"

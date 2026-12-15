@@ -13,9 +13,9 @@ test("subscription controls and theme icon retain their theme before hydration",
       (window as unknown as { themeSamples: boolean[] }).themeSamples = samples;
       new MutationObserver(records => {
         if (records.some(r => r.target === document.documentElement)) {
-          samples.push(document.documentElement.classList.contains("dark"));
+          samples.push(document.documentElement.dataset.mode === "dark");
         }
-      }).observe(document, { subtree: true, attributes: true, attributeFilter: ["class"] });
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-mode"] });
     }, scenario);
     let blockHydration = true;
     await context.route("**/_next/static/**/*.js", route => blockHydration ? route.abort() : route.continue());
@@ -43,9 +43,9 @@ test("subscription controls and theme icon retain their theme before hydration",
     await expect(page.locator(".theme-icon-" + scenario.icon)).toBeVisible();
     expect(await sample()).toEqual(before);
     expect(await page.evaluate(() => (window as unknown as { themeSamples: boolean[] }).themeSamples.every(
-      dark => dark === document.documentElement.classList.contains("dark"),
+      dark => dark === (document.documentElement.dataset.mode === "dark"),
     ))).toBe(true);
-    expect(await page.locator("html").evaluate(el => el.classList.contains("dark"))).toBe(scenario.dark);
+    expect(await page.locator("html").evaluate(el => el.getAttribute("data-mode") === "dark")).toBe(scenario.dark);
     await context.close();
   }
 });

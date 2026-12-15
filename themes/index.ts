@@ -1,2 +1,5 @@
-// The site selects a design here. The visitor only selects its color mode.
-export { defaultTheme as siteTheme } from "./default/theme";
+"use client";
+import { siteThemeId } from "./selection";
+import { defaultTheme } from "./default/theme";
+
+export const siteTheme = { default: defaultTheme }[siteThemeId];

@@ -49,7 +49,7 @@ export default function Header() {
     path === "/" ? pathname === "/" : pathname.startsWith(path);
 
   return (
-    <header className="sticky top-0 z-[9999] w-full border-b border-(--color-divider) bg-(--color-header) backdrop-blur-xl">
+    <header className="sticky top-0 z-[9999] w-full border-b border-(--color-divider) bg-(--color-header) site-header">
       <div className="flex justify-between px-5 md:px-9 h-16 items-center max-w-[1160px] mx-auto">
         {/* 标题（头像 + 站点名） */}
         <Link
