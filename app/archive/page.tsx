@@ -38,7 +38,7 @@ export default async function Archive({
       <ul className="space-y-5">
         {rows.map((p) => (
           <li key={p.url}>
-            <time className="text-gray-500 mr-5">{shanghaiDate(p.publishedAt)}</time>
+            <time className="text-(--color-muted) mr-5">{shanghaiDate(p.publishedAt)}</time>
             <Link href={p.url}>{p.title}</Link>
           </li>
         ))}

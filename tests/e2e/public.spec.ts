@@ -42,7 +42,7 @@ test('home entry responds with bounded parallax and click meteors then becomes q
   await page.goto('/');
   const sky = page.locator('.responsive-sky'), scene = page.locator('.sky-scene');
   await expect(sky).toHaveAttribute('data-interaction', 'entry');
-  const box = await page.locator('[data-sky-entry]').boundingBox();
+  const box = await page.locator('[data-scene-entry]').boundingBox();
   expect(box).not.toBeNull();
   const point = { x: box!.x + box!.width - 8, y: box!.y + box!.height - 8 };
   await page.mouse.move(point.x, point.y);
@@ -99,7 +99,7 @@ test('reading and index pages keep a stable sky without requesting old GPU asset
 test('home popup dismissal and text selection consume clicks before the sky', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
   await page.goto('/');
-  const box = await page.locator('[data-sky-entry]').boundingBox();
+  const box = await page.locator('[data-scene-entry]').boundingBox();
   const point = { x: box!.x + box!.width - 8, y: box!.y + box!.height - 8 };
   await page.getByRole('button', { name: '切换主题' }).click();
   await page.mouse.click(point.x, point.y);
@@ -125,12 +125,12 @@ test('home touch scrolling cancels interaction while a real tap can launch a met
   const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 }, colorScheme: 'dark', reducedMotion: 'no-preference' });
   const page = await context.newPage();
   await page.goto('/');
-  const box = await page.locator('[data-sky-entry]').boundingBox();
+  const box = await page.locator('[data-scene-entry]').boundingBox();
   const x = box!.x + box!.width - 8, y = box!.y + 8;
   expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('a'), { x, y })).toBeNull();
-  await page.dispatchEvent('[data-sky-entry]', 'pointerdown', { pointerType: 'touch', pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y });
-  await page.dispatchEvent('[data-sky-entry]', 'pointermove', { pointerType: 'touch', pointerId: 1, isPrimary: true, clientX: x, clientY: y - 50 });
-  await page.dispatchEvent('[data-sky-entry]', 'pointercancel', { pointerType: 'touch', pointerId: 1 });
+  await page.dispatchEvent('[data-scene-entry]', 'pointerdown', { pointerType: 'touch', pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y });
+  await page.dispatchEvent('[data-scene-entry]', 'pointermove', { pointerType: 'touch', pointerId: 1, isPrimary: true, clientX: x, clientY: y - 50 });
+  await page.dispatchEvent('[data-scene-entry]', 'pointercancel', { pointerType: 'touch', pointerId: 1 });
   await expect(page.locator('.meteor')).toHaveCount(0);
   await page.touchscreen.tap(x, y);
   await expect(page.locator('.meteor[data-source="interaction"]')).toHaveCount(1);
@@ -147,6 +147,8 @@ test('sky markup survives disabled JavaScript and image failure keeps content re
   const staticPage = await context.newPage();
   await staticPage.goto('/archive');
   await expect(staticPage.getByRole('heading', { name: '文章归档', exact: true })).toBeVisible();
+  await expect(staticPage.locator('.night-sky')).toBeVisible();
+  await expect(staticPage.locator('html')).toHaveCSS('color-scheme', 'dark');
   await expect(staticPage.locator('.sky-picture')).toHaveCSS('background-image', /milky-way/);
   await expect(staticPage.locator('.site-background canvas')).toHaveCount(0);
   await expect(staticPage.locator('.sky-glimmer').first()).toHaveCSS('animation-name', 'none');

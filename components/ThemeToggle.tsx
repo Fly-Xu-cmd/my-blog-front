@@ -2,20 +2,22 @@
 import { useRef } from "react";
 import { Moon, Sun, Monitor } from "lucide-react";
 import { Button, Dropdown } from "antd";
-import { useTheme, type Theme } from "@/components/ThemeProvider";
+import { useTheme } from "@/themes/core/ThemeProvider";
+import type { ModePreference } from "@/themes/core/types";
 
-const options: { key: Theme; label: string; icon: React.ReactNode }[] = [
-  { key: "light", label: "浅色", icon: <Sun size={16} /> },
-  { key: "dark", label: "深色", icon: <Moon size={16} /> },
-  { key: "system", label: "跟随系统", icon: <Monitor size={16} /> },
-];
+const options: { key: ModePreference; label: string; icon: React.ReactNode }[] =
+  [
+    { key: "light", label: "浅色", icon: <Sun size={16} /> },
+    { key: "dark", label: "深色", icon: <Moon size={16} /> },
+    { key: "system", label: "跟随系统", icon: <Monitor size={16} /> },
+  ];
 
 /**
  * 主题切换按钮组件
  * 点击时获取按钮在视口中的中心坐标，传递给 View Transition 动画作为扩散原点
  */
 export default function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+  const { preference, setPreference } = useTheme();
   const btnRef = useRef<HTMLButtonElement>(null);
 
   const items = options.map((o) => ({
@@ -24,7 +26,9 @@ export default function ThemeToggle() {
       <div className="flex items-center gap-2">
         {o.icon}
         <span>{o.label}</span>
-        {o.key === theme && <span className="ml-auto text-cyan-400">✓</span>}
+        {o.key === preference && (
+          <span className="ml-auto text-(--color-primary)">✓</span>
+        )}
       </div>
     ),
   }));
@@ -46,8 +50,8 @@ export default function ThemeToggle() {
       menu={{
         items,
         selectable: true,
-        selectedKeys: [theme],
-        onClick: ({ key }) => setTheme(key as Theme, getOrigin()),
+        selectedKeys: [preference],
+        onClick: ({ key }) => setPreference(key as ModePreference, getOrigin()),
       }}
       trigger={["click"]}
       placement="bottom"

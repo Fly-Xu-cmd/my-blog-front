@@ -18,7 +18,7 @@ const sources = [
   [0.22, 0.88],
 ];
 const excluded =
-  'a,button,input,textarea,select,label,summary,form,details,nav,header,footer,[role="button"],[role="link"],[role="combobox"],[role="dialog"],[contenteditable],[data-sky-no-interaction],.ant-select,.ant-popover,.ant-dropdown,.ant-modal,.ant-drawer,.ant-pagination';
+  'a,button,input,textarea,select,label,summary,form,details,nav,header,footer,[role="button"],[role="link"],[role="combobox"],[role="dialog"],[contenteditable],[data-scene-no-interaction],.ant-select,.ant-popover,.ant-dropdown,.ant-modal,.ant-drawer,.ant-pagination';
 const overlays =
   ".ant-popover,.ant-select-dropdown,.ant-dropdown,.ant-modal,.ant-drawer-open,dialog[open]";
 
@@ -76,7 +76,7 @@ export default function ResponsiveSky({
     } | null = null;
     const entryAt = (x: number, y: number) => {
       const box = document
-        .querySelector("[data-sky-entry]")
+        .querySelector("[data-scene-entry]")
         ?.getBoundingClientRect();
       return box &&
         x >= box.left &&

@@ -30,11 +30,11 @@ export default function ReadingTools({ path }: { path: string }) {
   return (
     <>
       <div
-        className="fixed top-0 left-0 h-0.5 bg-cyan-500 z-[10000]"
+        className="fixed top-0 left-0 h-0.5 bg-(--color-highlight) z-[10000]"
         style={{ width: progress + '%' }}
         aria-hidden="true"
       />
-      <span className="text-sm text-gray-500">{views === null ? '—' : views} 次阅读</span>
+      <span className="text-sm text-(--color-muted)">{views === null ? '—' : views} 次阅读</span>
     </>
   );
 }

@@ -37,8 +37,8 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="w-full border-t border-gray-200/60 dark:border-white/10">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
+    <footer className="w-full border-t border-(--color-divider)">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 text-center text-sm text-(--color-muted)">
         <p>
           总访问 {stats?.pv ?? "-"} · 访客 {stats?.uv ?? "-"} · 在线{" "}
           {stats?.online ?? "-"}

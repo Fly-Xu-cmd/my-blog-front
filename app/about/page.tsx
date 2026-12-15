@@ -31,14 +31,14 @@ export default async function About() {
             width={112}
             height={112}
             priority
-            className="w-24 h-24 md:w-28 md:h-28 rounded-full object-cover mx-auto mb-6 ring-4 ring-white shadow-lg dark:ring-white/10"
+            className="w-24 h-24 md:w-28 md:h-28 rounded-full object-cover mx-auto mb-6 ring-4 ring-(--color-surface) shadow-lg"
           />
-          <h1 className="text-4xl md:text-5xl font-black text-gray-900 dark:text-white tracking-tight">
-            <span className="bg-gradient-to-r from-cyan-500 to-violet-500 bg-clip-text text-transparent">
+          <h1 className="text-4xl md:text-5xl font-black text-(--color-text) tracking-tight">
+            <span className="bg-gradient-to-r from-(--color-highlight) to-(--color-gradient-end) bg-clip-text text-transparent">
               {about.title}
             </span>
           </h1>
-          <p className="mt-4 text-lg text-gray-500 dark:text-white/50">
+          <p className="mt-4 text-lg text-(--color-muted)">
             {about.subtitle}
           </p>
         </header>

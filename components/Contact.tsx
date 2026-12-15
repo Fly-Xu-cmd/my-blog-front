@@ -9,9 +9,9 @@ const CONTACTS = [
     key: "wechat",
     name: "微信",
     icon: "\ue600",
-    color: "text-green-600 dark:text-green-400",
+    color: "text-green-600",
   },
-  { key: "qq", name: "QQ", icon: "\ue882", color: "text-brand-500" },
+  { key: "qq", name: "QQ", icon: "\ue882", color: "text-(--color-gradient-mid)" },
 ];
 
 export default function Contact() {
@@ -73,7 +73,7 @@ export default function Contact() {
             icon={
               <i
                 aria-hidden="true"
-                className="iconfont !text-[26px] text-gray-800 dark:text-gray-200"
+                className="iconfont !text-[26px] text-(--color-text)"
               >
                 {"\ue885"}
               </i>

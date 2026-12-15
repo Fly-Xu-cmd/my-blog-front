@@ -2,10 +2,13 @@ import { safeJson } from "@/lib/markdown";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { siteTheme } from "@/themes";
+import { themeStyles } from "@/themes/core/styles";
+import { bootstrapScript } from "@/themes/core/preference";
 import "../public/icon/iconfont.css";
-import ThemeProvider from "@/components/ThemeProvider";
+import ThemeProvider from "@/themes/core/ThemeProvider";
 import AntdStyleRegistry from "@/components/AntdStyleRegistry";
-import Background from "@/components/Background";
+import Background from "@/themes/core/Background";
 import Header from "@/components/Header";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import InteractionTracker from "@/components/InteractionTracker";
@@ -71,11 +74,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** WebSite 结构化数据：帮助搜索引擎识别站点名称与首页链接 */
-
-// 首屏前应用主题，避免闪烁
-const themeInitScript = `(function(){var t='system';try{var s=localStorage.getItem('theme');if(s==='light'||s==='dark'||s==='system')t=s}catch(e){}var r=document.documentElement;r.dataset.themePreference=t;r.classList.toggle('dark',t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches))})();`;
-
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -91,7 +89,7 @@ export default async function RootLayout({
     inLanguage: "zh-CN",
   };
   return (
-    <html lang="zh-CN" suppressHydrationWarning>
+    <html lang="zh-CN" data-theme={siteTheme.id} suppressHydrationWarning>
       <head>
         <meta name="referrer" content="no-referrer" />
         <link
@@ -101,7 +99,8 @@ export default async function RootLayout({
           href="/feed.xml"
         />
         <meta name="baidu-site-verification" content="codeva-4lXFAVteOq" />
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <style dangerouslySetInnerHTML={{ __html: themeStyles(siteTheme) }} />
+        <script dangerouslySetInnerHTML={{ __html: bootstrapScript }} />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased w-full`}

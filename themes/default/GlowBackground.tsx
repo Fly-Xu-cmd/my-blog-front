@@ -1,8 +1,6 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
-import ResponsiveSky, { type SkyMeteor } from "@/components/sky/ResponsiveSky";
-import { usePathname } from "next/navigation";
-import { useTheme } from "@/components/ThemeProvider";
+import { useEffect, useState } from "react";
+import type { SceneProps } from "../core/types";
 import {
   motion,
   useMotionValue,
@@ -132,95 +130,21 @@ function GlowOrbView({
   );
 }
 
-/**
- * 全局背景层：暗色分层星空与低频流星，浅色保留柔和光晕。
- * 随机值都在客户端 useEffect 里生成，避免 SSR 与客户端不一致触发 hydration 报错。
- */
-export default function Background() {
-  const pathname = usePathname();
-  const { resolvedTheme } = useTheme();
-  const [meteor, setMeteor] = useState<SkyMeteor | null>(null);
-  const requestMeteorRef = useRef<(point: { x: number; y: number }) => boolean>(
-    () => false,
-  );
-  const meteorId = useRef(0);
-  const requestMeteor = useCallback(
-    (point: { x: number; y: number }) => requestMeteorRef.current(point),
-    [],
-  );
+export default function GlowBackground({ active }: SceneProps) {
   const [glowOrbs, setGlowOrbs] = useState<GlowOrb[]>([]);
-  const [motionActive, setMotionActive] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setMotionActive(!media.matches && !document.hidden);
-    update();
-    media.addEventListener("change", update);
-    document.addEventListener("visibilitychange", update);
-    return () => {
-      media.removeEventListener("change", update);
-      document.removeEventListener("visibilitychange", update);
-    };
-  }, []);
-
-  useEffect(() => {
-    setMeteor(null);
-    requestMeteorRef.current = () => false;
-    if (!motionActive || resolvedTheme !== "dark") return;
-    let next: ReturnType<typeof setTimeout>;
-    let finish: ReturnType<typeof setTimeout>;
-    let lastMeteor = -Infinity;
-    const emit = (point?: { x: number; y: number }) => {
-      const now = Date.now();
-      if (now - lastMeteor < 8000) return false;
-      lastMeteor = now;
-      setMeteor({
-        id: ++meteorId.current,
-        left: point
-          ? `${Math.min(96, ((point.x + 100) / document.documentElement.clientWidth) * 100)}%`
-          : `${45 + Math.random() * 50}%`,
-        top: point
-          ? `${Math.max(3, ((point.y - 70) / innerHeight) * 100)}%`
-          : `${3 + Math.random() * 22}%`,
-        createdAt: now,
-        interactive: Boolean(point),
-      });
-      clearTimeout(finish);
-      finish = setTimeout(() => setMeteor(null), 1300);
-      clearTimeout(next);
-      schedule();
-      return true;
-    };
-    const schedule = () => {
-      next = setTimeout(
-        () => {
-          if (!emit()) schedule();
-        },
-        20000 + Math.random() * 20000,
-      );
-    };
-    requestMeteorRef.current = emit;
-    schedule();
-    return () => {
-      requestMeteorRef.current = () => false;
-      clearTimeout(next);
-      clearTimeout(finish);
-    };
-  }, [motionActive, resolvedTheme, pathname]);
-
   // 鼠标位置（供光晕“吹拂”联动）
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
   useEffect(() => {
-    if (!motionActive || resolvedTheme !== "light") return;
+    if (!active) return;
     const onMove = (e: MouseEvent) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
     };
     window.addEventListener("mousemove", onMove);
     return () => window.removeEventListener("mousemove", onMove);
-  }, [mouseX, mouseY, motionActive, resolvedTheme]);
+  }, [mouseX, mouseY, active]);
 
   useEffect(() => {
     // 浅色模糊光晕：随机位置/大小/颜色/节奏，各自无限“时隐时现”
@@ -247,44 +171,16 @@ export default function Background() {
   }, []);
 
   return (
-    <div
-      aria-hidden="true"
-      className="site-background pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-      data-motion={motionActive ? "active" : "paused"}
-    >
-      {/* 全站使用同一星空构图，明显回应只发生在首页介绍区。 */}
-      <div className="night-sky hidden dark:block absolute inset-0">
-        <ResponsiveSky
-          active={motionActive && resolvedTheme === "dark"}
-          interactive={pathname === "/"}
-          onMeteor={requestMeteor}
+    <>
+      {glowOrbs.map((g) => (
+        <GlowOrbView
+          key={g.id}
+          orb={g}
+          mouseX={mouseX}
+          mouseY={mouseY}
+          animated={active}
         />
-
-        {motionActive && resolvedTheme === "dark" && meteor && (
-          <span
-            key={meteor.id}
-            className="meteor"
-            data-source={meteor.interactive ? "interaction" : "ambient"}
-            style={{
-              top: meteor.top,
-              left: meteor.left,
-            }}
-          />
-        )}
-      </div>
-
-      {/* 浅色模糊光晕（仅浅色模式）：各自不同颜色，时隐时现 + 鼠标吹拂联动 */}
-      <div className="block dark:hidden">
-        {glowOrbs.map((g) => (
-          <GlowOrbView
-            key={g.id}
-            orb={g}
-            mouseX={mouseX}
-            mouseY={mouseY}
-            animated={motionActive && resolvedTheme === "light"}
-          />
-        ))}
-      </div>
-    </div>
+      ))}
+    </>
   );
 }

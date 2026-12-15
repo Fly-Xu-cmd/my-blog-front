@@ -1,0 +1,118 @@
+/* Ant Design renders the server fallback before the browser preference is
+   known. Keep the controls visible in the initial document on the root palette. */
+:where(header, footer, .editorial-page, #article)
+  .ant-btn.ant-btn-text:not(:disabled) {
+  color: var(--color-text);
+}
+:where(header, footer, .editorial-page, #article)
+  .ant-btn.ant-btn-text:not(:disabled):hover {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+.editorial-list .ant-input-affix-wrapper,
+.editorial-list .ant-input {
+  color: var(--color-text);
+}
+.editorial-list .ant-input-affix-wrapper:not(:focus-within, :hover) {
+  border-color: var(--color-border);
+}
+.editorial-list .ant-input::placeholder,
+.editorial-list .ant-segmented .ant-segmented-item {
+  color: var(--color-muted);
+}
+.editorial-list .ant-segmented .ant-segmented-item-selected,
+.editorial-list .ant-segmented .ant-segmented-thumb {
+  color: var(--color-text);
+  background: var(--color-panel);
+}
+.editorial-pagination .ant-pagination,
+.editorial-pagination .ant-pagination .ant-pagination-simple-pager {
+  color: var(--color-text);
+}
+.editorial-pagination .ant-pagination .ant-btn-text:disabled {
+  color: var(--color-muted);
+  opacity: 0.45;
+}
+
+/* First-paint controls follow the root theme before Ant Design hydrates. */
+.theme-toggle.ant-btn.ant-btn-text:not(:disabled) {
+  color: var(--color-muted);
+  background: transparent;
+  border: 1px solid var(--color-border);
+}
+.theme-toggle.ant-btn.ant-btn-text:not(:disabled):hover {
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+.theme-toggle-symbol > svg {
+  display: none;
+}
+.theme-toggle-symbol > .theme-icon-system {
+  display: block;
+}
+[data-theme-preference="light"] .theme-toggle-symbol > .theme-icon-system,
+[data-theme-preference="dark"] .theme-toggle-symbol > .theme-icon-system {
+  display: none;
+}
+[data-theme-preference="light"] .theme-toggle-symbol > .theme-icon-light,
+[data-theme-preference="dark"] .theme-toggle-symbol > .theme-icon-dark {
+  display: block;
+}
+.subscription-address-row > .ant-input {
+  color: var(--color-text);
+  background: var(--color-control);
+  border-color: var(--color-border);
+}
+.subscription-address-row > .ant-input:hover,
+.subscription-address-row > .ant-input:focus {
+  border-color: var(--color-link);
+}
+.subscription-address-row > .ant-btn-primary,
+.subscription-address-row > .ant-btn-primary:not(:disabled):hover {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: none;
+}
+.subscription-address-row > .ant-btn-primary:disabled {
+  opacity: 0.5;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.subscription-reader-row .ant-btn-text {
+  color: var(--color-text);
+}
+.subscription-reader-row .ant-btn-text:not(:disabled):hover {
+  color: var(--color-link);
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+.subscription-tools .subscription-guide.ant-collapse .ant-collapse-header {
+  color: var(--color-text);
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-origin));
+  }
+  to {
+    clip-path: circle(150vmax at var(--reveal-origin));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme-reveal]::view-transition-old(root) {
+    animation: none;
+  }
+  html[data-theme-reveal]::view-transition-new(root) {
+    animation: theme-reveal 650ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  html[data-theme-reveal]::view-transition-group(root),
+  html[data-theme-reveal]::view-transition-old(root),
+  html[data-theme-reveal]::view-transition-new(root) {
+    animation: none;
+  }
+}

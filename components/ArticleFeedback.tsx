@@ -123,7 +123,7 @@ export default function ArticleFeedback({
             aria-label="分享文章"
             aria-haspopup="menu"
             title="分享文章"
-            className="text-gray-500! dark:text-gray-400!"
+            className="text-(--color-muted)!"
             icon={<ShareAltOutlined />}
           />
         </Dropdown>
@@ -139,7 +139,7 @@ export default function ArticleFeedback({
         maskClosable={!sending}
         closable={!sending}
       >
-        <p className="mb-4 text-gray-500">
+        <p className="mb-4 text-(--color-muted)">
           仅作者在后台可见，不会公开展示。无需登录，邮箱选填；这不是即时客服。
         </p>
         {error && <Alert type="error" showIcon message={error} />}

@@ -49,7 +49,7 @@ export default function Header() {
     path === "/" ? pathname === "/" : pathname.startsWith(path);
 
   return (
-    <header className="sticky top-0 z-[9999] w-full border-b border-gray-200/60 bg-white/75 backdrop-blur-xl dark:border-white/10 dark:bg-[#05060a]/75">
+    <header className="sticky top-0 z-[9999] w-full border-b border-(--color-divider) bg-(--color-header) backdrop-blur-xl">
       <div className="flex justify-between px-5 md:px-9 h-16 items-center max-w-[1160px] mx-auto">
         {/* 标题（头像 + 站点名） */}
         <Link
@@ -63,9 +63,9 @@ export default function Header() {
             unoptimized
             width={36}
             height={36}
-            className="w-9 h-9 shrink-0 rounded-full object-cover ring-2 ring-gray-200/60 dark:ring-white/15"
+            className="w-9 h-9 shrink-0 rounded-full object-cover ring-2 ring-(--color-divider)"
           />
-          <span className="max-w-[55vw] lg:max-w-60 truncate text-xl font-semibold text-gray-900 dark:text-white">
+          <span className="max-w-[55vw] lg:max-w-60 truncate text-xl font-semibold text-(--color-text)">
             {site.name}
           </span>
         </Link>
@@ -80,13 +80,13 @@ export default function Header() {
                   aria-current={isActive(item.path) ? "page" : undefined}
                   className={`relative flex h-full items-center px-2.5 text-sm font-medium transition-colors ${
                     isActive(item.path)
-                      ? "text-cyan-600 dark:text-cyan-400"
-                      : "text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                      ? "text-(--color-link)"
+                      : "text-(--color-muted) hover:text-(--color-text)"
                   }`}
                 >
                   {item.label}
                   {isActive(item.path) && (
-                    <span className="absolute inset-x-2.5 -bottom-px h-0.5 bg-cyan-600 dark:bg-cyan-400" />
+                    <span className="absolute inset-x-2.5 -bottom-px h-0.5 bg-(--color-highlight)" />
                   )}
                 </Link>
               </li>
@@ -126,8 +126,8 @@ export default function Header() {
       <Drawer
         title={
           <div className="flex items-center gap-2 py-1">
-            <span className="w-1 h-5 bg-gradient-to-b from-cyan-500 to-violet-500 rounded-full" />
-            <span className="text-lg font-bold text-gray-800 dark:text-white">
+            <span className="w-1 h-5 bg-gradient-to-b from-(--color-highlight) to-(--color-gradient-end) rounded-full" />
+            <span className="text-lg font-bold text-(--color-text)">
               网站导航
             </span>
           </div>
@@ -138,13 +138,13 @@ export default function Header() {
         styles={{
           body: { padding: "12px 0" },
           header: {
-            borderBottom: "1px solid #f1f5f9",
+            borderBottom: "1px solid var(--color-divider)",
             padding: "16px 24px",
           },
         }}
         width={280}
       >
-        <div className="flex flex-col h-full bg-white dark:bg-[#0a0e1a]">
+        <div className="flex flex-col h-full bg-(--color-panel)">
           <ul className="flex flex-col py-2 px-4 space-y-1 m-0 list-none">
             {NAV_ITEMS.map((item) => (
               <li key={item.path}>
@@ -153,8 +153,8 @@ export default function Header() {
                   aria-current={isActive(item.path) ? "page" : undefined}
                   className={`flex items-center px-4 py-3 rounded-xl transition-all ${
                     isActive(item.path)
-                      ? "bg-cyan-50 text-cyan-600 font-semibold dark:bg-cyan-400/10 dark:text-cyan-400"
-                      : "text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-white/5"
+                      ? "bg-(--color-highlight)/10 text-(--color-link) font-semibold"
+                      : "text-(--color-text) hover:bg-(--color-text)/5"
                   }`}
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
@@ -166,8 +166,8 @@ export default function Header() {
               </li>
             ))}
           </ul>
-          <div className="mt-auto p-6 border-t border-gray-100 dark:border-white/10">
-            <div className="text-xs uppercase tracking-wider mb-4 font-semibold px-2 text-gray-400">
+          <div className="mt-auto p-6 border-t border-(--color-divider)">
+            <div className="text-xs uppercase tracking-wider mb-4 font-semibold px-2 text-(--color-muted)">
               联系方式
             </div>
             <Contact />
