@@ -92,7 +92,8 @@
 
   --color-background: #f8f8f4;
   --color-paper: rgb(255 255 252 / 94%);
-  --color-orb: #d59843;
+  --home-art: url("/backgrounds/ruomu-dusk.webp");
+  --paper-filter: none;
   --color-section-rule: rgb(37 89 87 / 25%);
   --index-scene-opacity: 0.65;
   --reading-scene-opacity: 0.42;
@@ -198,7 +199,7 @@
 
   @variant dark {
     --header-blur: 20px;
-    --article-shadow: 0 8px 32px rgb(0 0 0 / 12%);
+    --article-shadow: inset 0 0 0 1px rgb(167 207 238 / 12%), 0 10px 30px rgb(1 3 10 / 15%);
     --shadow-popup: 0 8px 24px rgb(0 0 0 / 40%);
     --shadow-notice: 0 4px 18px rgb(0 0 0 / 32%);
     --color-primary-hover: #98deee;
@@ -213,11 +214,15 @@
     --color-focus-ring: rgba(120, 204, 224, 0.28);
     --color-diagram-node: #163442;
     --color-background: #090e16;
-    --color-paper: rgb(14 20 30 / 96%);
-    --color-orb: #b9e2ef;
+    --color-paper: rgb(14 25 42 / 36%);
+    --home-art: url("/backgrounds/ruomu-night.webp");
+    --paper-filter: blur(3.5px) brightness(122%) saturate(142%);
+    @media (width < 64rem) {
+      --paper-filter: blur(1.25px) brightness(116%) saturate(130%);
+    }
     --color-section-rule: rgb(166 202 218 / 27%);
     --index-scene-opacity: 0.48;
-    --reading-scene-opacity: 0.24;
+    --reading-scene-opacity: 1;
     --color-surface: rgb(255 255 255 / 4%);
     --color-panel: #101521;
     --color-header: rgb(9 14 22 / 86%);

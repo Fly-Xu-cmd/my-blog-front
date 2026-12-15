@@ -43,26 +43,7 @@ export default function HomeFeed({
             </Link>
           </div>
         </div>
-        <div className="editorial-horizon" aria-hidden="true">
-          <svg viewBox="0 0 360 144" fill="none" stroke="currentColor">
-            <path d="M5 111h350M68 119h216m-177 8h106" opacity=".35" />
-            <path
-              d="M36 111a150 150 0 0 1 278 0"
-              strokeDasharray="2 5"
-              opacity=".6"
-            />
-            <path d="M103 111a72 72 0 0 1 144 0" />
-            <circle
-              cx="226"
-              cy="60"
-              r="20"
-              fill="var(--color-orb)"
-              stroke="none"
-            />
-            <path d="M69 51h12m-6-6v12m211 21h8m-4-4v8" />
-            <circle cx="175" cy="39" r="3.5" fill="currentColor" />
-          </svg>
-        </div>
+        <div className="editorial-frontispiece" aria-hidden="true" />
       </section>
       <section aria-labelledby="recent-posts">
         <div className="editorial-section-head">

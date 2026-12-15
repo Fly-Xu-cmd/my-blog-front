@@ -16,7 +16,8 @@
 | `--color-hover`、`--color-active`、`--color-focus`、`--color-error` 等 | 悬停、选中、焦点、禁用、遮罩和反馈 |
 | `--duration-*`、`--ease-*` | 链接、控件、入场、主题扩散与搜索定位；搜索高亮和清理共用 `--duration-search`（s 或 ms） |
 | `--glow-*`、`--sky-*`、`--meteor-*` | 静态与动态光晕共用色板，星空底图、星点、闪烁和流星拖尾 |
-| `--color-paper`、`--color-section-rule`、`--color-orb` | 正文阅读底色、栏目分割线、首页昼夜图形 |
+| `--color-paper`、`--paper-filter`、`--color-section-rule` | 正文阅读底色、纸面背后的磨砂效果、栏目分割线 |
+| `--home-art` | 首页题图，默认主题为从书页生长的若木，随明暗模式切换落日与星月 |
 | `--index-scene-opacity`、`--reading-scene-opacity` | 列表等普通页面与文章详情的背景强度；首页完整显示 |
 
 ## 前台组件
@@ -68,7 +69,7 @@ Mermaid 由 `core/mermaid.ts` 读取具体色值（优先十六进制），切�
 
 ## 背景加载
 
-默认主题根据页面结构切换场景强度：`.editorial-home` 展示完整场景，`.article-layout` 降低背景强度并使用独立的阅读底色，其余页面使用列表强度。浅色的固定底光由静态和动态场景共用，`--glow-intensity` 只控制漂移光晕。
+默认主题根据页面结构切换场景强度：`.editorial-home` 展示完整场景，`.article-layout` 使用独立的阅读底色与滤镜，其余页面使用列表强度。暗色阅读页保留完整星空，只在正文背后的伪元素上做磨砂，避免影响固定定位的阅读进度和提示。浅色的固定底光由静态和动态场景共用，`--glow-intensity` 只控制漂移光晕。
 
 文章有标题时，桌面侧栏与窄屏底部 Sheet 复用目录链接。标题的 `scroll-margin-top` 与当前章节判定共用 `--anchor-offset`。调整吸顶栏高度时，检查锚点跳转、正文滚动与目录独立滚动；没有标题的文章不显示目录。
 
