@@ -80,7 +80,7 @@ test('home entry responds with bounded parallax and click meteors then becomes q
   await expect(sky).toHaveAttribute('data-field', 'idle');
   await page.mouse.click(5, 600);
   await expect(page.locator('.meteor')).toHaveCount(0);
-  await page.getByRole('link', { name: '文章归档 ↗' }).click();
+  await page.getByRole('link', { name: '文章归档', exact: true }).click();
   await expect(page).toHaveURL(new RegExp('/archive$'));
   await expect(sky).toHaveAttribute('data-interaction', 'none');
   await page.mouse.move(1200, 500); await page.mouse.click(1200, 500);

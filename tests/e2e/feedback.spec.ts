@@ -107,7 +107,7 @@ test("article hides the pending discussion entry and shares a directly usable ca
   await page.goto("/posts/e2e-public?highlight=example#search-1");
   await expect(page.locator("article header").getByRole("group", { name: "文章操作" })).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "GitHub 讨论 ↗", exact: true }),
+    page.getByRole("link", { name: "GitHub 讨论" }),
   ).toHaveCount(0);
   expect(
     await page.evaluate(

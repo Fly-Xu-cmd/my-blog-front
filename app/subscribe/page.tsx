@@ -30,7 +30,7 @@ export default async function Subscribe() {
       <header className="subscription-intro">
         <div>
           <span className="editorial-eyebrow subscription-eyebrow">
-            <Rss size={15} aria-hidden="true" /> RSS 订阅
+            <Rss className="size-4" aria-hidden="true" /> RSS 订阅
           </span>
           <h1>订阅，慢慢读。</h1>
           <p>
@@ -62,7 +62,7 @@ export default async function Subscribe() {
         <div className="editorial-section-head">
           <h2 id="subscription-recent">最近的更新</h2>
           <Link href="/archive">
-            全部归档 <ArrowUpRight size={14} aria-hidden="true" />
+            全部归档 <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
         {unavailable ? (
@@ -88,8 +88,7 @@ export default async function Subscribe() {
                   {entry.excerpt && <p>{entry.excerpt}</p>}
                 </div>
                 <ArrowUpRight
-                  className="subscription-entry-arrow"
-                  size={16}
+                  className="size-4 subscription-entry-arrow"
                   aria-hidden="true"
                 />
               </li>

@@ -145,7 +145,7 @@ export default function PublicList({
           {(categories.length > 0 || (!fixedTag && tags.length > 0)) && (
             <Popover>
               <PopoverTrigger render={<Button />}>
-                <SlidersHorizontal size={16} aria-hidden="true" /> 筛选
+                <SlidersHorizontal className="size-4" aria-hidden="true" /> 筛选
               </PopoverTrigger>
               <PopoverContent
                 data-ui-overlay=""
@@ -302,7 +302,7 @@ function FilterSelect({
           aria-label={"清除" + label}
           className="grid size-6 shrink-0 cursor-pointer place-items-center"
         >
-          <X size={14} />
+          <X className="size-3.5" />
         </ComboboxPrimitive.Clear>
         <ComboboxTrigger
           aria-label={"展开" + label}

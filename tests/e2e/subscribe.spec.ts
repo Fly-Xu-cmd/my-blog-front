@@ -59,7 +59,7 @@ test("subscription navigation, preview and copy retain a human-facing blog page"
     `Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.copiedSubscription = text; } } });`,
   );
   await page.goto("/");
-  await page.getByRole("link", { name: "RSS 订阅 ↗", exact: true }).click();
+  await page.getByRole("link", { name: "RSS 订阅", exact: true }).click();
   await expect(page).toHaveURL(/\/subscribe$/);
   await expect(
     page.getByRole("heading", { name: "订阅，慢慢读。", exact: true }),

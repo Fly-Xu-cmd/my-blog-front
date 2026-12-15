@@ -4,7 +4,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { siteThemeId } from "@/themes/selection";
 import { bootstrapScript } from "@/themes/core/preference";
-import "../public/icon/iconfont.css";
 import ThemeProvider from "@/themes/core/ThemeProvider";
 import Background from "@/themes/core/Background";
 import Header from "@/components/Header";

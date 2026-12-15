@@ -143,7 +143,7 @@ function ArticleActions({
               />
             }
           >
-            <SquarePen size={17} />
+            <SquarePen className="size-4" />
           </TooltipTrigger>
           <TooltipContent>纠错与反馈</TooltipContent>
         </Tooltip>
@@ -233,10 +233,7 @@ function ArticleActions({
                 disabled={sending}
               >
                 {sending && (
-                  <LoaderCircle
-                    className="motion-safe:animate-spin"
-                    size={16}
-                  />
+                  <LoaderCircle className="size-4 motion-safe:animate-spin" />
                 )}
                 私下发送给作者
               </Button>
@@ -249,7 +246,7 @@ function ArticleActions({
         <DropdownMenuTrigger
           render={<Button size="icon" aria-label="分享文章" title="分享文章" />}
         >
-          <Share2 size={17} />
+          <Share2 className="size-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent data-ui-overlay="" align="end">
           {nativeShare && (

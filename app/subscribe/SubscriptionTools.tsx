@@ -47,7 +47,11 @@ export default function SubscriptionTools({
           aria-busy={status === "copying"}
           onClick={copy}
         >
-          {status === "copied" ? <Check size={16} /> : <Copy size={16} />}
+          {status === "copied" ? (
+            <Check className="size-4" />
+          ) : (
+            <Copy className="size-4" />
+          )}
           {status === "copied" ? "已复制" : "复制地址"}
         </Button>
       </div>
@@ -78,7 +82,8 @@ export default function SubscriptionTools({
           target="_blank"
           rel="noopener noreferrer"
         >
-          用 Feedly 订阅 <ArrowUpRight size={14} aria-hidden="true" />
+          用 Feedly 订阅{" "}
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </a>
         <a
           className="ui-button"
@@ -88,7 +93,8 @@ export default function SubscriptionTools({
           target="_blank"
           rel="noopener noreferrer"
         >
-          用 Inoreader 订阅 <ArrowUpRight size={14} aria-hidden="true" />
+          用 Inoreader 订阅{" "}
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </a>
         <a
           href="/feed.xml"
@@ -96,7 +102,7 @@ export default function SubscriptionTools({
           rel="noopener noreferrer"
           className="subscription-raw"
         >
-          原始 RSS <ArrowUpRight size={13} aria-hidden="true" />
+          原始 RSS <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </a>
       </div>
       <details className="subscription-guide">

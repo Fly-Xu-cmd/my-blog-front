@@ -254,8 +254,7 @@ export default function SearchDialog({
               <p className="search-count flex items-center gap-2" role="status">
                 {pending && (
                   <LoaderCircle
-                    size={14}
-                    className="motion-safe:animate-spin"
+                    className="size-3.5 motion-safe:animate-spin"
                     aria-hidden="true"
                   />
                 )}

@@ -1,5 +1,6 @@
 import { publicPath } from "@/lib/seo";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { FeaturedArticle } from "./ContentEntries";
 import { publicReading } from "@/lib/reading-entry";
 export default async function ReadingEntry() {
@@ -48,7 +49,11 @@ export default async function ReadingEntry() {
                     data-interaction="start_click"
                     data-target={"post:" + post.id}
                   >
-                    {post.title} ↗
+                    {post.title}{" "}
+                    <ArrowUpRight
+                      className="inline size-4"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </li>
               ))}
@@ -66,7 +71,11 @@ export default async function ReadingEntry() {
                     data-interaction="series_click"
                     data-target={"series:" + series.id}
                   >
-                    {series.name} ↗
+                    {series.name}{" "}
+                    <ArrowUpRight
+                      className="inline size-4"
+                      aria-hidden="true"
+                    />
                   </Link>
                   <p>
                     {series.description ||

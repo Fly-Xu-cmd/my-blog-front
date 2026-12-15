@@ -1,6 +1,6 @@
 "use client";
 import { useRef } from "react";
-import { Moon, Sun, Monitor } from "lucide-react";
+import { Check, Moon, Sun, Monitor } from "lucide-react";
 import { Button } from "./controls/button";
 import {
   DropdownMenu,
@@ -13,9 +13,9 @@ import type { ModePreference } from "@/themes/core/types";
 
 const options: { key: ModePreference; label: string; icon: React.ReactNode }[] =
   [
-    { key: "light", label: "浅色", icon: <Sun size={16} /> },
-    { key: "dark", label: "深色", icon: <Moon size={16} /> },
-    { key: "system", label: "跟随系统", icon: <Monitor size={16} /> },
+    { key: "light", label: "浅色", icon: <Sun className="size-4" /> },
+    { key: "dark", label: "深色", icon: <Moon className="size-4" /> },
+    { key: "system", label: "跟随系统", icon: <Monitor className="size-4" /> },
   ];
 
 /**
@@ -51,9 +51,9 @@ export default function ThemeToggle() {
         }
       >
         <span className="theme-toggle-symbol" aria-hidden="true">
-          <Sun size={16} className="theme-icon-light" />
-          <Moon size={16} className="theme-icon-dark" />
-          <Monitor size={16} className="theme-icon-system" />
+          <Sun className="size-4 theme-icon-light" />
+          <Moon className="size-4 theme-icon-dark" />
+          <Monitor className="size-4 theme-icon-system" />
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent data-ui-overlay="" align="center" sideOffset={8}>
@@ -66,12 +66,10 @@ export default function ThemeToggle() {
             {icon}
             {label}
             {preference === key && (
-              <span
+              <Check
                 aria-hidden="true"
-                className="ml-auto text-(--color-primary)"
-              >
-                ✓
-              </span>
+                className="ml-auto size-4 text-(--color-primary)"
+              />
             )}
           </DropdownMenuItem>
         ))}

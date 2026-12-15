@@ -47,6 +47,19 @@ pnpm dlx shadcn@4.24.1 init --template next --base base --preset nova --no-monor
 pnpm exec shadcn add dialog sheet dropdown-menu popover tooltip combobox --yes
 ```
 
+### 图标
+
+功能图标从 `lucide-react` 按名称导入，例如 `import { ArrowUpRight } from "lucide-react"`。直接使用组件，沿用 Lucide 默认线宽 2 和 `currentColor`。微信、QQ、GitHub 等品牌标识在 `components/icons/` 使用本地内联 SVG，填色继承 `currentColor`，品牌色由使用处指定。不要引入图标字体、第二套图标库或按字符串查找图标的通用组件。
+
+| Tailwind 尺寸 | 默认大小 | 使用场景 |
+| --- | --- | --- |
+| `size-3.5` | 14px | 辅助链接箭头、紧凑控件 |
+| `size-4` | 16px | 正文链接、常规按钮、菜单项 |
+| `size-5` | 20px | 顶栏搜索、移动导航项、弹窗关闭 |
+| `size-6` | 24px | 移动菜单入口、品牌标识 |
+
+图标大小与按钮点击区域分开设置。纯图标按钮或链接要有可访问名称；装饰性图标使用 `aria-hidden="true"`（Lucide 默认提供），不把箭头、对勾等符号写入链接名称。快捷键提示中的 `↑`、`↓`、`⌘` 保留为文本。
+
 ### 图表
 
 Mermaid 由 `core/mermaid.ts` 读取具体色值（优先十六进制），切换明暗模式时重绘。普通控件直接响应 CSS 变量覆盖，不需要切换模式。

@@ -37,8 +37,12 @@ export default function HomeFeed({
           <h1>{site.homeTitle}</h1>
           <p>{site.homeIntro}</p>
           <div className="editorial-home-links">
-            <Link href="/subscribe">RSS 订阅 ↗</Link>
-            <Link href="/archive">文章归档 ↗</Link>
+            <Link href="/subscribe">
+              RSS 订阅 <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
+            <Link href="/archive">
+              文章归档 <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
           </div>
         </div>
         {series && (
@@ -52,7 +56,7 @@ export default function HomeFeed({
               href={publicPath("series", series.slug)}
               className="editorial-read-link"
             >
-              查看系列 <ArrowUpRight size={15} aria-hidden="true" />
+              查看系列 <ArrowUpRight className="size-4" aria-hidden="true" />
             </Link>
           </aside>
         )}
@@ -61,7 +65,9 @@ export default function HomeFeed({
       <section aria-labelledby="recent-posts">
         <div className="editorial-section-head">
           <h2 id="recent-posts">最近写下</h2>
-          <Link href="/allBlogs">全部博客 ↗</Link>
+          <Link href="/allBlogs">
+            全部博客 <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </Link>
         </div>
         {postError ? (
           <p role="alert" className="editorial-error">
@@ -88,7 +94,9 @@ export default function HomeFeed({
       >
         <div className="editorial-section-head">
           <h2 id="recent-notes">最近的笔记</h2>
-          <Link href="/notes">全部笔记 ↗</Link>
+          <Link href="/notes">
+            全部笔记 <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </Link>
         </div>
         {noteError ? (
           <p role="alert" className="editorial-error">
@@ -108,7 +116,9 @@ export default function HomeFeed({
       >
         <div className="editorial-section-head">
           <h2 id="recent-dynamics">最近动态</h2>
-          <Link href="/allStatus">全部动态 ↗</Link>
+          <Link href="/allStatus">
+            全部动态 <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </Link>
         </div>
         {dynamicError ? (
           <p role="alert" className="editorial-error">

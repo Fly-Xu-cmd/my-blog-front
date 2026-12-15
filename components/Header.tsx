@@ -122,7 +122,7 @@ export default function Header() {
             title="搜索（Ctrl / ⌘ K）"
             onClick={() => setSearchOpen(true)}
           >
-            <Search size={19} />
+            <Search className="size-5" />
           </Button>
           <ThemeToggle />
           <div className="hidden lg:block">
@@ -138,7 +138,7 @@ export default function Header() {
                 />
               }
             >
-              <Menu size={24} />
+              <Menu className="size-6" />
             </SheetTrigger>
             <SheetContent
               side="right"
@@ -164,11 +164,7 @@ export default function Header() {
                         }`}
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
-                        <item.icon
-                          className="mr-3"
-                          size={18}
-                          aria-hidden="true"
-                        />
+                        <item.icon className="size-5 mr-3" aria-hidden="true" />
                         {item.label}
                       </Link>
                     </li>

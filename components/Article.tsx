@@ -1,5 +1,6 @@
 import { publicPath } from "@/lib/seo";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import Markdown from "./Markdown";
 import ReadingTools from "./ReadingTools";
 import ReadingMemory from "./ReadingMemory";
@@ -163,7 +164,11 @@ export default async function Article({
                           下一篇
                         </span>
                         <span className="min-w-0 [overflow-wrap:anywhere]">
-                          {next.title} <span aria-hidden="true">→</span>
+                          {next.title}{" "}
+                          <ArrowRight
+                            className="inline size-3.5"
+                            aria-hidden="true"
+                          />
                         </span>
                       </Link>
                     )}

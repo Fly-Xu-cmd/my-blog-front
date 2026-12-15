@@ -674,6 +674,12 @@ a:not(.ui-button):focus-visible {
   font-size: var(--size-caption);
   color: var(--color-muted);
 }
+.editorial-home-links > a,
+.editorial-section-head > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .editorial-topics {
   display: flex;
   flex-wrap: wrap;
@@ -983,7 +989,6 @@ a:not(.ui-button):focus-visible {
 .subscription-guide ol { display: grid; gap: 10px; list-style: decimal; padding-left: 18px; color: var(--color-muted); font-size: var(--size-detail); line-height: var(--leading-summary); }
 .subscription-guide strong { color: var(--color-text); font-weight: var(--weight-emphasis); }
 .subscription-preview { margin-top: 36px; }
-.subscription-preview .editorial-section-head > a { display: inline-flex; align-items: center; gap: 4px; }
 .subscription-entries { list-style: none; padding: 0; margin: 0; }
 .subscription-entries > li { display: grid; grid-template-columns: 100px minmax(0, 1fr) 16px; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--color-border); }
 .subscription-entry-meta { font-size: var(--size-caption); color: var(--color-muted); display: grid; gap: 6px; align-content: start; padding-top: 3px; }

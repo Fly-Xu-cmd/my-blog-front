@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { Button } from "./controls/button";
+import { GitHubLogo, QQLogo, WeChatLogo } from "./icons/brands";
 import {
   Popover,
   PopoverTrigger,
@@ -15,14 +16,12 @@ const CONTACTS = [
   {
     key: "wechat",
     name: "微信",
-    icon: "\ue600",
-    color: "text-green-600",
+    icon: <WeChatLogo className="size-6 text-green-600" />,
   },
   {
     key: "qq",
     name: "QQ",
-    icon: "\ue882",
-    color: "text-(--color-gradient-mid)",
+    icon: <QQLogo className="size-6 text-blue-500" />,
   },
 ];
 
@@ -37,12 +36,7 @@ export default function Contact() {
           <PopoverTrigger
             render={<Button size="icon" aria-label={contact.name + "二维码"} />}
           >
-            <i
-              aria-hidden="true"
-              className={"iconfont !text-[26px] " + contact.color}
-            >
-              {contact.icon}
-            </i>
+            {contact.icon}
           </PopoverTrigger>
           <PopoverContent
             data-ui-overlay=""
@@ -79,9 +73,7 @@ export default function Contact() {
               />
             }
           >
-            <i aria-hidden="true" className="iconfont !text-[26px]">
-              {"\ue885"}
-            </i>
+            <GitHubLogo className="size-6" />
           </TooltipTrigger>
           <TooltipContent>GitHub</TooltipContent>
         </Tooltip>

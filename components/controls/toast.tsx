@@ -42,7 +42,7 @@ function Toaster() {
               }
             />
             <Toast.Close aria-label="关闭提示">
-              <X size={15} />
+              <X className="size-4" />
             </Toast.Close>
           </Toast.Root>
         ))}

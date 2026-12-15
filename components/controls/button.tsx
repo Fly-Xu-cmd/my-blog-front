@@ -34,7 +34,7 @@ export function CloseButton(props: ComponentProps<"button">) {
       className="absolute top-3 right-3"
       {...props}
     >
-      <X size={18} />
+      <X className="size-5" />
     </Button>
   );
 }

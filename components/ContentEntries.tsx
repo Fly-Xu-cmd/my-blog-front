@@ -71,7 +71,7 @@ export function FeaturedArticle({
           <Topics item={item} />
         </div>
         <Link href={entryUrl(item)} className="editorial-read-link">
-          阅读全文 <ArrowUpRight size={17} aria-hidden="true" />
+          阅读全文 <ArrowUpRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
       {hasAside && (
@@ -101,7 +101,7 @@ export function FeaturedArticle({
               </h3>
               <p>{series.description || '按顺序阅读这一组文章。'}</p>
               <Link href={publicPath('series', series.slug)} className="editorial-read-link">
-                查看系列 <ArrowUpRight size={15} aria-hidden="true" />
+                查看系列 <ArrowUpRight className="size-4" aria-hidden="true" />
               </Link>
             </aside>
           )}
@@ -138,7 +138,7 @@ export function ArticleRow({ item, headingLevel = 2 }: { item: Summary; headingL
             className="editorial-cover-image"
           />
         ) : (
-          <ArrowUpRight size={21} aria-hidden="true" />
+          <ArrowUpRight className="size-5" aria-hidden="true" />
         )}
       </Link>
     </article>
@@ -173,7 +173,7 @@ export function DynamicEntry({ item }: { item: Summary }) {
       )}
       {item.excerpt && <p>{item.excerpt}</p>}
       <Link href={entryUrl(item, 'dynamic')} className="editorial-read-link">
-        查看动态 <ArrowUpRight size={15} aria-hidden="true" />
+        查看动态 <ArrowUpRight className="size-4" aria-hidden="true" />
       </Link>
     </article>
   );

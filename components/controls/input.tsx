@@ -28,7 +28,7 @@ export function SearchInput({
   const input = ref ?? localRef;
   return (
     <div className={cn("ui-search flex items-center gap-2", className)}>
-      <Search size={17} aria-hidden="true" className="shrink-0" />
+      <Search aria-hidden="true" className="size-4 shrink-0" />
       <Input {...props} ref={input} />
       {props.value && (
         <Button
@@ -40,7 +40,7 @@ export function SearchInput({
             onClear();
           }}
         >
-          <X size={15} />
+          <X className="size-4" />
         </Button>
       )}
     </div>
