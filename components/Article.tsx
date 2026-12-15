@@ -203,12 +203,17 @@ export default async function Article({
         )}
       </article>
       {!!headings.length && (
-        <aside className="lg:sticky lg:top-28 h-fit">
-          <h2 className="font-bold mb-4">文章目录</h2>
-          <nav className="space-y-3">
+        <aside className="h-fit min-w-0 lg:sticky lg:top-28 lg:flex lg:max-h-[calc(100dvh-9rem)] lg:flex-col">
+          <h2 id="article-toc-title" className="mb-4 shrink-0 font-bold lg:mb-2">
+            文章目录
+          </h2>
+          <nav
+            aria-labelledby="article-toc-title"
+            className="custom-scrollbar space-y-3 lg:-ml-2 lg:min-h-0 lg:scroll-py-2 lg:overflow-y-auto lg:p-2"
+          >
             {headings.map((h) => (
               <a
-                className="block text-sm text-(--color-muted) hover:text-(--color-link)"
+                className="block text-sm text-(--color-muted) [overflow-wrap:anywhere] hover:text-(--color-link)"
                 key={h.id}
                 href={"#" + h.id}
                 style={{ paddingLeft: (h.level - 1) * 10 }}

@@ -33,6 +33,16 @@ test("recent reading resumes automatically, search anchors take priority and sto
   const id = (await made.json()).data.id;
   try {
     await page.goto("/posts/" + slug);
+    await test.step("scrolling the long TOC keeps the reading position", async () => {
+      const links = page.locator("aside nav").getByRole("link");
+      await expect(links.last()).not.toBeInViewport();
+      await links.first().hover();
+      const start = await page.evaluate(() => scrollY);
+      await page.mouse.wheel(0, 2000);
+      await expect(links.last()).toBeInViewport({ ratio: 1 });
+      await expect(page.getByText("文章目录", { exact: true })).toBeInViewport();
+      expect(await page.evaluate(() => scrollY)).toBe(start);
+    });
     await page.locator(".article-content p").nth(12).scrollIntoViewIfNeeded();
     await expect
       .poll(() =>
