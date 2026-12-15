@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const actionClass =
-  "inline-flex min-h-11 items-center justify-center rounded-full px-6 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-link)";
+  "inline-flex min-h-11 items-center justify-center rounded-full px-6 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-focus)";
 
 export default function NotFound() {
   return (
@@ -19,21 +19,21 @@ export default function NotFound() {
       <div className="w-full max-w-md">
         <p
           aria-hidden="true"
-          className="inline-block bg-linear-to-r from-(--color-highlight) via-(--color-gradient-mid) to-(--color-gradient-end) bg-clip-text text-[clamp(5.5rem,13vw,8rem)] leading-none font-black tracking-tight text-transparent forced-colors:text-[CanvasText]"
+          className="inline-block bg-linear-to-r from-(--color-highlight) via-(--color-gradient-mid) to-(--color-gradient-end) bg-clip-text text-(length:--size-numeral) leading-none font-black tracking-tight text-transparent forced-colors:text-[CanvasText]"
         >
           404
         </p>
         <h1 className="mt-4 text-2xl font-bold text-(--color-text) sm:text-3xl">
           <span className="sr-only">404：</span>页面走丢了
         </h1>
-        <p className="mt-3 text-base leading-7 text-balance text-(--color-muted)">
+        <p className="mt-3 text-base leading-(--leading-summary) text-balance text-(--color-muted)">
           链接可能有误，或页面已被移走。
         </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
             href="/"
-            className={`${actionClass} bg-(--color-action-bg) text-(--color-on-primary) hover:bg-(--color-action-hover)`}
+            className={`${actionClass} bg-(--color-action-bg) text-(--color-on-primary) hover:bg-(--color-action-hover) active:bg-(--color-action-active)`}
           >
             返回首页
           </Link>

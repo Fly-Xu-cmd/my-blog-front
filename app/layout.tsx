@@ -88,7 +88,12 @@ export default async function RootLayout({
     inLanguage: "zh-CN",
   };
   return (
-    <html lang="zh-CN" data-theme={siteThemeId} suppressHydrationWarning>
+    <html
+      lang="zh-CN"
+      data-theme={siteThemeId}
+      className={`${geistSans.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <meta name="referrer" content="no-referrer" />
         <link
@@ -100,9 +105,7 @@ export default async function RootLayout({
         <meta name="baidu-site-verification" content="codeva-4lXFAVteOq" />
         <script dangerouslySetInnerHTML={{ __html: bootstrapScript }} />
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased w-full`}
-      >
+      <body className="font-sans antialiased w-full">
         <AntdStyleRegistry>
           <ThemeProvider>
             <SiteConfig value={site}>

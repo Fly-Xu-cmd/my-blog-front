@@ -136,6 +136,7 @@ export default function Header() {
         onClose={() => setIsMobileMenuOpen(false)}
         open={isMobileMenuOpen}
         styles={{
+          wrapper: { boxShadow: "var(--shadow-popup)" },
           body: { padding: "12px 0" },
           header: {
             borderBottom: "1px solid var(--color-divider)",
@@ -151,10 +152,10 @@ export default function Header() {
                 <Link
                   href={item.path}
                   aria-current={isActive(item.path) ? "page" : undefined}
-                  className={`flex items-center px-4 py-3 rounded-xl transition-all ${
+                  className={`flex items-center px-4 py-3 rounded-(--radius-xl) transition-colors ${
                     isActive(item.path)
-                      ? "bg-(--color-highlight)/10 text-(--color-link) font-semibold"
-                      : "text-(--color-text) hover:bg-(--color-text)/5"
+                      ? "bg-(--color-active) text-(--color-link) font-semibold"
+                      : "text-(--color-text) hover:bg-(--color-hover)"
                   }`}
                   onClick={() => setIsMobileMenuOpen(false)}
                 >

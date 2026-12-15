@@ -7,6 +7,7 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
+import { glow, sample } from "./scene";
 
 interface GlowOrb {
   id: number;
@@ -21,24 +22,6 @@ interface GlowOrb {
   driftX: number; // 横向漂移（px）
   driftY: number; // 纵向漂移（px）
 }
-
-// 浅色光晕色板：5 种不同的柔和色，每团光晕各用一种
-const GLOW_TINTS = [
-  "#93c5fd", // 蓝
-  "#67e8f9", // 青
-  "#c4b5fd", // 紫
-  "#f9a8d4", // 粉
-  "#a5b4fc", // 靛
-];
-
-// 光晕分布区域：避开正中内容区，集中在上方与三个角落
-const GLOW_ZONES: { left: [number, number]; top: [number, number] }[] = [
-  { left: [4, 16], top: [8, 24] },
-  { left: [70, 86], top: [8, 24] },
-  { left: [70, 86], top: [62, 80] },
-  { left: [28, 50], top: [10, 26] },
-  { left: [6, 16], top: [55, 75] },
-];
 
 /**
  * 单团光晕：外层负责“时隐时现 + 漂移”的无限循环动画；
@@ -108,7 +91,7 @@ function GlowOrbView({
             width: `${orb.size}vh`,
             height: `${orb.size}vh`,
             borderRadius: "9999px",
-            background: `radial-gradient(circle, ${orb.tint} 0%, ${orb.tint}59 45%, transparent 72%)`,
+            background: `radial-gradient(circle, ${orb.tint} 0%, color-mix(in srgb, ${orb.tint} 35%, transparent) 45%, transparent 72%)`,
             filter: "blur(var(--glow-blur))",
             x: ox,
             y: oy,
@@ -120,24 +103,19 @@ function GlowOrbView({
 }
 
 function makeOrbs(): GlowOrb[] {
-  // 浅色模糊光晕：随机位置/大小/颜色/节奏，各自无限“时隐时现”
-  return GLOW_ZONES.map((zone, i) => {
-    const left = zone.left[0] + Math.random() * (zone.left[1] - zone.left[0]);
-    const top = zone.top[0] + Math.random() * (zone.top[1] - zone.top[0]);
-    return {
-      id: i,
-      left,
-      top,
-      size: 12 + Math.random() * 20, // 12~32vh
-      tint: GLOW_TINTS[i % GLOW_TINTS.length], // 每团各用一色
-      peak: 0.35 + Math.random() * 0.3, // 最大不透明度 0.35~0.65
-      duration: 8 + Math.random() * 5, // 单周期 8~13s
-      delay: Math.random() * 6, // 起步错峰
-      repeatDelay: 1.5 + Math.random() * 3, // 隐去后间歇 1.5~4.5s
-      driftX: (Math.random() * 2 - 1) * 70,
-      driftY: (Math.random() * 2 - 1) * 40,
-    };
-  });
+  return glow.zones.map((zone, id) => ({
+    id,
+    left: sample(zone.left),
+    top: sample(zone.top),
+    size: sample(glow.sizeVh),
+    tint: `var(--glow-color-${id + 1})`,
+    peak: sample(glow.peak),
+    duration: sample(glow.durationSec),
+    delay: sample(glow.delaySec),
+    repeatDelay: sample(glow.pauseSec),
+    driftX: sample(glow.driftX),
+    driftY: sample(glow.driftY),
+  }));
 }
 
 export default function GlowBackground() {

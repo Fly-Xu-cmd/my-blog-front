@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ResponsiveSky, { type SkyMeteor } from "./ResponsiveSky";
+import { meteor as timing, sample } from "./scene";
 import type { SceneProps } from "../core/types";
 
 export default function StarryBackground({ pathname }: SceneProps) {
@@ -21,7 +22,7 @@ export default function StarryBackground({ pathname }: SceneProps) {
     let lastMeteor = -Infinity;
     const emit = (point?: { x: number; y: number }) => {
       const now = Date.now();
-      if (now - lastMeteor < 8000) return false;
+      if (now - lastMeteor < timing.cooldownMs) return false;
       lastMeteor = now;
       setMeteor({
         id: ++meteorId.current,
@@ -35,18 +36,18 @@ export default function StarryBackground({ pathname }: SceneProps) {
         interactive: Boolean(point),
       });
       clearTimeout(finish);
-      finish = setTimeout(() => setMeteor(null), 1300);
+      finish = setTimeout(
+        () => setMeteor(null),
+        timing.delayMs + timing.durationMs + 120,
+      );
       clearTimeout(next);
       schedule();
       return true;
     };
     const schedule = () => {
-      next = setTimeout(
-        () => {
-          if (!emit()) schedule();
-        },
-        20000 + Math.random() * 20000,
-      );
+      next = setTimeout(() => {
+        if (!emit()) schedule();
+      }, sample(timing.intervalMs));
     };
     requestMeteorRef.current = emit;
     schedule();
@@ -69,6 +70,8 @@ export default function StarryBackground({ pathname }: SceneProps) {
           style={{
             top: meteor.top,
             left: meteor.left,
+            animationDuration: `${timing.durationMs}ms`,
+            animationDelay: `${timing.delayMs}ms`,
           }}
         />
       )}

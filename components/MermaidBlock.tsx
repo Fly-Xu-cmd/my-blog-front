@@ -1,13 +1,15 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTheme } from '@/themes/core/ThemeProvider';
+import { readDiagramTheme } from '@/themes/core/mermaid';
 
 export default function MermaidBlock({ source }: { source: string }) {
-  const { mode } = useTheme();
+  const { mode, ready: themeReady } = useTheme();
   const id = useId().replace(/[^a-z0-9]/gi, '');
   const ref = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
+    if (!themeReady) return;
     let active = true;
     void (async () => {
       try {
@@ -16,7 +18,8 @@ export default function MermaidBlock({ source }: { source: string }) {
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: 'strict',
-          theme: mode === 'dark' ? 'dark' : 'default',
+          theme: 'base',
+          themeVariables: readDiagramTheme(document.documentElement, mode),
         });
         const rendered = await mermaid.render('mermaid' + id + mode, source);
         if (active && ref.current) {
@@ -30,7 +33,7 @@ export default function MermaidBlock({ source }: { source: string }) {
     return () => {
       active = false;
     };
-  }, [source, id, mode]);
+  }, [source, id, mode, themeReady]);
   return (
     <div>
       <pre hidden={ready}>

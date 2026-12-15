@@ -53,9 +53,7 @@ export default function SubscriptionTools({ initialFeedUrl }: { initialFeedUrl: 
         </Button>
       </div>
       <p
-        className={
-          "subscription-copy-hint" + (status === "error" ? " is-error" : "")
-        }
+        className={`subscription-copy-hint is-${status}`}
         role={status === "error" ? "alert" : "status"}
         aria-live="polite"
       >

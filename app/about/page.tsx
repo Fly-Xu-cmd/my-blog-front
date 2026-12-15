@@ -31,7 +31,7 @@ export default async function About() {
             width={112}
             height={112}
             priority
-            className="w-24 h-24 md:w-28 md:h-28 rounded-full object-cover mx-auto mb-6 ring-4 ring-(--color-surface) shadow-lg"
+            className="w-24 h-24 md:w-28 md:h-28 rounded-full object-cover mx-auto mb-6 ring-4 ring-(--color-surface) shadow-(--shadow-avatar)"
           />
           <h1 className="text-4xl md:text-5xl font-black text-(--color-text) tracking-tight">
             <span className="bg-gradient-to-r from-(--color-highlight) to-(--color-gradient-end) bg-clip-text text-transparent">

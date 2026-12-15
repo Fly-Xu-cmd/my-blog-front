@@ -8,17 +8,13 @@
 .copy :global(.article-content) blockquote {
   margin: 2rem 0;
   padding: 1.5rem;
-  border: 1px solid color-mix(in srgb, var(--color-highlight) 20%, transparent);
-  border-radius: 0.75rem;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-highlight) 8%, transparent),
-    color-mix(in srgb, var(--color-gradient-end) 8%, transparent)
-  );
+  border: 1px solid var(--callout-border);
+  border-radius: var(--radius-xl);
+  background: var(--callout-background);
 }
 .copy :global(.article-content) blockquote h3 {
   margin-top: 0;
-  color: var(--color-text);
+  color: var(--color-heading);
 }
 .copy :global(.article-content) > p:last-child {
   text-align: center;

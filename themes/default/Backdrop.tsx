@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { CSSProperties, Ref } from "react";
 
 const sources = [
   [0.81, 0.16],
@@ -47,12 +47,13 @@ export function SkyPicture({
             <span
               key={i}
               className="sky-glimmer"
-              style={{
-                left: `${x * 100}%`,
-                top: `${y * 100}%`,
-                animationDuration: `${11 + i * 2}s`,
-                animationDelay: `${-i * 3}s`,
-              }}
+              style={
+                {
+                  left: `${x * 100}%`,
+                  top: `${y * 100}%`,
+                  "--star-index": i,
+                } as CSSProperties
+              }
             />
           ))}
         </div>
