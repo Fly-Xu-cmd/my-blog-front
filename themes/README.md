@@ -16,6 +16,8 @@
 | `--color-hover`、`--color-active`、`--color-focus`、`--color-error` 等 | 悬停、选中、焦点、禁用、遮罩和反馈 |
 | `--duration-*`、`--ease-*` | 链接、控件、入场、主题扩散与搜索定位；搜索高亮和清理共用 `--duration-search`（s 或 ms） |
 | `--glow-*`、`--sky-*`、`--meteor-*` | 静态与动态光晕共用色板，星空底图、星点、闪烁和流星拖尾 |
+| `--color-paper`、`--color-section-rule`、`--color-orb` | 正文阅读底色、栏目分割线、首页昼夜图形 |
+| `--index-scene-opacity`、`--reading-scene-opacity` | 列表等普通页面与文章详情的背景强度；首页完整显示 |
 
 ## 前台组件
 
@@ -65,6 +67,10 @@ pnpm exec shadcn add dialog sheet dropdown-menu popover tooltip combobox --yes
 Mermaid 由 `core/mermaid.ts` 读取具体色值（优先十六进制），切换明暗模式时重绘。普通控件直接响应 CSS 变量覆盖，不需要切换模式。
 
 ## 背景加载
+
+默认主题根据页面结构切换场景强度：`.editorial-home` 展示完整场景，`.article-layout` 降低背景强度并使用独立的阅读底色，其余页面使用列表强度。浅色的固定底光由静态和动态场景共用，`--glow-intensity` 只控制漂移光晕。
+
+文章有标题时，桌面侧栏与窄屏底部 Sheet 复用目录链接。标题的 `scroll-margin-top` 与当前章节判定共用 `--anchor-offset`。调整吸顶栏高度时，检查锚点跳转、正文滚动与目录独立滚动；没有标题的文章不显示目录。
 
 `default/scene.ts` 管理随机光晕的分布、大小、漂移和周期，以及流星的冷却、自动触发间隔与播放时间。流星的动画与清理计时共用这份配置。指针命中判断、插值和弹簧算法留在场景组件内。
 

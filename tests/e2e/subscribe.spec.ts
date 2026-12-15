@@ -22,7 +22,7 @@ test("subscription controls and theme icon retain their theme before hydration",
     const page = await context.newPage();
     await page.goto(baseURL + "/subscribe");
     const input = page.getByRole("textbox", { name: "RSS 订阅地址" });
-    await expect(input).toHaveCSS("background-color", scenario.dark ? "rgb(20, 20, 20)" : "rgb(255, 255, 255)");
+    await expect(input).toHaveCSS("background-color", scenario.dark ? "rgb(20, 27, 38)" : "rgb(255, 255, 255)");
     await expect(page.getByRole("button", { name: "复制地址", exact: true })).toBeDisabled();
     await expect(page.locator(".theme-icon-" + scenario.icon)).toBeVisible();
     const sample = async () => page.evaluate(() => {

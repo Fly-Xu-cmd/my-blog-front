@@ -51,9 +51,9 @@ export default function ThemeToggle() {
         }
       >
         <span className="theme-toggle-symbol" aria-hidden="true">
-          <Sun className="size-4 theme-icon-light" />
-          <Moon className="size-4 theme-icon-dark" />
-          <Monitor className="size-4 theme-icon-system" />
+          <Sun className="size-5 theme-icon-light" />
+          <Moon className="size-5 theme-icon-dark" />
+          <Monitor className="size-5 theme-icon-system" />
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent data-ui-overlay="" align="center" sideOffset={8}>

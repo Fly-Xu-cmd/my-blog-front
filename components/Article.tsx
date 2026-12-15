@@ -5,6 +5,7 @@ import Markdown from "./Markdown";
 import ReadingTools from "./ReadingTools";
 import ReadingMemory from "./ReadingMemory";
 import ArticleFeedback from "./ArticleFeedback";
+import ArticleToc from "./ArticleToc";
 import { markdownHeadings, shanghaiDate } from "@/lib/markdown";
 import { prisma } from "@/lib/prisma";
 import { createHash } from "node:crypto";
@@ -72,28 +73,37 @@ export default async function Article({
   return (
     <div
       className={
-        "mx-auto w-full px-4 py-10 grid gap-8 " +
-        (headings.length
-          ? "max-w-6xl lg:grid-cols-[minmax(0,1fr)_240px]"
-          : "max-w-[860px] article-without-toc")
+        "article-layout mx-auto grid w-full " +
+        (headings.length ? "max-w-6xl" : "max-w-[860px] article-without-toc")
       }
     >
-      <article
-        id="article"
-        className="min-w-0 p-6 sm:p-10 article-panel bg-(--color-surface) border border-(--color-divider)"
-      >
-        <header className="border-b border-(--color-divider) pb-6 mb-8">
-          <h1 className="text-3xl font-bold mb-4">{data.title || "动态"}</h1>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-(--color-muted)">
-            <time>{shanghaiDate(data.publishedAt ?? data.createdAt)}</time>
-            {data.category?.name}
-            <ReadingTools path={url} />
+      {!!headings.length && <ArticleToc headings={headings} />}
+      <article id="article" className="min-w-0 article-panel">
+        <header className="article-heading">
+          <h1>{data.title || "动态"}</h1>
+          <div className="article-meta">
+            <div className="article-facts">
+              <time>{shanghaiDate(data.publishedAt ?? data.createdAt)}</time>
+              {data.category && <span>{data.category.name}</span>}
+              <ReadingTools path={url} />
+              {data.tags?.map((tag) => (
+                <Link
+                  className="text-(--color-link)"
+                  href={publicPath("tag", tag)}
+                  key={tag}
+                >
+                  #{tag}
+                </Link>
+              ))}
+            </div>
             {resource !== "dynamic" && (
               <ArticleFeedback
                 resource={resource}
                 contentId={data.id}
                 title={data.title || "笔记"}
-                description={data.excerpt?.trim() || extractDescription(data.content)}
+                description={
+                  data.excerpt?.trim() || extractDescription(data.content)
+                }
                 path={url}
               />
             )}
@@ -108,17 +118,6 @@ export default async function Article({
                 .slice(0, 16)}
             />
           )}
-          <div className="flex gap-3 mt-4 flex-wrap">
-            {data.tags?.map((tag) => (
-              <Link
-                className="text-(--color-link)"
-                href={publicPath("tag", tag)}
-                key={tag}
-              >
-                #{tag}
-              </Link>
-            ))}
-          </div>
         </header>
         <Markdown source={data.content} />
         <SearchArrival />
@@ -202,28 +201,6 @@ export default async function Article({
           </footer>
         )}
       </article>
-      {!!headings.length && (
-        <aside className="h-fit min-w-0 lg:sticky lg:top-28 lg:flex lg:max-h-[calc(100dvh-9rem)] lg:flex-col">
-          <h2 id="article-toc-title" className="mb-4 shrink-0 font-bold lg:mb-2">
-            文章目录
-          </h2>
-          <nav
-            aria-labelledby="article-toc-title"
-            className="custom-scrollbar space-y-3 lg:-ml-2 lg:min-h-0 lg:scroll-py-2 lg:overflow-y-auto lg:p-2"
-          >
-            {headings.map((h) => (
-              <a
-                className="block text-sm text-(--color-muted) [overflow-wrap:anywhere] hover:text-(--color-link)"
-                key={h.id}
-                href={"#" + h.id}
-                style={{ paddingLeft: (h.level - 1) * 10 }}
-              >
-                {h.title}
-              </a>
-            ))}
-          </nav>
-        </aside>
-      )}
     </div>
   );
 }

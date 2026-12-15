@@ -40,7 +40,9 @@ test("recent reading resumes automatically, search anchors take priority and sto
       const start = await page.evaluate(() => scrollY);
       await page.mouse.wheel(0, 2000);
       await expect(links.last()).toBeInViewport({ ratio: 1 });
-      await expect(page.getByText("文章目录", { exact: true })).toBeInViewport();
+      await expect(
+        page.getByText("文章目录", { exact: true }),
+      ).toBeInViewport();
       expect(await page.evaluate(() => scrollY)).toBe(start);
     });
     await page.locator(".article-content p").nth(12).scrollIntoViewIfNeeded();
@@ -70,12 +72,12 @@ test("recent reading resumes automatically, search anchors take priority and sto
     ).toBeVisible();
     expect(await page.evaluate(() => scrollY)).toBeGreaterThan(500);
     // Establish a document entry, rather than a route pushed inside the home document.
-    await page.goto('/posts/'+slug);
-    await expect(page.locator('#article')).toBeVisible();
+    await page.goto("/posts/" + slug);
+    await expect(page.locator("#article")).toBeVisible();
     await page.goto("/");
     await page.goBack();
-    await expect(page).toHaveURL('/posts/'+slug);
-    await expect(page.locator('#article')).toBeVisible();
+    await expect(page).toHaveURL("/posts/" + slug);
+    await expect(page.locator("#article")).toBeVisible();
     expect(
       await page.evaluate(
         () =>
@@ -191,6 +193,84 @@ test("client-side departure flushes the latest original article position before 
         ),
       )
       .toBeCloseTo(captured.ratio, 2);
+  } finally {
+    await request.delete("/api/posts/" + slug, { headers });
+  }
+});
+
+test("long article navigation follows the reader on desktop and mobile", async ({
+  page,
+  request,
+}) => {
+  const login = await request.post("/api/login", {
+    data: { username: "test-admin", password: "test-only" },
+  });
+  const headers = {
+    Authorization: "Bearer " + (await login.json()).data.token,
+  };
+  const slug = "toc-" + randomUUID();
+  const result = await request.post("/api/posts", {
+    headers: { ...headers, "Idempotency-Key": randomUUID() },
+    data: {
+      title: "TOC article",
+      slug,
+      content: Array.from(
+        { length: 45 },
+        (_, i) => "## Chapter " + i + "\n\n" + "Long paragraph. ".repeat(24),
+      ).join("\n\n"),
+      published: true,
+    },
+  });
+  expect(result.ok()).toBe(true);
+  try {
+    await page.goto("/posts/" + slug);
+    await test.step("scrolling the article reveals the active link", async () => {
+      const links = page.locator("aside nav").getByRole("link");
+      await expect(page.locator('header nav [aria-current="page"]')).toHaveText(
+        "博客",
+      );
+      await links.last().scrollIntoViewIfNeeded();
+      await expect(links.first()).not.toBeInViewport();
+      const chapter = page.getByRole("heading", {
+        name: "Chapter 3",
+        exact: true,
+      });
+      await chapter.evaluate((el) =>
+        el.scrollIntoView({ behavior: "instant" }),
+      );
+      await expect(links.nth(3)).toHaveAttribute("aria-current", "location");
+      await expect(links.nth(3)).toBeInViewport({ ratio: 1 });
+    });
+    await test.step("the mobile sheet follows the chapter without moving the page until selection", async () => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      const trigger = page.getByRole("button", { name: "打开文章目录" });
+      const sheet = page.getByRole("dialog", { name: "文章目录" });
+      const headings = page.locator(".article-content h2");
+      await headings.nth(34).evaluate((el) => el.scrollIntoView());
+      await expect(trigger).toContainText("Chapter 34");
+      const start = await page.evaluate(() => scrollY);
+      await trigger.click();
+      await expect(sheet.locator('[aria-current="location"]')).toBeInViewport({
+        ratio: 1,
+      });
+      await sheet.getByRole("link").first().scrollIntoViewIfNeeded();
+      await page.keyboard.press("Escape");
+      await expect(sheet).toBeHidden();
+      expect(await page.evaluate(() => scrollY)).toBe(start);
+      await trigger.click();
+      const link = sheet.getByRole("link", { name: "Chapter 12", exact: true });
+      const hash = await link.getAttribute("href");
+      await link.click();
+      await expect(sheet).toBeHidden();
+      await expect.poll(() => page.evaluate(() => location.hash)).toBe(hash);
+      await expect(trigger).toContainText("Chapter 12");
+      const bar = await trigger.boundingBox();
+      expect((await headings.nth(12).boundingBox())!.y).toBeGreaterThanOrEqual(
+        bar!.y + bar!.height,
+      );
+      await expect(headings.nth(12)).toBeFocused();
+    });
   } finally {
     await request.delete("/api/posts/" + slug, { headers });
   }

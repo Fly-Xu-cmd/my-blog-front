@@ -26,9 +26,7 @@ export type Listing = {
 };
 export type Resource = 'post' | 'note' | 'dynamic';
 export const entryUrl = (item: Summary, resource: Resource = 'post') =>
-  resource === 'dynamic'
-    ? '/status/' + item.id
-    : publicPath(resource, item.slug ?? '');
+  resource === 'dynamic' ? '/status/' + item.id : publicPath(resource, item.slug ?? '');
 export const entryDate = (item: Summary) => item.publishedAt ?? item.createdAt;
 export const entryMonth = (item: Summary) => {
   const [year, month] = shanghaiDate(entryDate(item)).split('/');
@@ -57,55 +55,44 @@ export function FeaturedArticle({
 }) {
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
   const series = showSeries ? item.series : null;
-  const hasAside = Boolean(item.cover || series);
   return (
-    <article className={'editorial-feature' + (hasAside ? ' has-aside' : '')}>
+    <article className={'editorial-feature' + (item.cover ? ' has-aside' : '')}>
       <div className="editorial-feature-copy">
-        <span className="editorial-eyebrow">最近写下 · {item.category?.name || '博客'}</span>
-        <Heading className="editorial-feature-title">
-          <Link href={entryUrl(item)}>{item.title}</Link>
-        </Heading>
-        {item.excerpt && <p className="editorial-feature-excerpt">{item.excerpt}</p>}
         <div className="editorial-meta">
           <time dateTime={entryDate(item)}>{shanghaiDate(entryDate(item))}</time>
           <Topics item={item} />
         </div>
-        <Link href={entryUrl(item)} className="editorial-read-link">
-          阅读全文 <ArrowUpRight className="size-4" aria-hidden="true" />
-        </Link>
-      </div>
-      {hasAside && (
-        <div className="editorial-feature-aside">
-          {item.cover && (
-            <Link
-              href={entryUrl(item)}
-              className="editorial-feature-cover"
-              aria-label={'阅读：' + item.title}
-            >
-              <CdnImage
-                variant="feature"
-                src={item.cover}
-                alt=""
-                width={800}
-                height={500}
-                sizes="(max-width: 760px) 100vw, 380px"
-                className="editorial-cover-image"
-              />
+        <Heading className="editorial-feature-title">
+          <Link href={entryUrl(item)}>{item.title}</Link>
+        </Heading>
+        {item.excerpt && <p className="editorial-feature-excerpt">{item.excerpt}</p>}
+        <div className="editorial-feature-links">
+          <Link href={entryUrl(item)} className="editorial-read-link">
+            阅读全文 <ArrowUpRight className="size-4" aria-hidden="true" />
+          </Link>
+          {series && (
+            <Link className="editorial-series-link" href={publicPath('series', series.slug)}>
+              系列 · {series.name}
             </Link>
           )}
-          {series && (
-            <aside className={'editorial-series' + (item.cover ? ' below-cover' : '')}>
-              <span className="editorial-eyebrow">阅读系列</span>
-              <h3>
-                <Link href={publicPath('series', series.slug)}>{series.name}</Link>
-              </h3>
-              <p>{series.description || '按顺序阅读这一组文章。'}</p>
-              <Link href={publicPath('series', series.slug)} className="editorial-read-link">
-                查看系列 <ArrowUpRight className="size-4" aria-hidden="true" />
-              </Link>
-            </aside>
-          )}
         </div>
+      </div>
+      {item.cover && (
+        <Link
+          href={entryUrl(item)}
+          className="editorial-feature-cover"
+          aria-label={'阅读：' + item.title}
+        >
+          <CdnImage
+            variant="feature"
+            src={item.cover}
+            alt=""
+            width={800}
+            height={500}
+            sizes="(max-width: 760px) 100vw, 380px"
+            className="editorial-cover-image"
+          />
+        </Link>
       )}
     </article>
   );

@@ -1,4 +1,3 @@
-import { publicPath } from '@/lib/seo';
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { SiteFields } from "@/lib/site-default";
@@ -28,7 +27,6 @@ export default function HomeFeed({
   site: SiteFields;
   readingEntry?: React.ReactNode;
 }) {
-  const series = posts.data.find((post) => post.series)?.series;
   return (
     <main className="editorial-page editorial-home">
       <section className="editorial-home-intro" data-scene-entry>
@@ -45,23 +43,27 @@ export default function HomeFeed({
             </Link>
           </div>
         </div>
-        {series && (
-          <aside className="editorial-series">
-            <span className="editorial-eyebrow">阅读系列</span>
-            <h2>
-              <Link href={publicPath("series", series.slug)}>{series.name}</Link>
-            </h2>
-            <p>{series.description || "按顺序阅读这一组文章。"}</p>
-            <Link
-              href={publicPath("series", series.slug)}
-              className="editorial-read-link"
-            >
-              查看系列 <ArrowUpRight className="size-4" aria-hidden="true" />
-            </Link>
-          </aside>
-        )}
+        <div className="editorial-horizon" aria-hidden="true">
+          <svg viewBox="0 0 360 144" fill="none" stroke="currentColor">
+            <path d="M5 111h350M68 119h216m-177 8h106" opacity=".35" />
+            <path
+              d="M36 111a150 150 0 0 1 278 0"
+              strokeDasharray="2 5"
+              opacity=".6"
+            />
+            <path d="M103 111a72 72 0 0 1 144 0" />
+            <circle
+              cx="226"
+              cy="60"
+              r="20"
+              fill="var(--color-orb)"
+              stroke="none"
+            />
+            <path d="M69 51h12m-6-6v12m211 21h8m-4-4v8" />
+            <circle cx="175" cy="39" r="3.5" fill="currentColor" />
+          </svg>
+        </div>
       </section>
-      {readingEntry}
       <section aria-labelledby="recent-posts">
         <div className="editorial-section-head">
           <h2 id="recent-posts">最近写下</h2>
@@ -88,6 +90,7 @@ export default function HomeFeed({
           <p className="editorial-empty">还没有公开文章</p>
         )}
       </section>
+      {readingEntry}
       <section
         className="editorial-home-section"
         aria-labelledby="recent-notes"

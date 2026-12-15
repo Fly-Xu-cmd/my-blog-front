@@ -16,12 +16,16 @@ const CONTACTS = [
   {
     key: "wechat",
     name: "微信",
-    icon: <WeChatLogo className="size-6 text-green-600" />,
+    icon: (
+      <WeChatLogo className="size-5 group-hover:text-green-600 group-focus-visible:text-green-600 group-data-popup-open:text-green-600" />
+    ),
   },
   {
     key: "qq",
     name: "QQ",
-    icon: <QQLogo className="size-6 text-blue-500" />,
+    icon: (
+      <QQLogo className="size-5 group-hover:text-blue-500 group-focus-visible:text-blue-500 group-data-popup-open:text-blue-500" />
+    ),
   },
 ];
 
@@ -34,7 +38,13 @@ export default function Contact() {
       ).map((contact) => (
         <Popover key={contact.key}>
           <PopoverTrigger
-            render={<Button size="icon" aria-label={contact.name + "二维码"} />}
+            render={
+              <Button
+                className="group text-(--color-muted)"
+                size="icon"
+                aria-label={contact.name + "二维码"}
+              />
+            }
           >
             {contact.icon}
           </PopoverTrigger>
@@ -64,7 +74,7 @@ export default function Contact() {
           <TooltipTrigger
             render={
               <a
-                className="ui-button"
+                className="ui-button text-(--color-muted)"
                 data-size="icon"
                 href={site.github}
                 target="_blank"
@@ -73,7 +83,7 @@ export default function Contact() {
               />
             }
           >
-            <GitHubLogo className="size-6" />
+            <GitHubLogo className="size-5" />
           </TooltipTrigger>
           <TooltipContent>GitHub</TooltipContent>
         </Tooltip>

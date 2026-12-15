@@ -10,12 +10,15 @@ export default async function ReadingEntry() {
   } catch {
     return (
       <p className="editorial-error" role="alert">
-        精选阅读暂不可用，仍可浏览下方最新内容。
+        精选阅读暂不可用，请稍后刷新。
       </p>
     );
   }
   if (!reading.featured && !reading.starts.length && !reading.series.length)
     return null;
+  const starts = reading.starts.filter(
+    (post) => post.id !== reading.featured?.id,
+  );
   return (
     <section
       className="editorial-home-section reading-entry-section"
@@ -25,24 +28,24 @@ export default async function ReadingEntry() {
         <h2 id="reading-entry-title">从这里开始</h2>
         <span className="editorial-eyebrow">留给第一次来的你</span>
       </div>
-      {reading.featured && (
-        <div
-          data-interaction="featured_click"
-          data-target={"post:" + reading.featured.id}
-        >
-          <FeaturedArticle
-            item={JSON.parse(JSON.stringify(reading.featured))}
-            headingLevel={3}
-            showSeries={false}
-          />
-        </div>
-      )}
       <div className="reading-entry-columns">
-        {!!reading.starts.length && (
+        {reading.featured && (
+          <div
+            data-interaction="featured_click"
+            data-target={"post:" + reading.featured.id}
+          >
+            <FeaturedArticle
+              item={JSON.parse(JSON.stringify(reading.featured))}
+              headingLevel={3}
+              showSeries={false}
+            />
+          </div>
+        )}
+        {!!starts.length && (
           <div>
             <h3>先读这几篇</h3>
             <ol>
-              {reading.starts.map((post) => (
+              {starts.map((post) => (
                 <li key={post.id}>
                   <Link
                     href={publicPath("post", post.slug)}
@@ -65,7 +68,7 @@ export default async function ReadingEntry() {
             <h3>沿着系列读</h3>
             <ul>
               {reading.series.map((series) => (
-                <li key={series.id}>
+                <li key={series.slug}>
                   <Link
                     href={publicPath("series", series.slug)}
                     data-interaction="series_click"

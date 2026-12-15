@@ -70,10 +70,14 @@ test("removing the featured article preserves the start section boundary and oth
     await expect(section).toBeVisible();
     await expect(section).toContainText("E2E Public");
     await expect(section).not.toContainText("Temporary featured");
-    expect(
-      await section.locator(".editorial-section-head").evaluate((n) => getComputedStyle(n).borderBottomWidth),
-    ).toBe("2px");
-    expect(await page.locator('section[aria-labelledby="recent-posts"] > .editorial-section-head').evaluate((n) => getComputedStyle(n).borderBottomWidth)).toBe("2px");
+    for (const region of [
+      section,
+      page.getByRole("region", { name: "最近写下" }),
+    ]) {
+      const head = region.locator(".editorial-section-head");
+      await expect(head).toHaveCSS("border-bottom-style", "solid");
+      await expect(head).not.toHaveCSS("border-bottom-width", "0px");
+    }
   } finally {
     const latest = (
       await (

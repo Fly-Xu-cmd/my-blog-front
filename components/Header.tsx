@@ -63,8 +63,13 @@ export default function Header() {
       window.removeEventListener("popstate", markHistoryNavigation);
     };
   }, []);
-  const isActive = (path: string) =>
-    path === "/" ? pathname === "/" : pathname.startsWith(path);
+  const activePath =
+    pathname.startsWith("/posts/") || pathname.startsWith("/series/")
+      ? "/allBlogs"
+      : pathname.startsWith("/status/")
+        ? "/allStatus"
+        : "/" + pathname.split("/")[1];
+  const isActive = (path: string) => path === activePath;
 
   return (
     <header className="sticky top-0 z-[9999] w-full border-b border-(--color-divider) bg-(--color-header) site-header">
@@ -113,7 +118,7 @@ export default function Header() {
         </nav>
 
         {/* 右侧：主题切换 + 联系方式 + 移动菜单 */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1">
           <Button
             size="icon"
             ref={searchTrigger}
@@ -125,7 +130,7 @@ export default function Header() {
             <Search className="size-5" />
           </Button>
           <ThemeToggle />
-          <div className="hidden lg:block">
+          <div className="hidden lg:block ml-2 pl-3 border-l border-(--color-divider)">
             <Contact />
           </div>
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>

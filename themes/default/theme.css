@@ -9,7 +9,7 @@
     var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas,
     monospace;
   --font-display:
-    Georgia, "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+    Georgia, "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
   --size-hint: 0.6875rem;
   --size-caption: 0.75rem;
   --size-detail: 0.8125rem;
@@ -40,8 +40,10 @@
 
   --page-heading-size: 2rem;
   --intro-title-size: clamp(1.875rem, 3.4vw, 2.6875rem);
-  --feature-title-size: clamp(1.875rem, 3.3vw, 2.6875rem);
-  --home-feature-size: clamp(1.75rem, 2.8vw, 2.25rem);
+  --feature-title-size: clamp(1.75rem, 2.65vw, 2.25rem);
+  --home-feature-size: clamp(1.625rem, 2.4vw, 2rem);
+  --section-title-size: var(--size-title);
+  --reading-title-size: var(--size-page);
   --subscription-title-size: clamp(2rem, 4vw, 2.875rem);
   --row-title-size: 1.3125rem;
   --note-title-size: 1.1875rem;
@@ -70,8 +72,8 @@
   --shadow-avatar:
     0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%);
   --header-blur: 24px;
-  --article-radius: 1rem;
-  --article-shadow: 0 6px 24px rgb(20 36 60 / 3%);
+  --article-radius: var(--radius-lg);
+  --article-shadow: 0 8px 40px rgb(29 63 63 / 4%);
   --cover-radius: var(--radius-md);
   --code-radius: var(--radius-lg);
   --reading-image-radius: var(--radius-lg);
@@ -88,22 +90,27 @@
   --ease-out: ease-out;
   --ease-reveal: cubic-bezier(0.4, 0, 0.2, 1);
 
-  --color-background: #f6f8fc;
+  --color-background: #f8f8f4;
+  --color-paper: rgb(255 255 252 / 94%);
+  --color-orb: #d59843;
+  --color-section-rule: rgb(37 89 87 / 25%);
+  --index-scene-opacity: 0.65;
+  --reading-scene-opacity: 0.42;
   --color-surface: #ffffff;
   --color-panel: #ffffff;
-  --color-header: rgb(255 255 255 / 75%);
+  --color-header: rgb(250 251 248 / 85%);
   --color-control: #ffffff;
-  --color-text: #202831;
-  --color-muted: #5b6775;
-  --color-border: #d5dde6;
-  --color-divider: rgb(209 217 227 / 60%);
-  --color-primary: #087f9b;
+  --color-text: #1a3034;
+  --color-muted: #52676b;
+  --color-border: #cedbd7;
+  --color-divider: rgb(67 100 98 / 16%);
+  --color-primary: #126e72;
   --color-on-primary: #ffffff;
-  --color-link: #076e87;
-  --color-highlight: #0891b2;
+  --color-link: #086a6e;
+  --color-highlight: #168586;
   --color-code: rgb(128 128 128 / 10%);
-  --color-selection: #bfdbfe;
-  --color-on-selection: #1e3a8a;
+  --color-selection: #bde4df;
+  --color-on-selection: #143e42;
   --color-scrollbar: #cbd5e1;
   --color-scrollbar-hover: #94a3b8;
   --color-gradient-mid: #3b82f6;
@@ -111,8 +118,8 @@
   --color-action-bg: #1d4ed8;
   --color-action-hover: #1e40af;
   --color-action-active: #1e3a8a;
-  --color-primary-hover: #076e87;
-  --color-primary-active: #06596d;
+  --color-primary-hover: #095b60;
+  --color-primary-active: #08494c;
   --color-success: #187449;
   --color-warning: #925007;
   --color-error: #b82735;
@@ -121,7 +128,7 @@
   --color-disabled: #8994a1;
   --color-overlay: rgba(0, 0, 0, 0.45);
   --color-hover: rgba(32, 40, 49, 0.08);
-  --color-active: rgba(8, 145, 178, 0.1);
+  --color-active: rgb(17 122 122 / 9%);
   --color-focus: var(--color-link);
   --color-focus-ring: rgba(8, 127, 155, 0.22);
   --color-mark: color-mix(in srgb, var(--color-highlight) 20%, transparent);
@@ -149,13 +156,13 @@
   --color-diagram-edge: var(--color-muted);
   --color-diagram-border: var(--color-primary);
 
-  --glow-blur: 18px;
-  --glow-color-1: #93c5fd;
-  --glow-color-2: #67e8f9;
-  --glow-color-3: #c4b5fd;
-  --glow-color-4: #f9a8d4;
-  --glow-color-5: #a5b4fc;
-  --glow-intensity: 1;
+  --glow-blur: 24px;
+  --glow-color-1: #83ceca;
+  --glow-color-2: #98d4dc;
+  --glow-color-3: #accfc7;
+  --glow-color-4: #f5d298;
+  --glow-color-5: #e3d4b4;
+  --glow-intensity: 0.48;
   --sky-background: #05070c;
   --sky-image: url("/backgrounds/milky-way.webp");
   --sky-star: #e2e8ef;
@@ -173,7 +180,11 @@
   @media (max-width: 760px) {
     --page-heading-size: 1.75rem;
     --intro-title-size: var(--size-page);
-    --feature-title-size: 1.8125rem;
+    --feature-title-size: 1.625rem;
+    --section-title-size: var(--size-lead);
+    --reading-title-size: 1.625rem;
+    --reading-heading-size: 1.375rem;
+    --reading-subheading-size: var(--size-lead);
     --home-feature-size: var(--feature-title-size);
     --feature-summary-size: var(--size-label);
     --row-title-size: var(--size-title);
@@ -201,19 +212,24 @@
     --color-active: rgba(34, 211, 238, 0.1);
     --color-focus-ring: rgba(120, 204, 224, 0.28);
     --color-diagram-node: #163442;
-    --color-background: #05060a;
+    --color-background: #090e16;
+    --color-paper: rgb(14 20 30 / 96%);
+    --color-orb: #b9e2ef;
+    --color-section-rule: rgb(166 202 218 / 27%);
+    --index-scene-opacity: 0.48;
+    --reading-scene-opacity: 0.24;
     --color-surface: rgb(255 255 255 / 4%);
     --color-panel: #101521;
-    --color-header: rgb(5 6 10 / 75%);
-    --color-control: #141414;
-    --color-text: #e8edf2;
+    --color-header: rgb(9 14 22 / 86%);
+    --color-control: #141b26;
+    --color-text: #dde6ee;
     --color-muted: #a0adb9;
     --color-border: #35414e;
     --color-divider: rgb(255 255 255 / 10%);
     --color-primary: #78cce0;
     --color-on-primary: #07171f;
     --color-link: #78cce0;
-    --color-highlight: #22d3ee;
+    --color-highlight: #6ec5d9;
     --color-code: rgb(128 128 128 / 10%);
     --color-selection: #22d3ee;
     --color-on-selection: #05060a;
@@ -227,38 +243,16 @@
   }
 }
 
-.glow-still,
-.glow-orbs {
-  opacity: var(--glow-intensity);
-}
-.glow-still {
+.site-background { opacity: var(--index-scene-opacity); }
+body:has(.editorial-home) .site-background { opacity: 1; }
+body:has(.article-layout) .site-background { opacity: var(--reading-scene-opacity); }
+
+.glow-still, .glow-orbs {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(
-      circle at 10% 16%,
-      color-mix(in srgb, var(--glow-color-1) 21%, transparent),
-      transparent 16vh
-    ),
-    radial-gradient(
-      circle at 78% 16%,
-      color-mix(in srgb, var(--glow-color-2) 21%, transparent),
-      transparent 14vh
-    ),
-    radial-gradient(
-      circle at 78% 71%,
-      color-mix(in srgb, var(--glow-color-3) 21%, transparent),
-      transparent 14vh
-    ),
-    radial-gradient(
-      circle at 39% 18%,
-      color-mix(in srgb, var(--glow-color-4) 18%, transparent),
-      transparent 13vh
-    ),
-    radial-gradient(
-      circle at 11% 65%,
-      color-mix(in srgb, var(--glow-color-5) 21%, transparent),
-      transparent 13vh
-    );
-  filter: blur(var(--glow-blur));
+    radial-gradient(ellipse 48% 60% at 5% 0%, color-mix(in srgb, var(--glow-color-1) 23%, transparent), transparent),
+    radial-gradient(ellipse 52% 52% at 87% 0%, color-mix(in srgb, var(--glow-color-4) 20%, transparent), transparent),
+    radial-gradient(ellipse 40% 60% at 100% 84%, color-mix(in srgb, var(--glow-color-2) 14%, transparent), transparent);
 }
+.glow-orbs > div { opacity: var(--glow-intensity); }

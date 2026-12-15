@@ -34,7 +34,7 @@ export default function ReadingTools({ path }: { path: string }) {
         style={{ width: progress + '%' }}
         aria-hidden="true"
       />
-      <span className="text-sm text-(--color-muted)">{views === null ? '—' : views} 次阅读</span>
+      <span>{views === null ? '—' : views} 次阅读</span>
     </>
   );
 }
