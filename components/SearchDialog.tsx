@@ -243,7 +243,14 @@ export default function SearchDialog({
               <span>可以查找标题，也可以找到正文里记得的那句话。</span>
               <div>
                 {["slug", "Next.js", "阅读"].map((word) => (
-                  <Button size="sm" key={word} onClick={() => setQuery(word)}>
+                  <Button
+                    size="sm"
+                    key={word}
+                    onClick={() => {
+                      input.current?.focus({ preventScroll: true });
+                      setQuery(word);
+                    }}
+                  >
                     {word}
                   </Button>
                 ))}

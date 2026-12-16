@@ -25,6 +25,16 @@ test("keyboard search keeps focus while clearing and respects IME confirmation",
   await expect(input).toBeFocused();
 });
 
+test("choosing a search suggestion lets the reader keep typing", async ({ page }) => {
+  const input = await openSearch(page);
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "slug", exact: true }).click();
+  await expect(dialog.getByRole("status")).toContainText("条结果");
+  await expect(input).toBeFocused();
+  await page.keyboard.type("s");
+  await expect(input).toHaveValue("slugs");
+});
+
 test("Unicode search offsets reach the correct paragraph after emoji and a long body window", async ({
   page,
   request,

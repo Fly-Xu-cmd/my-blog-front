@@ -444,6 +444,10 @@ test('editorial indexes retain covers, note filters and recoverable search failu
   }
 
   await page.goto('/notes');
+  const notes = page.locator('.editorial-note-row');
+  const initialCount = await notes.count();
+  const noteTop = () => notes.first().evaluate((note) => note.getBoundingClientRect().top);
+  const initialTop = await noteTop();
   await page.getByRole('textbox', { name: '搜索标题或正文' }).fill('E2E');
   await page.getByRole('radiogroup', { name: '笔记类型' }).getByText('生活随笔', { exact: true }).click();
   await expect(page.getByRole('radio', { name: '生活随笔', exact: true })).toBeChecked();
@@ -453,6 +457,11 @@ test('editorial indexes retain covers, note filters and recoverable search failu
   await expect(page.getByRole('radio', { name: '技术笔记', exact: true })).toBeChecked();
   await expect(page.locator('.editorial-note-row')).toHaveCount(1);
   await expect(page.locator('.editorial-note-row')).toContainText('E2E Technical Note');
+  expect(await noteTop()).toBe(initialTop);
+  await page.getByRole('button', { name: '清除筛选' }).click();
+  await expect(page.getByRole('radio', { name: '全部笔记' })).toBeChecked();
+  await expect(notes).toHaveCount(initialCount);
+  expect(await noteTop()).toBe(initialTop);
   await page.goto('/allStatus');
   await expect(page.locator('.editorial-timeline')).toBeVisible();
 

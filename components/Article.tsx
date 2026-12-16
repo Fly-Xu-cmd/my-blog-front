@@ -6,7 +6,6 @@ import ReadingTools from "./ReadingTools";
 import ReadingMemory from "./ReadingMemory";
 import ArticleFeedback from "./ArticleFeedback";
 import ArticleToc from "./ArticleToc";
-import RuomuMark from "./icons/RuomuMark";
 import { ReadingTime } from "./ContentEntries";
 import { readingMinutes } from "@/lib/content";
 import { markdownHeadings, shanghaiDate } from "@/lib/markdown";
@@ -130,11 +129,6 @@ export default async function Article({
           )}
         </header>
         <Markdown source={data.content} />
-        {resource === "post" && (
-          <div className="mt-8 flex justify-center">
-            <RuomuMark />
-          </div>
-        )}
         <SearchArrival />
         {((series && position >= 0) || related.length > 0) && (
           <footer className="article-reading-footer mt-7 border-t border-(--color-divider) pt-4 space-y-3">

@@ -733,6 +733,7 @@ a:not(.ui-button):focus-visible {
 .editorial-list .ui-search { background: transparent; box-shadow: none; }
 .editorial-list-status {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 20px;
   padding: 6px 0 14px;

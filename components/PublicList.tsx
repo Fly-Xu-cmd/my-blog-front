@@ -203,20 +203,20 @@ export default function PublicList({
         <span role="status">
           {loading ? "加载中…" : state.total + " 条内容"}
         </span>
-        {hasFilters && (
-          <Button
-            variant="link"
-            onClick={() => {
-              setQuery("");
-              setCategory("");
-              setTag(fixedTag ?? "");
-              setKind("");
-              setPage(1);
-            }}
-          >
-            清除筛选
-          </Button>
-        )}
+        <Button
+          variant="link"
+          className={hasFilters ? undefined : "invisible"}
+          disabled={!hasFilters}
+          onClick={() => {
+            setQuery("");
+            setCategory("");
+            setTag(fixedTag ?? "");
+            setKind("");
+            setPage(1);
+          }}
+        >
+          清除筛选
+        </Button>
       </div>
       {error && (
         <div className="editorial-error" role="alert">
