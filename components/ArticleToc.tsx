@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpToLine, BookOpen, ChevronDown, ListTree } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motionQuery } from "@/themes/core/preference";
 import { Button } from "./controls/button";
 import {
@@ -39,6 +39,14 @@ function useTocState(headings: Headings) {
   const [compact, setCompact] = useState(false);
   const [canReturn, setCanReturn] = useState(false);
   const meter = useRef<HTMLSpanElement>(null);
+  const anchor = useRef("");
+  const refresh = useRef<() => void>(null);
+  const selectAnchor = useCallback((id: string) => {
+    anchor.current = id;
+    // Clicking the same fragment may trigger neither hashchange nor scroll.
+    // On release keep the landed frame until the reader moves again.
+    if (id) refresh.current?.();
+  }, []);
   useEffect(() => {
     const content = document.querySelector<HTMLElement>(
       "#article .article-content",
@@ -62,6 +70,7 @@ function useTocState(headings: Headings) {
     let collapsed = false;
     let lastPercent = -1;
     let completed = false;
+    let previous: { y: number; line: number } | undefined;
     const update = () => {
       frame = 0;
       const end = document.documentElement.scrollHeight - innerHeight;
@@ -110,14 +119,23 @@ function useTocState(headings: Headings) {
         line += viewport * clamp(1 - remaining / stretch);
       }
       // A selected heading takes priority at its anchor or a clamped page end.
-      if (location.hash && (line > offset || y >= end - 1)) {
-        const target = document.getElementById(location.hash.slice(1));
+      const targetId = desktop.matches ? anchor.current : location.hash.slice(1);
+      if (targetId && (line > offset || y >= end - 1)) {
+        const target = document.getElementById(targetId);
         if (target && content.contains(target)) {
           const top = target.getBoundingClientRect().top;
-          if (Math.abs(top - offset) <= 2 || (y >= end - 1 && top >= offset))
+          if (Math.abs(top - offset) <= 2 || (y >= end - 1 && top >= offset)) {
             line = top;
+          } else if (desktop.matches && target.matches('[id^="heading-"]')) {
+            // The hash changes before smooth scrolling starts. Don't let the
+            // last-screen sweep pass the destination or surge on a jump back.
+            if (top > offset) line = Math.min(line, top);
+            else if (previous && y <= previous.y)
+              line = Math.min(line, previous.line);
+          }
         }
       }
+      previous = { y, line };
       // Read live positions so an image or diagram changing height can't stale the index.
       let low = 0,
         high = nodes.length;
@@ -147,57 +165,126 @@ function useTocState(headings: Headings) {
       if (!frame) frame = requestAnimationFrame(update);
     }
     const measure = () => {
+      previous = undefined;
       offset = parseFloat(getComputedStyle(content).scrollMarginTop) + 1;
       schedule();
     };
     const observer = new ResizeObserver(measure);
+    refresh.current = schedule;
+    const followHash = () => selectAnchor(location.hash.slice(1));
+    followHash();
     observer.observe(content);
     if (nav) observer.observe(nav);
     measure();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", measure);
-    window.addEventListener("hashchange", schedule);
+    window.addEventListener("hashchange", followHash);
     return () => {
+      refresh.current = null;
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", measure);
-      window.removeEventListener("hashchange", schedule);
+      window.removeEventListener("hashchange", followHash);
     };
-  }, [headings]);
-  return { current, compact, canReturn, meter };
+  }, [headings, selectAnchor]);
+  return { current, compact, canReturn, meter, selectAnchor };
 }
 
 function TocLinks({
   headings,
   current,
   onChoose,
+  selectAnchor,
 }: {
   headings: Headings;
   current: string;
   onChoose?: (id: string) => void;
+  selectAnchor?: (id: string) => void;
 }) {
   const list = useRef<HTMLElement>(null);
+  const [destination, setDestination] = useState("");
+  const highlighted = destination || current;
+  const lastHighlight = useRef("");
   const rootLevel = Math.min(...headings.map((heading) => heading.level));
+
+  // Keep the native anchor jump and let the trail follow the actual scroll.
+  // Only the desktop highlight is pinned, including when a click retargets a jump.
+  useEffect(() => {
+    const nav = list.current;
+    if (!destination || !nav) return;
+    const events = new AbortController();
+    const options = { signal: events.signal, passive: true };
+    let timer: ReturnType<typeof setTimeout>;
+    const release = () => {
+      selectAnchor?.("");
+      setDestination("");
+    };
+    const settle = () => {
+      clearTimeout(timer);
+      timer = setTimeout(release, 160);
+    };
+    const interrupt = (event: Event) => {
+      if (event.composedPath().includes(nav)) return;
+      // Some browsers continue a native smooth jump even after a wheel event.
+      window.scrollTo({ top: scrollY, behavior: "instant" });
+      release();
+    };
+    // Also covers jumps with no movement and browsers without scrollend.
+    settle();
+    window.addEventListener("scroll", settle, options);
+    window.addEventListener("resize", release, options);
+    window.addEventListener("wheel", interrupt, options);
+    window.addEventListener("touchstart", interrupt, options);
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        if (/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(event.key))
+          interrupt(event);
+      },
+      options,
+    );
+    return () => {
+      clearTimeout(timer);
+      events.abort();
+    };
+  }, [destination, selectAnchor]);
 
   useLayoutEffect(() => {
     const nav = list.current;
-    if (!nav) return;
+    const changed = lastHighlight.current !== highlighted;
+    lastHighlight.current = highlighted;
+    if (!nav || destination) return;
     function reveal() {
       const link = nav?.querySelector('[aria-current="location"]');
       if (!link || !nav || !nav.clientHeight) return;
       const box = nav.getBoundingClientRect();
       const item = link.getBoundingClientRect();
-      // Only move the list, never scroll the surrounding article.
-      if (item.top < box.top || item.bottom > box.bottom)
-        nav.scrollTop +=
-          item.top - box.top - Math.max(0, (box.height - item.height) / 2);
+      if (onChoose) {
+        // Center the chapter when opening the mobile sheet.
+        if (item.top < box.top || item.bottom > box.bottom)
+          nav.scrollTop +=
+            item.top - box.top - Math.max(0, (box.height - item.height) / 2);
+        return;
+      }
+      // Move only the list, by the smallest distance past the padded edge.
+      const gap = Math.min(8, Math.max(0, (box.height - item.height) / 2));
+      if (item.top < box.top + gap)
+        nav.scrollTop += item.top - box.top - gap;
+      else if (item.bottom > box.bottom - gap)
+        nav.scrollTop += item.bottom - box.bottom + gap;
     }
-    reveal();
-    const observer = new ResizeObserver(reveal);
+    // Releasing a click must not recenter the same link, even at an edge.
+    if (changed || onChoose) reveal();
+    let height = nav.clientHeight;
+    const observer = new ResizeObserver(() => {
+      if (nav.clientHeight === height) return;
+      height = nav.clientHeight;
+      reveal();
+    });
     observer.observe(nav);
     return () => observer.disconnect();
-  }, [current]);
+  }, [highlighted, destination, onChoose]);
 
   return (
     <nav
@@ -209,23 +296,25 @@ function TocLinks({
         <a
           key={id}
           href={"#" + id}
-          aria-current={id === current ? "location" : undefined}
+          aria-current={id === highlighted ? "location" : undefined}
           className={level === rootLevel ? "toc-section" : undefined}
           style={{ paddingInlineStart: 14 + (level - rootLevel) * 14 }}
-          onClick={
-            onChoose &&
-            ((event) => {
-              if (
-                event.metaKey ||
-                event.ctrlKey ||
-                event.shiftKey ||
-                event.altKey
-              )
-                return;
+          onClick={(event) => {
+            if (
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey
+            )
+              return;
+            if (onChoose) {
               event.preventDefault();
               onChoose(id);
-            })
-          }
+            } else {
+              selectAnchor?.(id);
+              setDestination(id);
+            }
+          }}
         >
           {title}
         </a>
@@ -235,7 +324,8 @@ function TocLinks({
 }
 
 export default function ArticleToc({ headings }: { headings: Headings }) {
-  const { current, compact, canReturn, meter } = useTocState(headings);
+  const { current, compact, canReturn, meter, selectAnchor } =
+    useTocState(headings);
   const [open, setOpen] = useState(false);
   const pending = useRef("");
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -292,7 +382,11 @@ export default function ArticleToc({ headings }: { headings: Headings }) {
       {progress}
       <div className="toc-desktop">
         <h2>文章目录</h2>
-        <TocLinks headings={headings} current={current} />
+        <TocLinks
+          headings={headings}
+          current={current}
+          selectAnchor={selectAnchor}
+        />
       </div>
       <Sheet
         open={open}

@@ -215,7 +215,8 @@ test("long article navigation follows the reader on desktop and mobile", async (
       slug,
       content: Array.from(
         { length: 45 },
-        (_, i) => "## Chapter " + i + "\n\n" + "Long paragraph. ".repeat(24),
+        (_, i) =>
+          "## Chapter " + i + "\n\n" + "Long paragraph. ".repeat(i < 43 ? 24 : 3),
       ).join("\n\n"),
       published: true,
     },
@@ -249,6 +250,58 @@ test("long article navigation follows the reader on desktop and mobile", async (
       await page.evaluate(() => window.scrollBy(0, 90));
       await expect.poll(tip).toBeGreaterThan(startY + 1);
       await expect(links.nth(3)).toHaveAttribute("aria-current", "location");
+    });
+    await test.step("a desktop jump pins the selected link and moves only the trail", async () => {
+      const link = page.locator(".toc-desktop nav a").last();
+      await link.scrollIntoViewIfNeeded();
+      const jump = await link.evaluate(async (target: HTMLAnchorElement) => {
+        const nav = target.parentElement!;
+        const destination = target.offsetTop;
+        const initial = nav.scrollTop;
+        const tip = () => parseFloat(getComputedStyle(nav, "::after").top);
+        const start = tip();
+        let moved = false;
+        let pinned = true;
+        let drift = 0;
+        let peak = 0;
+        const sample = () => {
+          const position = tip();
+          moved ||= position > start + 1 && position < destination - 1;
+          peak = Math.max(peak, position);
+          pinned &&= target.getAttribute("aria-current") === "location";
+          drift = Math.max(drift, Math.abs(nav.scrollTop - initial));
+        };
+        window.addEventListener("scroll", sample);
+        const done = new Promise<void>((resolve) =>
+          window.addEventListener("scrollend", () => resolve(), { once: true }),
+        );
+        target.click();
+        await done;
+        window.removeEventListener("scroll", sample);
+        return { moved, pinned, drift, overshoot: peak - destination };
+      });
+      expect(jump.moved).toBe(true);
+      expect(jump.pinned).toBe(true);
+      expect(jump.drift).toBe(0);
+      expect(jump.overshoot).toBeLessThanOrEqual(1);
+      await expect(link).toHaveAttribute("aria-current", "location");
+    });
+    await test.step("interrupting a jump releases the last screen for manual reading", async () => {
+      await page.setViewportSize({ width: 1280, height: 980 });
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      const links = page.locator(".toc-desktop nav a");
+      await links.nth(43).click();
+      await page.waitForFunction(() => scrollY > 100);
+      await page.mouse.move(400, 400);
+      await page.mouse.wheel(0, -60);
+      await expect(links.nth(43)).not.toHaveAttribute("aria-current", "location");
+      await page.evaluate(() =>
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }),
+      );
+      await expect(links.last()).toHaveAttribute("aria-current", "location");
+      // The same fragment is still in the URL; selecting it again must work.
+      await links.nth(43).click();
+      await expect(links.nth(43)).toHaveAttribute("aria-current", "location");
     });
     await test.step("the mobile sheet follows the chapter without moving the page until selection", async () => {
       await page.setViewportSize({ width: 390, height: 844 });

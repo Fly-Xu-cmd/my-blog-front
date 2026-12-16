@@ -341,9 +341,12 @@
   }
   .article-toc {
     position: fixed;
+    bottom: var(--toc-bottom);
+  }
+  .article-toc,
+  .reading-orbit {
     left: 50%;
     transform: translateX(-50%);
-    bottom: var(--toc-bottom);
   }
   .article-layout:has(.article-toc) .reading-resume-notice { bottom: var(--toc-clearance); }
   body:has(.article-toc) .site-footer { padding-bottom: var(--toc-clearance); }
@@ -368,7 +371,6 @@ body:has(.reading-orbit:not([hidden])) .site-footer {
   position: fixed;
   z-index: 10;
   bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
-  right: max(1.25rem, env(safe-area-inset-right));
   border-radius: 50%;
 }
 .reading-orbit .ui-button {
@@ -481,6 +483,7 @@ body:has(.reading-orbit:not([hidden])) .site-footer {
   .article-heading { margin-bottom: 2rem; padding-bottom: 1.25rem; }
 }
 @media (min-width: 64rem) {
+  .reading-orbit { right: max(1.25rem, env(safe-area-inset-right)); }
   .article-layout {
     padding: 2.25rem 2rem 4rem;
     gap: 2.5rem;
@@ -513,7 +516,22 @@ body:has(.reading-orbit:not([hidden])) .site-footer {
     position: relative;
     padding: 5px 0 5px 5px;
   }
-  .toc-desktop .toc-links a[aria-current] { border-color: var(--color-divider); }
+  .toc-desktop .toc-links a { position: relative; isolation: isolate; }
+  .toc-desktop .toc-links a[aria-current] {
+    border-color: var(--color-divider);
+    background: none;
+  }
+  /* Keep line wrapping stable as the highlight moves between nested headings. */
+  .toc-desktop .toc-links a:not(.toc-section) { font-weight: inherit; }
+  .toc-desktop .toc-links a::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to right, var(--color-active), transparent);
+    opacity: 0;
+  }
+  .toc-desktop .toc-links a[aria-current]::before { opacity: 1; }
   .toc-desktop .toc-links::before,
   .toc-desktop .toc-links::after {
     content: "";
@@ -539,6 +557,7 @@ body:has(.reading-orbit:not([hidden])) .site-footer {
     box-shadow: 0 0 5px var(--reading-glow);
   }
   @media (prefers-reduced-motion: no-preference) {
+    .toc-desktop .toc-links a::before { transition: opacity var(--duration-normal) var(--ease-out); }
     .toc-desktop .toc-links::before { transition: height var(--duration-fast) linear; }
     .toc-desktop .toc-links::after { transition: top var(--duration-fast) linear; }
   }
