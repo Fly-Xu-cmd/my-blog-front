@@ -27,8 +27,8 @@ export class SnowField {
     mobile: boolean,
   ) {
     this.count = mobile
-      ? Math.min(12, Math.max(8, Math.round(width / 42)))
-      : Math.min(28, Math.max(18, Math.round(width / 54)));
+      ? Math.min(14, Math.max(9, Math.round(width / 35)))
+      : Math.min(34, Math.max(21, Math.round(width / 44)));
     this.limit = mobile ? 35 : 80;
     for (let i = 0; i < this.count; i++) this.flakes.push(this.flake(true));
   }

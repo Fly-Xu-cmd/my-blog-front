@@ -344,7 +344,12 @@ export default function SearchDialog({
           )}
         </div>
         <div className="search-dialog-hint">
-          ↑ ↓ 选择 · Enter 打开 · Esc 关闭
+          <span className="md:pointer-fine:hidden">
+            轻点搜索结果，直达匹配位置
+          </span>
+          <span className="hidden md:pointer-fine:inline">
+            ↑ ↓ 选择 · Enter 打开 · Esc 关闭
+          </span>
         </div>
         <DialogClose render={<CloseButton />} />
       </DialogContent>

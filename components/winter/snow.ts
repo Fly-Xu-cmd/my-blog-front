@@ -59,7 +59,7 @@ export function startSnow(header: HTMLElement) {
     for (let i = 0; i < field.flakes.length; i++) {
       const p = field.flakes[i];
       if (economy && !p.loose && i % 2 === 0) continue;
-      const d = p.size * 2.1;
+      const d = p.size * (p.loose ? 2.1 : 2.5);
       air!.globalAlpha = p.loose ? 0.82 : 0.38 + p.size * 0.14;
       air!.drawImage(flake, p.x - d / 2, p.y - d / 2, d, d);
     }
