@@ -104,10 +104,15 @@
   --color-panel: #ffffff;
   --color-header: rgb(255 255 255 / 84%);
   --snow-top: #ffffff;
-  --snow-base: #cde2f1;
+  --snow-base: #e1ebf1;
   --snow-flake: #ffffff;
-  --snow-air: rgb(118 154 182 / 80%);
-  --snow-horizon: rgb(165 196 216 / 70%);
+  --snow-sky: linear-gradient(
+    to bottom,
+    rgb(148 174 193 / 80%),
+    rgb(166 191 208 / 72%) 60%,
+    color-mix(in srgb, var(--color-background) 65%, #bccfdb)
+  );
+  --snow-divider: transparent;
   --snow-muted: #2c3e50;
   --snow-link: #004447;
   --snow-highlight: var(--color-link);
@@ -243,8 +248,8 @@
     --snow-top: #edf8ff;
     --snow-base: #adc8dd;
     --snow-flake: #f3faff;
-    --snow-air: rgb(110 167 210 / 10%);
-    --snow-horizon: transparent;
+    --snow-sky: linear-gradient(to bottom, rgb(110 167 210 / 10%), transparent);
+    --snow-divider: var(--color-divider);
     --snow-muted: var(--color-muted);
     --snow-link: var(--color-link);
     --snow-highlight: var(--color-highlight);

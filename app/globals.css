@@ -241,7 +241,8 @@
   --color-muted: var(--snow-muted);
   --color-link: var(--snow-link);
   --color-highlight: var(--snow-highlight);
-  background-image: linear-gradient(to bottom, var(--snow-air), var(--snow-horizon));
+  border-bottom-color: var(--snow-divider);
+  background-image: var(--snow-sky);
   background-repeat: no-repeat;
 }
 .header-snow {
