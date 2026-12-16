@@ -172,7 +172,8 @@ test('sky markup survives disabled JavaScript and image failure keeps content re
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.route('**/backgrounds/milky-way.webp', route => route.abort());
   await page.goto('/archive');
-  await expect(page.locator('.night-sky')).toHaveCSS('background-color', 'rgb(5, 7, 12)');
+  await expect(page.locator('.night-sky')).toHaveCSS('background-color', 'rgb(16, 23, 34)');
+  await expect(page.locator('.night-sky')).toHaveCSS('background-image', /radial-gradient/);
   await expect(page.getByRole('heading', { name: '文章归档', exact: true })).toBeVisible();
 });
 

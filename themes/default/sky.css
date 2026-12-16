@@ -1,8 +1,17 @@
 /* ============ 银河星空：静态构图与少量星光 ============ */
-.night-sky { background: var(--sky-background); }
+.night-sky {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 76% 78% at 85% 0%, var(--sky-horizon), transparent),
+    radial-gradient(ellipse 78% 78% at 0% 95%, var(--sky-indigo), transparent),
+    var(--sky-background);
+}
 .sky-scene {
   position: absolute;
   inset: -16px;
+  /* 银河底图的黑色区域透出天幕，仅让星光和星云提亮暗部。 */
+  mix-blend-mode: screen;
+  opacity: var(--scene-opacity);
   transition: transform var(--sky-parallax);
 }
 .sky-picture {

@@ -91,23 +91,23 @@
   --ease-out: ease-out;
   --ease-reveal: cubic-bezier(0.4, 0, 0.2, 1);
 
-  --color-background: #f9faf7;
-  --feed-veil: color-mix(in srgb, var(--color-background) 56%, transparent);
-  --home-sunlight: color-mix(in srgb, var(--glow-color-4) 24%, transparent);
-  --color-paper: rgb(255 255 252 / 94%);
+  --color-background: #fafbfc;
+  --feed-veil: color-mix(in srgb, var(--color-background) 45%, transparent);
+  --home-sunlight: rgb(255 202 124 / 18%);
+  --color-paper: rgb(255 255 255 / 96%);
   --home-art: url("/backgrounds/ruomu-dusk.webp");
   --paper-filter: none;
-  --color-section-rule: rgb(37 89 87 / 25%);
+  --color-section-rule: rgb(62 83 109 / 20%);
   --index-scene-opacity: 0.65;
   --reading-scene-opacity: 0.42;
   --color-surface: #ffffff;
   --color-panel: #ffffff;
-  --color-header: rgb(250 251 248 / 85%);
+  --color-header: rgb(255 255 255 / 84%);
   --color-control: #ffffff;
-  --color-text: #1a3034;
-  --color-muted: #52676b;
-  --color-border: #cedbd7;
-  --color-divider: rgb(67 100 98 / 16%);
+  --color-text: #222c38;
+  --color-muted: #566474;
+  --color-border: #d5dce5;
+  --color-divider: rgb(60 80 105 / 14%);
   --color-primary: #126e72;
   --color-on-primary: #ffffff;
   --color-link: #056266;
@@ -160,14 +160,13 @@
   --color-diagram-edge: var(--color-muted);
   --color-diagram-border: var(--color-primary);
 
-  --glow-blur: 24px;
-  --glow-color-1: #83ceca;
-  --glow-color-2: #98d4dc;
-  --glow-color-3: #accfc7;
-  --glow-color-4: #f5d298;
-  --glow-color-5: #b4dad2;
-  --glow-intensity: 0.32;
-  --sky-background: #05070c;
+  --glow-blur: 36px;
+  --glow-color-1: #a0d5ef;
+  --glow-color-2: #b3cbf2;
+  --glow-intensity: 0.22;
+  --sky-background: var(--color-background);
+  --sky-horizon: rgb(57 104 146 / 36%);
+  --sky-indigo: rgb(71 73 139 / 30%);
   --sky-image: url("/backgrounds/milky-way.webp");
   --sky-star: #e2e8ef;
   --sky-star-shadow: 0 0 5px 1px rgb(165 191 228 / 22%);
@@ -216,28 +215,28 @@
     --color-active: rgba(34, 211, 238, 0.1);
     --color-focus-ring: rgba(120, 204, 224, 0.28);
     --color-diagram-node: #163442;
-    --color-background: #090e16;
+    --color-background: #101722;
     --cover-filter: saturate(0.64) brightness(0.82);
     --cover-edge: rgb(219 240 255 / 17%);
-    --feed-veil: color-mix(in srgb, var(--color-background) 80%, transparent);
+    --feed-veil: color-mix(in srgb, var(--color-background) 58%, transparent);
     --home-sunlight: transparent;
-    --color-paper: rgb(14 25 42 / 36%);
+    --color-paper: rgb(26 37 53 / 54%);
     --home-art: url("/backgrounds/ruomu-night.webp");
-    --paper-filter: blur(3.5px) brightness(122%) saturate(142%);
+    --paper-filter: blur(3.5px);
     @media (width < 64rem) {
-      --paper-filter: blur(1.25px) brightness(116%) saturate(130%);
+      --paper-filter: blur(1.5px);
     }
-    --color-section-rule: rgb(166 202 218 / 27%);
-    --index-scene-opacity: 0.48;
+    --color-section-rule: rgb(184 207 236 / 20%);
+    --index-scene-opacity: 0.54;
     --reading-scene-opacity: 1;
     --color-surface: rgb(255 255 255 / 4%);
-    --color-panel: #101521;
-    --color-header: rgb(9 14 22 / 86%);
+    --color-panel: #1d293a;
+    --color-header: rgb(18 27 41 / 82%);
     --color-control: #141b26;
-    --color-text: #dde6ee;
-    --color-muted: #a0adb9;
-    --color-border: #35414e;
-    --color-divider: rgb(255 255 255 / 10%);
+    --color-text: #cdd8e5;
+    --color-muted: #a8b6c8;
+    --color-border: #405169;
+    --color-divider: rgb(183 207 240 / 14%);
     --color-primary: #78cce0;
     --color-on-primary: #07171f;
     --color-link: #78cce0;
@@ -252,15 +251,15 @@
   }
 }
 
-.site-background { opacity: var(--index-scene-opacity); }
-body:has(.editorial-home) .site-background { opacity: 1; }
-body:has(.article-layout) .site-background { opacity: var(--reading-scene-opacity); }
+.site-background { --scene-opacity: var(--index-scene-opacity); }
+body:has(.editorial-home) .site-background { --scene-opacity: 1; }
+body:has(.article-layout) .site-background { --scene-opacity: var(--reading-scene-opacity); }
 
 .glow-still, .glow-orbs {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse 52% 52% at 10% 0%, color-mix(in srgb, var(--glow-color-1) 19%, transparent), transparent),
-    radial-gradient(ellipse 36% 52% at 100% 78%, color-mix(in srgb, var(--glow-color-2) 12%, transparent), transparent);
+  opacity: var(--scene-opacity);
+  background: radial-gradient(ellipse 72% min(44vh, 26rem) at 22% 0%,
+    color-mix(in srgb, var(--glow-color-1) 15%, transparent), transparent);
 }
 .glow-orbs > div { opacity: var(--glow-intensity); }

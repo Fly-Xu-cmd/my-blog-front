@@ -161,8 +161,8 @@ test("dark notes controls use the same colors before and after hydration", async
   await expect(page.locator(".night-sky")).toBeVisible();
   const initial = await sample();
   expect(initial.scheme).toBe("dark");
-  expect(initial.selected).toBe("rgb(16, 21, 33)");
-  expect(initial.placeholder).toBe("rgb(160, 173, 185)");
+  expect(initial.selected).toBe("rgb(29, 41, 58)");
+  expect(initial.placeholder).toBe("rgb(168, 182, 200)");
   await page.unroute("**/_next/static/**/*.js");
   await page.reload();
   await expect(page.locator(".responsive-sky")).toHaveAttribute(

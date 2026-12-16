@@ -1,18 +1,15 @@
 // Scene-specific ranges; CSS handles color, opacity and static artwork.
 export const glow = {
-  sizeVh: [12, 32],
-  peak: [0.35, 0.65],
+  sizeVh: [26, 38],
+  peak: [0.32, 0.5],
   durationSec: [8, 13],
   delaySec: [0, 6],
   pauseSec: [1.5, 4.5],
-  driftX: [-70, 70],
-  driftY: [-40, 40],
+  driftX: [-36, 36],
+  driftY: [-12, 12],
   zones: [
-    { left: [4, 16], top: [8, 24] },
-    { left: [70, 86], top: [8, 24] },
-    { left: [70, 86], top: [62, 80] },
-    { left: [76, 88], top: [12, 22] },
-    { left: [6, 16], top: [55, 75] },
+    { left: [9, 18], top: [6, 12] },
+    { left: [52, 64], top: [3, 9] },
   ],
 } as const;
 
