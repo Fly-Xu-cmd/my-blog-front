@@ -82,7 +82,7 @@ export default async function Article({
       <ArticleToc key={url} headings={headings} />
       <article id="article" className="min-w-0 article-panel">
         <header className="article-heading">
-          <h1>{data.title || "动态"}</h1>
+          <h1 tabIndex={-1}>{data.title || "动态"}</h1>
           <div className="article-meta">
             <div className="article-facts">
               <time>{shanghaiDate(data.publishedAt ?? data.createdAt)}</time>

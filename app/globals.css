@@ -346,9 +346,6 @@
     bottom: var(--toc-bottom);
   }
   .article-layout:has(.article-toc) .reading-resume-notice { bottom: var(--toc-clearance); }
-  .reading-orbit:not([hidden]) + .article-panel .reading-resume-notice {
-    bottom: calc(4.125rem + env(safe-area-inset-bottom, 0px));
-  }
   body:has(.article-toc) .site-footer { padding-bottom: var(--toc-clearance); }
 }
 .toc-trigger.ui-button {
@@ -360,19 +357,26 @@
   border-radius: var(--radius-notice);
   color: color-mix(in srgb, var(--color-link) 65%, var(--color-text));
 }
+body:has(.reading-orbit:not([hidden])) .site-footer {
+  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+}
+.reading-orbit:not([hidden]) + .article-panel .reading-resume-notice {
+  bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+}
 .reading-orbit:not([hidden]) {
+  display: grid;
   position: fixed;
   z-index: 10;
   bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
   right: max(1.25rem, env(safe-area-inset-right));
-  width: 2.125rem;
-  aspect-ratio: 1;
   border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--color-link);
-  pointer-events: none;
 }
+.reading-orbit .ui-button {
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-link);
+}
+.reading-orbit .ui-button:disabled { cursor: default; }
 .reading-ring {
   position: absolute;
   inset: 0;

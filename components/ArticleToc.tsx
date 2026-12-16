@@ -1,7 +1,8 @@
 "use client";
 
-import { BookOpen, ChevronDown, ListTree } from "lucide-react";
+import { ArrowUpToLine, BookOpen, ChevronDown, ListTree } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { motionQuery } from "@/themes/core/preference";
 import { Button } from "./controls/button";
 import {
   Sheet,
@@ -36,6 +37,7 @@ function ReadingRing() {
 function useTocState(headings: Headings) {
   const [current, setCurrent] = useState("");
   const [compact, setCompact] = useState(false);
+  const [canReturn, setCanReturn] = useState(false);
   const meter = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const content = document.querySelector<HTMLElement>(
@@ -84,7 +86,9 @@ function useTocState(headings: Headings) {
         }
       }
       if (!headings.length) {
-        container.hidden = scrollY + remaining <= 1;
+        const fits = scrollY + remaining <= 1;
+        if (container.hidden !== fits) container.hidden = fits;
+        setCanReturn(y > 0);
         return;
       }
       // Measure travel from the last turning point, ignoring small reversals.
@@ -161,7 +165,7 @@ function useTocState(headings: Headings) {
       window.removeEventListener("hashchange", schedule);
     };
   }, [headings]);
-  return { current, compact, meter };
+  return { current, compact, canReturn, meter };
 }
 
 function TocLinks({
@@ -231,7 +235,7 @@ function TocLinks({
 }
 
 export default function ArticleToc({ headings }: { headings: Headings }) {
-  const { current, compact, meter } = useTocState(headings);
+  const { current, compact, canReturn, meter } = useTocState(headings);
   const [open, setOpen] = useState(false);
   const pending = useRef("");
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -257,11 +261,28 @@ export default function ArticleToc({ headings }: { headings: Headings }) {
     />
   );
   if (!headings.length) {
+    const Icon = canReturn ? ArrowUpToLine : BookOpen;
     return (
       <div className="reading-orbit" hidden>
         {progress}
-        <ReadingRing />
-        <BookOpen className="size-4" aria-hidden="true" />
+        <Button
+          size="icon"
+          aria-label="回到顶部"
+          title={canReturn ? "回到顶部" : undefined}
+          disabled={!canReturn}
+          onClick={() => {
+            document
+              .querySelector<HTMLElement>("#article h1")
+              ?.focus({ preventScroll: true });
+            window.scrollTo({
+              top: 0,
+              behavior: matchMedia(motionQuery).matches ? "instant" : "smooth",
+            });
+          }}
+        >
+          <ReadingRing />
+          <Icon className="size-[1.125rem]" aria-hidden="true" />
+        </Button>
       </div>
     );
   }
