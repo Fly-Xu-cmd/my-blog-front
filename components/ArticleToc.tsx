@@ -2,7 +2,7 @@
 
 import { ChevronDown, ListTree } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Button, CloseButton } from "./controls/button";
+import { Button } from "./controls/button";
 import {
   Sheet,
   SheetClose,
@@ -14,8 +14,9 @@ import type { markdownHeadings } from "@/lib/markdown";
 
 type Headings = ReturnType<typeof markdownHeadings>;
 
-function useCurrentHeading(headings: Headings) {
+function useTocState(headings: Headings) {
   const [current, setCurrent] = useState("");
+  const [compact, setCompact] = useState(false);
   useEffect(() => {
     const article = document.getElementById("article");
     const nodes = headings
@@ -25,8 +26,24 @@ function useCurrentHeading(headings: Headings) {
 
     let frame = 0;
     let offset = 0;
+    const desktop = matchMedia("(min-width: 64rem)");
+    let pivot = scrollY;
+    let collapsed = false;
     function update() {
       frame = 0;
+      const end = document.documentElement.scrollHeight - innerHeight;
+      const y = Math.max(0, Math.min(scrollY, end));
+      // Measure travel from the last turning point, ignoring small reversals.
+      pivot = collapsed ? Math.max(pivot, y) : Math.min(pivot, y);
+      const nextCompact =
+        !desktop.matches &&
+        y > 64 &&
+        (collapsed ? pivot - y < 16 : y - pivot > 32);
+      if (nextCompact !== collapsed) {
+        collapsed = nextCompact;
+        pivot = y;
+        setCompact(collapsed);
+      }
       // Read live positions so an image or diagram changing height can't stale the index.
       let low = 0,
         high = nodes.length;
@@ -36,7 +53,7 @@ function useCurrentHeading(headings: Headings) {
         else high = mid;
       }
       let id = nodes[low - 1]?.id ?? "";
-      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) {
+      if (scrollY >= end - 1) {
         // Several short final sections can share the same scroll destination.
         const target = nodes.find((n) => "#" + n.id === location.hash);
         id =
@@ -69,7 +86,7 @@ function useCurrentHeading(headings: Headings) {
       window.removeEventListener("hashchange", schedule);
     };
   }, [headings]);
-  return current;
+  return { current, compact };
 }
 
 function TocLinks({
@@ -139,10 +156,11 @@ function TocLinks({
 }
 
 export default function ArticleToc({ headings }: { headings: Headings }) {
-  const current = useCurrentHeading(headings);
+  const { current, compact } = useTocState(headings);
   const [open, setOpen] = useState(false);
   const pending = useRef("");
-  const title = headings.find((h) => h.id === current)?.title;
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const section = Math.max(1, headings.findIndex((h) => h.id === current) + 1);
 
   useEffect(() => {
     if (!open) return;
@@ -178,24 +196,34 @@ export default function ArticleToc({ headings }: { headings: Headings }) {
         }}
       >
         <SheetTrigger
-          render={<Button className="toc-trigger" aria-label="打开文章目录" />}
+          render={
+            <Button
+              className="toc-trigger"
+              data-compact={compact || undefined}
+              aria-label="打开文章目录"
+              aria-description={`第 ${section} 节，共 ${headings.length} 节`}
+            />
+          }
         >
-          <ListTree className="size-4 shrink-0" />
-          目录
-          <span className="min-w-0 flex-1 truncate text-left">
-            {title || `共 ${headings.length} 节`}
+          <ListTree className="size-[1.125rem] shrink-0" />
+          <span className="toc-label">
+            <span className="flex items-center gap-2 overflow-hidden">
+              <span className="pl-2">目录</span>
+              <span className="toc-count">
+                {section}/{headings.length}
+              </span>
+            </span>
           </span>
-          <ChevronDown className="size-4 shrink-0" />
         </SheetTrigger>
         <SheetContent
           side="bottom"
           data-ui-overlay=""
           className="toc-sheet"
           showCloseButton={false}
+          initialFocus={closeButton}
           finalFocus={() => document.getElementById(pending.current) ?? true}
         >
           <SheetTitle>文章目录</SheetTitle>
-          <SheetClose render={<CloseButton aria-label="关闭文章目录" />} />
           <TocLinks
             headings={headings}
             current={current}
@@ -204,6 +232,12 @@ export default function ArticleToc({ headings }: { headings: Headings }) {
               setOpen(false);
             }}
           />
+          <SheetClose
+            render={<Button ref={closeButton} className="toc-close" />}
+          >
+            <ChevronDown className="size-4" />
+            收起目录
+          </SheetClose>
         </SheetContent>
       </Sheet>
     </aside>

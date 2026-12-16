@@ -246,8 +246,21 @@ test("long article navigation follows the reader on desktop and mobile", async (
       const trigger = page.getByRole("button", { name: "打开文章目录" });
       const sheet = page.getByRole("dialog", { name: "文章目录" });
       const headings = page.locator(".article-content h2");
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(trigger).toHaveAccessibleDescription("第 1 节，共 45 节");
+      const initial = (await trigger.boundingBox())!;
+      expect(initial.y).toBeGreaterThan(844 - 90);
+      expect(initial.y + initial.height).toBeLessThanOrEqual(844 - 20);
+      expect(initial.x + initial.width / 2).toBeCloseTo(195, 0);
       await headings.nth(34).evaluate((el) => el.scrollIntoView());
-      await expect(trigger).toContainText("Chapter 34");
+      await expect(trigger).toHaveAccessibleDescription("第 35 节，共 45 节");
+      const width = async () => (await trigger.boundingBox())!.width;
+      await expect.poll(width).toBeLessThan(initial.width * 0.6);
+      expect(await width()).toBeGreaterThanOrEqual(44);
+      await page.evaluate(() => window.scrollBy(0, -48));
+      await expect.poll(width).toBeGreaterThanOrEqual(initial.width);
+      await expect(trigger).toContainText("34/45");
+      await headings.nth(34).evaluate((el) => el.scrollIntoView());
       const start = await page.evaluate(() => scrollY);
       await trigger.click();
       await expect(sheet.locator('[aria-current="location"]')).toBeInViewport({
@@ -263,12 +276,19 @@ test("long article navigation follows the reader on desktop and mobile", async (
       await link.click();
       await expect(sheet).toBeHidden();
       await expect.poll(() => page.evaluate(() => location.hash)).toBe(hash);
-      await expect(trigger).toContainText("Chapter 12");
-      const bar = await trigger.boundingBox();
-      expect((await headings.nth(12).boundingBox())!.y).toBeGreaterThanOrEqual(
-        bar!.y + bar!.height,
-      );
+      await expect(trigger).toHaveAccessibleDescription("第 13 节，共 45 节");
+      const header = (await page.locator("header.site-header").boundingBox())!;
+      const target = (await headings.nth(12).boundingBox())!;
+      expect(target.y).toBeGreaterThanOrEqual(header.y + header.height);
+      expect(target.y + target.height).toBeLessThan(initial.y);
       await expect(headings.nth(12)).toBeFocused();
+      await trigger.click();
+      const close = sheet.getByRole("button", { name: "收起目录" });
+      await expect(close).toBeVisible();
+      expect((await close.boundingBox())!.y).toBeCloseTo(initial.y, 0);
+      await close.click();
+      await expect(sheet).toBeHidden();
+      await expect(trigger).toBeFocused();
     });
   } finally {
     await request.delete("/api/posts/" + slug, { headers });
