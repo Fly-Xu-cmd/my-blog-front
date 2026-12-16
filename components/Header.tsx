@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Contact from "@/components/Contact";
 import ThemeToggle from "@/components/ThemeToggle";
+import { useWinter } from "./winter/useWinter";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -45,6 +46,8 @@ export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const searchTrigger = useRef<HTMLButtonElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const winter = useWinter(header);
   useEffect(() => {
     const shortcut = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -68,7 +71,10 @@ export default function Header() {
   const isActive = (path: string) => path === activePath;
 
   return (
-    <header className="sticky top-0 z-[9999] w-full border-b border-(--color-divider) bg-(--color-header) site-header">
+    <header
+      ref={header}
+      className="sticky top-0 z-[9999] w-full border-b border-(--color-divider) bg-(--color-header) site-header"
+    >
       <div className="flex justify-between px-5 md:px-9 h-16 items-center max-w-[1160px] mx-auto">
         {/* 标题（头像 + 站点名） */}
         <Link
@@ -79,6 +85,7 @@ export default function Header() {
           title={site.name}
         >
           <Image
+            data-snow="avatar"
             src={site.avatar}
             alt={site.author + "的头像"}
             unoptimized
@@ -86,7 +93,10 @@ export default function Header() {
             height={36}
             className="w-9 h-9 shrink-0 rounded-full object-cover ring-2 ring-(--color-divider)"
           />
-          <span className="max-w-[55vw] lg:max-w-60 truncate text-xl font-semibold text-(--color-text)">
+          <span
+            data-snow="brand"
+            className="max-w-[55vw] lg:max-w-60 truncate text-xl font-semibold text-(--color-text)"
+          >
             {site.name}
           </span>
         </Link>
@@ -105,7 +115,7 @@ export default function Header() {
                       : "text-(--color-muted) hover:text-(--color-text)"
                   }`}
                 >
-                  {item.label}
+                  <span data-snow="label">{item.label}</span>
                 </Link>
               </li>
             ))}
@@ -113,7 +123,7 @@ export default function Header() {
         </nav>
 
         {/* 右侧工具与移动导航 */}
-        <div className="flex shrink-0 items-center gap-1">
+        <div data-snow-tools="" className="flex shrink-0 items-center gap-1">
           <Button
             size="icon"
             ref={searchTrigger}
@@ -124,7 +134,7 @@ export default function Header() {
           >
             <Search className="size-5" />
           </Button>
-          <ThemeToggle />
+          <ThemeToggle winter={winter} />
           <div className="hidden lg:block">
             <Link
               href="/subscribe"

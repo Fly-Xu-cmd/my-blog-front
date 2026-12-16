@@ -1,0 +1,84 @@
+import { expect, test, type Locator } from "@playwright/test";
+
+const winter = new Date("2026-12-16T12:00:00Z");
+function coverage(canvas: Locator) {
+  return canvas.evaluate((el: HTMLCanvasElement) => {
+    const pixels = el
+      .getContext("2d")!
+      .getImageData(0, 0, el.width, el.height).data;
+    let total = 0;
+    for (let i = 3; i < pixels.length; i += 4) total += pixels[i];
+    return total;
+  });
+}
+
+test("winter snow yields to navigation, keeps its disturbed surface and respects reader preferences", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(winter);
+  await page.goto("/");
+  const layers = page.locator("header.site-header canvas");
+  await expect(layers).toHaveCount(2);
+  const ground = layers.first(),
+    air = layers.last();
+  await expect(ground).toHaveCSS("pointer-events", "none");
+  await page.evaluate(() => document.fonts.ready);
+  const before = await coverage(ground);
+  expect(before).toBeGreaterThan(0);
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "博客", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/allBlogs$/);
+  await expect.poll(() => coverage(ground)).toBeLessThan(before);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => coverage(air)).toBe(0);
+  const still = await coverage(ground);
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "笔记", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/notes$/);
+  expect(await coverage(ground)).toBe(still);
+  await page.getByRole("button", { name: "切换主题" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "导航积雪" }).click();
+  await expect(layers).toHaveCount(0);
+  await page.reload();
+  await page.getByRole("button", { name: "切换主题" }).click();
+  const control = page.getByRole("menuitemcheckbox", { name: "导航积雪" });
+  await expect(control).not.toBeChecked();
+  await control.click();
+  await expect(layers).toHaveCount(2);
+  await page.clock.setFixedTime(new Date("2026-06-16T12:00:00Z"));
+  await page.reload();
+  await page.getByRole("button", { name: "切换主题" }).click();
+  await expect(control).toHaveCount(0);
+  await expect(layers).toHaveCount(0);
+});
+
+test("tapping the snowy site avatar still opens home on a narrow touch screen", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 3,
+    hasTouch: true,
+    isMobile: true,
+  });
+  try {
+    await page.clock.setFixedTime(winter);
+    await page.goto(baseURL + "/notes");
+    const ground = page.locator("header.site-header canvas").first();
+    await expect(ground).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const before = await coverage(ground);
+    await page.locator("header.site-header img").tap();
+    await expect(page).toHaveURL(baseURL + "/");
+    await expect.poll(() => coverage(ground)).toBeLessThan(before);
+    await page.getByRole("button", { name: "网站导航" }).tap();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  } finally {
+    await page.close();
+  }
+});

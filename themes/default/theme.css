@@ -103,6 +103,12 @@
   --color-surface: #ffffff;
   --color-panel: #ffffff;
   --color-header: rgb(255 255 255 / 84%);
+  --snow-top: #ffffff;
+  --snow-base: #c0dae9;
+  --snow-edge: rgb(89 137 169 / 54%);
+  --snow-flake: #deedf7;
+  --snow-halo: rgb(108 157 189 / 54%);
+  --snow-air: rgb(190 222 243 / 42%);
   --color-control: #ffffff;
   --color-text: #222c38;
   --color-muted: #566474;
@@ -232,6 +238,12 @@
     --color-surface: rgb(255 255 255 / 4%);
     --color-panel: #1d293a;
     --color-header: rgb(18 27 41 / 82%);
+    --snow-top: #edf8ff;
+    --snow-base: #9ebcd2;
+    --snow-edge: rgb(68 99 129 / 62%);
+    --snow-flake: #f3faff;
+    --snow-halo: rgb(162 207 240 / 42%);
+    --snow-air: rgb(110 167 210 / 10%);
     --color-control: #141b26;
     --color-text: #cdd8e5;
     --color-muted: #a8b6c8;
