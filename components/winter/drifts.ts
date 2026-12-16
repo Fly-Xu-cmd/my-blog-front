@@ -76,12 +76,14 @@ export function measureDrifts(header: HTMLElement) {
   const sill = drift(0, header.clientWidth);
   for (let i = 0; i < sill.floor.length; i++) {
     sill.floor[i] = header.clientHeight;
+    // Keep a continuous dusting beneath the taller, uneven drifts.
+    const base = 1.55 + 0.24 * Math.sin(i * 0.093) + 0.12 * Math.cos(i * 0.169);
     const crest =
-      3.1 * Math.cos((i - 58) * 0.026) +
-      2.2 * Math.sin(i * 0.053) +
-      1.1 * Math.cos(i * 0.129) +
-      wave(i) * 0.45;
-    sill.capacity[i] = Math.max(0, crest + 1.55);
+      1 +
+      0.52 * Math.cos((i - 58) * 0.026) +
+      0.3 * Math.sin(i * 0.043) +
+      0.18 * Math.cos(i * 0.117);
+    sill.capacity[i] = base + 1.05 * crest ** 2;
   }
   const banks = [sill];
   for (const node of header.querySelectorAll<HTMLElement | SVGSVGElement>(
