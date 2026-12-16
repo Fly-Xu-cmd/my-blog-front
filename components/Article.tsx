@@ -79,7 +79,7 @@ export default async function Article({
         (headings.length ? "max-w-6xl" : "max-w-[860px] article-without-toc")
       }
     >
-      {!!headings.length && <ArticleToc headings={headings} />}
+      <ArticleToc key={url} headings={headings} />
       <article id="article" className="min-w-0 article-panel">
         <header className="article-heading">
           <h1>{data.title || "动态"}</h1>

@@ -225,6 +225,8 @@ test("long article navigation follows the reader on desktop and mobile", async (
     await page.goto("/posts/" + slug);
     await test.step("scrolling the article reveals the active link", async () => {
       const links = page.locator("aside nav").getByRole("link");
+      const meter = page.getByRole("progressbar", { name: "正文阅读进度" });
+      await expect(meter).toHaveAttribute("aria-valuenow", "0");
       await expect(page.locator('header nav [aria-current="page"]')).toHaveText(
         "博客",
       );
@@ -239,6 +241,14 @@ test("long article navigation follows the reader on desktop and mobile", async (
       );
       await expect(links.nth(3)).toHaveAttribute("aria-current", "location");
       await expect(links.nth(3)).toBeInViewport({ ratio: 1 });
+      const tip = () =>
+        page
+          .locator(".toc-desktop nav")
+          .evaluate((el) => parseFloat(getComputedStyle(el, "::after").top));
+      const startY = await tip();
+      await page.evaluate(() => window.scrollBy(0, 90));
+      await expect.poll(tip).toBeGreaterThan(startY + 1);
+      await expect(links.nth(3)).toHaveAttribute("aria-current", "location");
     });
     await test.step("the mobile sheet follows the chapter without moving the page until selection", async () => {
       await page.setViewportSize({ width: 390, height: 844 });
@@ -249,11 +259,16 @@ test("long article navigation follows the reader on desktop and mobile", async (
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect(trigger).toHaveAccessibleDescription("第 1 节，共 45 节");
       const initial = (await trigger.boundingBox())!;
+      const meter = page.getByRole("progressbar", { name: "正文阅读进度" });
+      await expect(meter).toHaveAttribute("aria-valuenow", "0");
       expect(initial.y).toBeGreaterThan(844 - 90);
       expect(initial.y + initial.height).toBeLessThanOrEqual(844 - 20);
       expect(initial.x + initial.width / 2).toBeCloseTo(195, 0);
       await headings.nth(34).evaluate((el) => el.scrollIntoView());
       await expect(trigger).toHaveAccessibleDescription("第 35 节，共 45 节");
+      const read = Number(await meter.getAttribute("aria-valuenow"));
+      expect(read).toBeGreaterThan(70);
+      expect(read).toBeLessThan(85);
       const width = async () => (await trigger.boundingBox())!.width;
       await expect.poll(width).toBeLessThan(initial.width * 0.6);
       expect(await width()).toBeGreaterThanOrEqual(44);
@@ -277,6 +292,9 @@ test("long article navigation follows the reader on desktop and mobile", async (
       await expect(sheet).toBeHidden();
       await expect.poll(() => page.evaluate(() => location.hash)).toBe(hash);
       await expect(trigger).toHaveAccessibleDescription("第 13 节，共 45 节");
+      expect(Number(await meter.getAttribute("aria-valuenow"))).toBeLessThan(
+        read,
+      );
       const header = (await page.locator("header.site-header").boundingBox())!;
       const target = (await headings.nth(12).boundingBox())!;
       expect(target.y).toBeGreaterThanOrEqual(header.y + header.height);
@@ -289,6 +307,19 @@ test("long article navigation follows the reader on desktop and mobile", async (
       await close.click();
       await expect(sheet).toBeHidden();
       await expect(trigger).toBeFocused();
+      await page
+        .locator(".article-content")
+        .evaluate((el) =>
+          el.scrollIntoView({ block: "end", behavior: "instant" }),
+        );
+      await expect(meter).toHaveAttribute("aria-valuenow", "100");
+      await expect(trigger.locator(".reading-arc")).toHaveCSS(
+        "stroke-dashoffset",
+        /^0(?:px|%)?$/,
+      );
+      expect(await page.evaluate(() => scrollY + innerHeight)).toBeLessThan(
+        await page.evaluate(() => document.documentElement.scrollHeight),
+      );
     });
   } finally {
     await request.delete("/api/posts/" + slug, { headers });

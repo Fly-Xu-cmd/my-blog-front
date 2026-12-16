@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ListTree } from "lucide-react";
+import { BookOpen, ChevronDown, ListTree } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "./controls/button";
 import {
@@ -14,25 +14,79 @@ import type { markdownHeadings } from "@/lib/markdown";
 
 type Headings = ReturnType<typeof markdownHeadings>;
 
+const clamp = (value: number) => Math.max(0, Math.min(1, value));
+
+// A normalized rounded rectangle follows both the capsule and its compact circle.
+function ReadingRing() {
+  const outline = {
+    width: "100%",
+    height: "100%",
+    rx: "1.375rem",
+    pathLength: 1,
+  };
+  return (
+    <svg className="reading-ring" aria-hidden="true" fill="none">
+      <rect {...outline} />
+      <rect {...outline} className="reading-arc" />
+      <rect {...outline} className="reading-tip" />
+    </svg>
+  );
+}
+
 function useTocState(headings: Headings) {
   const [current, setCurrent] = useState("");
   const [compact, setCompact] = useState(false);
+  const meter = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    const article = document.getElementById("article");
-    const nodes = headings
-      .map(({ id }) => document.getElementById(id))
-      .filter((node): node is HTMLElement => !!node);
-    if (!article || !nodes.length) return;
+    const content = document.querySelector<HTMLElement>(
+      "#article .article-content",
+    );
+    const indicator = meter.current;
+    const container = indicator?.parentElement;
+    if (!content || !indicator || !container) return;
+    const nav = container.querySelector<HTMLElement>(".toc-desktop nav");
+    const ring = container.querySelector<SVGSVGElement>(".reading-ring");
+    const nodes = headings.flatMap(({ id }, i) => {
+      const node = document.getElementById(id);
+      return node
+        ? [{ node, link: nav?.children[i] as HTMLElement | undefined }]
+        : [];
+    });
 
     let frame = 0;
     let offset = 0;
     const desktop = matchMedia("(min-width: 64rem)");
     let pivot = scrollY;
     let collapsed = false;
-    function update() {
+    let lastPercent = -1;
+    let completed = false;
+    const update = () => {
       frame = 0;
       const end = document.documentElement.scrollHeight - innerHeight;
       const y = Math.max(0, Math.min(scrollY, end));
+      const body = content.getBoundingClientRect();
+      const remaining = body.bottom - innerHeight;
+      // Count only Markdown. Short articles can end before their first line reaches the header.
+      const viewport = Math.max(1, innerHeight - offset);
+      const range = body.height - viewport;
+      const travel = range > 0 ? range : scrollY + remaining;
+      const progress = remaining <= 1 ? 1 : clamp(1 - remaining / travel);
+      const percent = Math.floor(progress * 100);
+      if (percent !== lastPercent) {
+        indicator.setAttribute("aria-valuenow", String(percent));
+        lastPercent = percent;
+      }
+      if (ring && (!headings.length || !desktop.matches)) {
+        ring.style.setProperty("--read", String(progress));
+        if (progress === 1 && travel > 1 && !completed) {
+          ring.classList.add("is-complete");
+          completed = true;
+        }
+      }
+      if (!headings.length) {
+        container.hidden = scrollY + remaining <= 1;
+        return;
+      }
       // Measure travel from the last turning point, ignoring small reversals.
       pivot = collapsed ? Math.max(pivot, y) : Math.min(pivot, y);
       const nextCompact =
@@ -44,36 +98,57 @@ function useTocState(headings: Headings) {
         pivot = y;
         setCompact(collapsed);
       }
+      // Final headings may never reach the header. Sweep the reading line
+      // down the last screen so they each get a turn before the body ends.
+      const stretch = Math.min(viewport * 0.45, travel);
+      let line = offset;
+      if (stretch > 1 && remaining < stretch) {
+        line += viewport * clamp(1 - remaining / stretch);
+      }
+      // A selected heading takes priority at its anchor or a clamped page end.
+      if (location.hash && (line > offset || y >= end - 1)) {
+        const target = document.getElementById(location.hash.slice(1));
+        if (target && content.contains(target)) {
+          const top = target.getBoundingClientRect().top;
+          if (Math.abs(top - offset) <= 2 || (y >= end - 1 && top >= offset))
+            line = top;
+        }
+      }
       // Read live positions so an image or diagram changing height can't stale the index.
       let low = 0,
         high = nodes.length;
       while (low < high) {
         const mid = (low + high) >>> 1;
-        if (nodes[mid].getBoundingClientRect().top <= offset) low = mid + 1;
+        if (nodes[mid].node.getBoundingClientRect().top <= line) low = mid + 1;
         else high = mid;
       }
-      let id = nodes[low - 1]?.id ?? "";
-      if (scrollY >= end - 1) {
-        // Several short final sections can share the same scroll destination.
-        const target = nodes.find((n) => "#" + n.id === location.hash);
-        id =
-          target && target.getBoundingClientRect().top >= offset - 2
-            ? target.id
-            : scrollY > 0
-              ? nodes[nodes.length - 1].id
-              : id;
+      const index = low - 1;
+      const active = nodes[index];
+      setCurrent(active?.node.id ?? "");
+      if (desktop.matches && nav) {
+        if (!active?.link) {
+          nav.style.removeProperty("--trail-y");
+          return;
+        }
+        const start = active.node.getBoundingClientRect().top;
+        const next =
+          nodes[index + 1]?.node.getBoundingClientRect().top ?? body.bottom;
+        const fraction = clamp((line - start) / Math.max(1, next - start));
+        const position =
+          active.link.offsetTop + active.link.offsetHeight * fraction;
+        nav.style.setProperty("--trail-y", position + "px");
       }
-      setCurrent(id);
-    }
+    };
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update);
     }
-    function measure() {
-      offset = parseFloat(getComputedStyle(nodes[0]).scrollMarginTop) + 1;
+    const measure = () => {
+      offset = parseFloat(getComputedStyle(content).scrollMarginTop) + 1;
       schedule();
-    }
+    };
     const observer = new ResizeObserver(measure);
-    observer.observe(article);
+    observer.observe(content);
+    if (nav) observer.observe(nav);
     measure();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", measure);
@@ -86,7 +161,7 @@ function useTocState(headings: Headings) {
       window.removeEventListener("hashchange", schedule);
     };
   }, [headings]);
-  return { current, compact };
+  return { current, compact, meter };
 }
 
 function TocLinks({
@@ -156,7 +231,7 @@ function TocLinks({
 }
 
 export default function ArticleToc({ headings }: { headings: Headings }) {
-  const { current, compact } = useTocState(headings);
+  const { current, compact, meter } = useTocState(headings);
   const [open, setOpen] = useState(false);
   const pending = useRef("");
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -172,8 +247,28 @@ export default function ArticleToc({ headings }: { headings: Headings }) {
     return () => desktop.removeEventListener("change", close);
   }, [open]);
 
+  const progress = (
+    <span
+      ref={meter}
+      className="sr-only"
+      role="progressbar"
+      aria-label="正文阅读进度"
+      aria-valuenow={0}
+    />
+  );
+  if (!headings.length) {
+    return (
+      <div className="reading-orbit" hidden>
+        {progress}
+        <ReadingRing />
+        <BookOpen className="size-4" aria-hidden="true" />
+      </div>
+    );
+  }
+
   return (
     <aside className="article-toc">
+      {progress}
       <div className="toc-desktop">
         <h2>文章目录</h2>
         <TocLinks headings={headings} current={current} />
@@ -205,6 +300,7 @@ export default function ArticleToc({ headings }: { headings: Headings }) {
             />
           }
         >
+          <ReadingRing />
           <ListTree className="size-[1.125rem] shrink-0" />
           <span className="toc-label">
             <span className="flex items-center gap-2 overflow-hidden">

@@ -70,10 +70,10 @@
   --shadow-avatar:
     0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%);
   --header-blur: 24px;
-  --toc-glass: rgb(205 218 232 / 36%);
-  --toc-sheen: rgb(255 255 255 / 46%);
-  --toc-filter: blur(5px) saturate(140%);
-  --toc-rim:
+  --glass-tint: rgb(205 218 232 / 36%);
+  --glass-sheen: rgb(255 255 255 / 46%);
+  --glass-filter: blur(5px) saturate(140%);
+  --glass-rim:
     inset 0.75px 1px 1px rgb(255 255 255 / 95%),
     inset -0.75px -1px 1.5px rgb(255 255 255 / 70%),
     inset 0 0 4px rgb(255 255 255 / 45%),
@@ -133,6 +133,8 @@
   --color-on-primary: #ffffff;
   --color-link: #056266;
   --color-highlight: #168586;
+  --reading-trace: var(--color-highlight);
+  --reading-glow: color-mix(in srgb, var(--reading-trace) 48%, transparent);
   --color-code: rgb(128 128 128 / 10%);
   --color-selection: #bde4df;
   --color-on-selection: #143e42;
@@ -222,9 +224,9 @@
 
   @variant dark {
     --header-blur: 20px;
-    --toc-glass: rgb(29 38 57 / 43%);
-    --toc-sheen: rgb(232 234 255 / 18%);
-    --toc-rim:
+    --glass-tint: rgb(29 38 57 / 43%);
+    --glass-sheen: rgb(232 234 255 / 18%);
+    --glass-rim:
       inset 0.75px 1px 1px rgb(255 255 255 / 58%),
       inset -0.75px -1px 1.5px rgb(228 237 255 / 35%),
       inset 0 0 5px rgb(221 232 255 / 19%),
