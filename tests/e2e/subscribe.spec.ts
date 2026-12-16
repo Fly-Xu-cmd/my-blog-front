@@ -64,9 +64,8 @@ test("subscription navigation, preview and copy retain a human-facing blog page"
   await expect(
     page.getByRole("heading", { name: "订阅，慢慢读。", exact: true }),
   ).toBeVisible();
-  await expect(page.locator("header nav a[aria-current=page]")).toHaveText(
-    "订阅",
-  );
+  await expect(page.getByRole("banner").getByRole("link", { name: "订阅" }))
+    .toHaveAttribute("aria-current", "page");
   const address = await page
     .getByRole("textbox", { name: "RSS 订阅地址" })
     .inputValue();

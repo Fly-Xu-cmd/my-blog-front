@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import RuomuMark from "@/components/icons/RuomuMark";
 
 /**
  * 404 页面元数据
@@ -17,9 +18,12 @@ export default function NotFound() {
   return (
     <main className="grid min-w-0 flex-1 place-items-center px-5 py-12 text-center sm:py-16">
       <div className="w-full max-w-md">
+        <div className="mb-3 flex justify-center">
+          <RuomuMark />
+        </div>
         <p
           aria-hidden="true"
-          className="inline-block bg-linear-to-r from-(--color-highlight) via-(--color-gradient-mid) to-(--color-gradient-end) bg-clip-text text-(length:--size-numeral) leading-none font-black tracking-tight text-transparent forced-colors:text-[CanvasText]"
+          className="inline-block text-(--color-link) text-(length:--size-numeral) leading-none font-black tracking-tight"
         >
           404
         </p>

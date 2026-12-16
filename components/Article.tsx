@@ -6,6 +6,9 @@ import ReadingTools from "./ReadingTools";
 import ReadingMemory from "./ReadingMemory";
 import ArticleFeedback from "./ArticleFeedback";
 import ArticleToc from "./ArticleToc";
+import RuomuMark from "./icons/RuomuMark";
+import { ReadingTime } from "./ContentEntries";
+import { readingMinutes } from "@/lib/content";
 import { markdownHeadings, shanghaiDate } from "@/lib/markdown";
 import { prisma } from "@/lib/prisma";
 import { createHash } from "node:crypto";
@@ -84,7 +87,14 @@ export default async function Article({
           <div className="article-meta">
             <div className="article-facts">
               <time>{shanghaiDate(data.publishedAt ?? data.createdAt)}</time>
-              {data.category && <span>{data.category.name}</span>}
+              {data.category && (
+                <span className="entry-category">{data.category.name}</span>
+              )}
+              {resource === "post" && (
+                <ReadingTime
+                  minutes={readingMinutes(Buffer.byteLength(data.content))}
+                />
+              )}
               <ReadingTools path={url} />
               {data.tags?.map((tag) => (
                 <Link
@@ -120,6 +130,11 @@ export default async function Article({
           )}
         </header>
         <Markdown source={data.content} />
+        {resource === "post" && (
+          <div className="mt-8 flex justify-center">
+            <RuomuMark />
+          </div>
+        )}
         <SearchArrival />
         {((series && position >= 0) || related.length > 0) && (
           <footer className="article-reading-footer mt-7 border-t border-(--color-divider) pt-4 space-y-3">

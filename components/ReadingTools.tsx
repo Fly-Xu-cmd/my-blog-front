@@ -30,8 +30,8 @@ export default function ReadingTools({ path }: { path: string }) {
   return (
     <>
       <div
-        className="fixed top-0 left-0 h-0.5 bg-(--color-highlight) z-[10000]"
-        style={{ width: progress + '%' }}
+        className="reading-progress fixed top-0 left-0 w-full origin-left h-0.5 bg-(--color-highlight) z-[10000]"
+        style={{ transform: 'scaleX(' + progress / 100 + ')' }}
         aria-hidden="true"
       />
       <span>{views === null ? '—' : views} 次阅读</span>

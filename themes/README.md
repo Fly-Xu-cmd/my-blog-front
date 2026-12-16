@@ -17,10 +17,13 @@
 | `--duration-*`、`--ease-*` | 链接、控件、入场、主题扩散与搜索定位；搜索高亮和清理共用 `--duration-search`（s 或 ms） |
 | `--glow-*`、`--sky-*`、`--meteor-*` | 静态与动态光晕共用色板，星空底图、星点、闪烁和流星拖尾 |
 | `--color-paper`、`--paper-filter`、`--color-section-rule` | 正文阅读底色、纸面背后的磨砂效果、栏目分割线 |
-| `--home-art` | 首页题图，默认主题为从书页生长的若木，随明暗模式切换落日与星月 |
+| `--home-art`、`--home-sunlight`、`--feed-veil` | 首页若木题图、落日局部暖光和列表区域渐隐底色；星空在题图和页边保留 |
+| `--cover-filter`、`--cover-edge`、`--cover-zoom` | 列表封面的色彩、内描边和悬停缩放，正文图片保留原色 |
 | `--index-scene-opacity`、`--reading-scene-opacity` | 列表等普通页面与文章详情的背景强度；首页完整显示 |
 
 ## 前台组件
+
+默认展示字体与正文共用无衬线字体栈，西文使用 Geist，中文优先苹方、微软雅黑和 Noto Sans CJK，日期使用等宽数字。其他主题仍可单独指定 `--font-display`。
 
 前台使用 Tailwind CSS v4 和 [shadcn/ui 官方 CLI](https://ui.shadcn.com/docs/cli)。`components.json` 已配置 Base UI、`base-nova` 和 Lucide。CLI 把组件源码写入项目，随代码和锁文件一起提交。仓库固定 CLI 版本，但官方注册表会更新。
 

@@ -1,6 +1,6 @@
 import { prisma } from "./prisma";
 import { ApiError, idField } from "./api";
-import { format, postSummary } from "./content";
+import { format, postReadingTimes, postSummary } from "./content";
 export type ReadingFields = {
   featuredPostId: number | null;
   recommendedSeriesIds: number[];
@@ -114,9 +114,11 @@ export async function publicReading() {
       },
     }),
   ]);
+  const featured = posts.find((p) => p.id === fields.featuredPostId);
+  const times = await postReadingTimes(featured ? [featured.id] : []);
   return {
-    featured: posts.find((p) => p.id === fields.featuredPostId)
-      ? format(posts.find((p) => p.id === fields.featuredPostId)!)
+    featured: featured
+      ? { ...format(featured), readingMinutes: times.get(featured.id) }
       : null,
     starts: fields.startPostIds.flatMap((id) => {
       const post = posts.find((p) => p.id === id);

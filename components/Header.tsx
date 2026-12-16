@@ -8,7 +8,6 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   Archive,
-  House,
   Menu,
   Newspaper,
   NotebookPen,
@@ -30,7 +29,6 @@ import { markHistoryNavigation } from "@/lib/reading-position";
 const SearchDialog = dynamic(() => import("./SearchDialog"), { ssr: false });
 
 const NAV_ITEMS = [
-  { path: "/", label: "首页", icon: House },
   { path: "/allBlogs", label: "博客", icon: Newspaper },
   { path: "/allStatus", label: "动态", icon: Radio },
   { path: "/notes", label: "笔记", icon: NotebookPen },
@@ -39,10 +37,8 @@ const NAV_ITEMS = [
   { path: "/about", label: "关于我", icon: UserRound },
 ];
 
-/**
- * 网站顶部导航栏组件
- * 毛玻璃吸顶 + 渐变 active 指示 + 主题切换
- */
+const DESKTOP_ITEMS = NAV_ITEMS.filter((item) => item.path !== "/subscribe");
+
 export default function Header() {
   const site = useSiteConfig();
   const pathname = usePathname();
@@ -77,6 +73,8 @@ export default function Header() {
         {/* 标题（头像 + 站点名） */}
         <Link
           href="/"
+          aria-label={site.name + "，首页"}
+          aria-current={isActive("/") ? "page" : undefined}
           className="min-w-0 flex items-center gap-2.5"
           title={site.name}
         >
@@ -95,29 +93,26 @@ export default function Header() {
 
         {/* Desktop Navigation */}
         <nav className="hidden lg:flex h-full items-center">
-          <ul className="flex h-full items-center list-none m-0 p-0 gap-1">
-            {NAV_ITEMS.map((item) => (
+          <ul className="flex h-full items-center list-none m-0 p-0 gap-3">
+            {DESKTOP_ITEMS.map((item) => (
               <li key={item.path} className="h-full flex items-center">
                 <Link
                   href={item.path}
                   aria-current={isActive(item.path) ? "page" : undefined}
-                  className={`relative flex h-full items-center px-2.5 text-sm font-medium transition-colors ${
+                  className={`relative flex h-full items-center px-2.5 text-sm font-medium ${
                     isActive(item.path)
                       ? "text-(--color-link)"
                       : "text-(--color-muted) hover:text-(--color-text)"
                   }`}
                 >
                   {item.label}
-                  {isActive(item.path) && (
-                    <span className="absolute inset-x-2.5 -bottom-px h-0.5 bg-(--color-highlight)" />
-                  )}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
 
-        {/* 右侧：主题切换 + 联系方式 + 移动菜单 */}
+        {/* 右侧工具与移动导航 */}
         <div className="flex shrink-0 items-center gap-1">
           <Button
             size="icon"
@@ -130,8 +125,17 @@ export default function Header() {
             <Search className="size-5" />
           </Button>
           <ThemeToggle />
-          <div className="hidden lg:block ml-2 pl-3 border-l border-(--color-divider)">
-            <Contact />
+          <div className="hidden lg:block">
+            <Link
+              href="/subscribe"
+              aria-label="订阅"
+              title="RSS 订阅"
+              aria-current={isActive("/subscribe") ? "page" : undefined}
+              className="ui-button"
+              data-size="icon"
+            >
+              <Rss className="size-5" />
+            </Link>
           </div>
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger

@@ -11,7 +11,7 @@ export const glow = {
     { left: [4, 16], top: [8, 24] },
     { left: [70, 86], top: [8, 24] },
     { left: [70, 86], top: [62, 80] },
-    { left: [28, 50], top: [10, 26] },
+    { left: [76, 88], top: [12, 22] },
     { left: [6, 16], top: [55, 75] },
   ],
 } as const;

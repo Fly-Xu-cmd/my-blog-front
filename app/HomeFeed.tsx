@@ -45,79 +45,81 @@ export default function HomeFeed({
         </div>
         <div className="editorial-frontispiece" aria-hidden="true" />
       </section>
-      <section aria-labelledby="recent-posts">
-        <div className="editorial-section-head">
-          <h2 id="recent-posts">最近写下</h2>
-          <Link href="/allBlogs">
-            全部博客 <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        </div>
-        {postError ? (
-          <p role="alert" className="editorial-error">
-            文章暂不可用，请稍后刷新
-          </p>
-        ) : posts.data.length ? (
-          <>
-            <FeaturedArticle
-              item={posts.data[0]}
-              showSeries={false}
-              headingLevel={3}
-            />
-            {posts.data.slice(1).map((post) => (
-              <ArticleRow key={post.id} item={post} headingLevel={3} />
-            ))}
-          </>
-        ) : (
-          <p className="editorial-empty">还没有公开文章</p>
-        )}
-      </section>
-      {readingEntry}
-      <section
-        className="editorial-home-section"
-        aria-labelledby="recent-notes"
-      >
-        <div className="editorial-section-head">
-          <h2 id="recent-notes">最近的笔记</h2>
-          <Link href="/notes">
-            全部笔记 <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        </div>
-        {noteError ? (
-          <p role="alert" className="editorial-error">
-            笔记暂不可用，请稍后刷新
-          </p>
-        ) : notes.data.length ? (
-          notes.data.map((note) => (
-            <NoteRow key={note.id} item={note} headingLevel={3} />
-          ))
-        ) : (
-          <p className="editorial-empty">还没有公开笔记</p>
-        )}
-      </section>
-      <section
-        className="editorial-home-section"
-        aria-labelledby="recent-dynamics"
-      >
-        <div className="editorial-section-head">
-          <h2 id="recent-dynamics">最近动态</h2>
-          <Link href="/allStatus">
-            全部动态 <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        </div>
-        {dynamicError ? (
-          <p role="alert" className="editorial-error">
-            动态暂不可用，请稍后刷新
-          </p>
-        ) : dynamics.data.length ? (
-          <div className="editorial-timeline">
-            {dynamics.data.map((item) => (
-              <DynamicEntry key={item.id} item={item} />
-            ))}
+      <div className="editorial-home-feed">
+        <section aria-labelledby="recent-posts">
+          <div className="editorial-section-head">
+            <h2 id="recent-posts">最近写下</h2>
+            <Link href="/allBlogs">
+              全部博客 <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
           </div>
-        ) : (
-          <p className="editorial-empty">还没有公开动态</p>
-        )}
-      </section>
+          {postError ? (
+            <p role="alert" className="editorial-error">
+              文章暂不可用，请稍后刷新
+            </p>
+          ) : posts.data.length ? (
+            <>
+              <FeaturedArticle
+                item={posts.data[0]}
+                showSeries={false}
+                headingLevel={3}
+              />
+              {posts.data.slice(1).map((post) => (
+                <ArticleRow key={post.id} item={post} headingLevel={3} />
+              ))}
+            </>
+          ) : (
+            <p className="editorial-empty">还没有公开文章</p>
+          )}
+        </section>
+        {readingEntry}
+        <section
+          className="editorial-home-section"
+          aria-labelledby="recent-notes"
+        >
+          <div className="editorial-section-head">
+            <h2 id="recent-notes">最近的笔记</h2>
+            <Link href="/notes">
+              全部笔记 <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+          {noteError ? (
+            <p role="alert" className="editorial-error">
+              笔记暂不可用，请稍后刷新
+            </p>
+          ) : notes.data.length ? (
+            notes.data.map((note) => (
+              <NoteRow key={note.id} item={note} headingLevel={3} />
+            ))
+          ) : (
+            <p className="editorial-empty">还没有公开笔记</p>
+          )}
+        </section>
+        <section
+          className="editorial-home-section"
+          aria-labelledby="recent-dynamics"
+        >
+          <div className="editorial-section-head">
+            <h2 id="recent-dynamics">最近动态</h2>
+            <Link href="/allStatus">
+              全部动态 <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+          {dynamicError ? (
+            <p role="alert" className="editorial-error">
+              动态暂不可用，请稍后刷新
+            </p>
+          ) : dynamics.data.length ? (
+            <div className="editorial-timeline">
+              {dynamics.data.map((item) => (
+                <DynamicEntry key={item.id} item={item} />
+              ))}
+            </div>
+          ) : (
+            <p className="editorial-empty">还没有公开动态</p>
+          )}
+        </section>
+      </div>
     </main>
   );
 }

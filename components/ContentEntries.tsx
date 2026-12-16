@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import CdnImage from './CdnImage';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Clock3 } from 'lucide-react';
 import { shanghaiDate } from '@/lib/markdown';
 import { publicPath } from '@/lib/seo';
 
@@ -11,6 +11,7 @@ export type Summary = {
   excerpt: string | null;
   createdAt: string;
   publishedAt: string | null;
+  readingMinutes?: number;
   category?: { name: string } | null;
   tags?: string[];
   cover?: string | null;
@@ -32,10 +33,25 @@ export const entryMonth = (item: Summary) => {
   const [year, month] = shanghaiDate(entryDate(item)).split('/');
   return year + ' 年 ' + Number(month) + ' 月';
 };
+export function ReadingTime({ minutes }: { minutes: number }) {
+  return (
+    <span className="reading-time">
+      <Clock3 className="size-3.5" aria-hidden="true" />约 {minutes} 分钟
+    </span>
+  );
+}
+function PostMeta({ item }: { item: Summary }) {
+  return (
+    <div className="editorial-meta">
+      <time dateTime={entryDate(item)}>{shanghaiDate(entryDate(item))}</time>
+      {item.category && <span className="entry-category">{item.category.name}</span>}
+      {item.readingMinutes && <ReadingTime minutes={item.readingMinutes} />}
+    </div>
+  );
+}
 function Topics({ item }: { item: Summary }) {
   return (
     <div className="editorial-topics">
-      {item.category && <span>{item.category.name}</span>}
       {item.tags?.slice(0, 3).map((tag) => (
         <Link key={tag} href={publicPath('tag', tag)}>
           #{tag}
@@ -58,10 +74,7 @@ export function FeaturedArticle({
   return (
     <article className={'editorial-feature' + (item.cover ? ' has-aside' : '')}>
       <div className="editorial-feature-copy">
-        <div className="editorial-meta">
-          <time dateTime={entryDate(item)}>{shanghaiDate(entryDate(item))}</time>
-          <Topics item={item} />
-        </div>
+        <PostMeta item={item} />
         <Heading className="editorial-feature-title">
           <Link href={entryUrl(item)}>{item.title}</Link>
         </Heading>
@@ -75,6 +88,7 @@ export function FeaturedArticle({
               系列 · {series.name}
             </Link>
           )}
+          <Topics item={item} />
         </div>
       </div>
       {item.cover && (
@@ -89,7 +103,7 @@ export function FeaturedArticle({
             alt=""
             width={800}
             height={500}
-            sizes="(max-width: 760px) 100vw, 380px"
+            sizes="(max-width: 760px) calc(100vw - 40px), 312px"
             className="editorial-cover-image"
           />
         </Link>
@@ -101,7 +115,7 @@ export function ArticleRow({ item, headingLevel = 2 }: { item: Summary; headingL
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
   return (
     <article className={'editorial-article-row' + (item.cover ? ' has-cover' : '')}>
-      <time dateTime={entryDate(item)}>{shanghaiDate(entryDate(item))}</time>
+      <PostMeta item={item} />
       <div className="editorial-row-copy">
         <Heading>
           <Link href={entryUrl(item)}>{item.title}</Link>
@@ -121,7 +135,7 @@ export function ArticleRow({ item, headingLevel = 2 }: { item: Summary; headingL
             alt=""
             width={320}
             height={200}
-            sizes="(max-width: 760px) 100px, 160px"
+            sizes="(max-width: 760px) 28vw, 208px"
             className="editorial-cover-image"
           />
         ) : (
@@ -135,17 +149,18 @@ export function NoteRow({ item, headingLevel = 2 }: { item: Summary; headingLeve
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
   return (
     <article className="editorial-note-row">
-      <time dateTime={entryDate(item)}>{shanghaiDate(entryDate(item))}</time>
       <div className="editorial-row-copy">
+        <div className="editorial-meta">
+          <time dateTime={entryDate(item)}>{shanghaiDate(entryDate(item))}</time>
+          <span className="entry-category">{item.kind === 'ESSAY' ? '生活随笔' : '技术笔记'}</span>
+          {item.category && <span>{item.category.name}</span>}
+        </div>
         <Heading>
           <Link href={entryUrl(item, 'note')}>{item.title}</Link>
         </Heading>
         {item.excerpt && <p>{item.excerpt}</p>}
       </div>
-      <div className="editorial-note-topics">
-        <span>{item.kind === 'ESSAY' ? '生活随笔' : '技术笔记'}</span>
-        <Topics item={item} />
-      </div>
+      <Topics item={item} />
     </article>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useSiteConfig } from "./SiteConfig";
+import Contact from "./Contact";
+import RuomuMark from "./icons/RuomuMark";
 
 /** analytics:beat 事件携带的统计数据 */
 interface StatsDetail {
@@ -37,16 +39,20 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="w-full border-t border-(--color-divider)">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 text-center text-sm text-(--color-muted)">
-        <p>
-          总访问 {stats?.pv ?? "-"} · 访客 {stats?.uv ?? "-"} · 在线{" "}
-          {stats?.online ?? "-"}
-        </p>
-        <p className="mt-2 text-xs">
-          © {new Date().getFullYear()} {site.name}
-        </p>
+    <footer className="site-footer">
+      <div className="flex items-center gap-3">
+        <RuomuMark />
+        <div>
+          <p className="text-sm font-medium text-(--color-text)">
+            © {new Date().getFullYear()} {site.name}
+          </p>
+          <p className="mt-1 text-xs tabular-nums">
+            总访问 {stats?.pv ?? "-"} · 访客 {stats?.uv ?? "-"} · 在线{" "}
+            {stats?.online ?? "-"}
+          </p>
+        </div>
       </div>
+      <Contact />
     </footer>
   );
 }

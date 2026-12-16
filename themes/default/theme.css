@@ -2,14 +2,12 @@
 
 :root[data-theme="default"] {
   --font-sans:
-    var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
-    "Noto Sans SC", sans-serif;
+    var(--font-geist-sans), "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei",
+    "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", system-ui, sans-serif;
   --font-mono:
     var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas,
     monospace;
-  --font-display:
-    Georgia, "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+  --font-display: var(--font-sans);
   --size-hint: 0.6875rem;
   --size-caption: 0.75rem;
   --size-detail: 0.8125rem;
@@ -39,16 +37,16 @@
   --leading-intro: 1.9;
 
   --page-heading-size: 2rem;
-  --intro-title-size: clamp(1.875rem, 3.4vw, 2.6875rem);
-  --feature-title-size: clamp(1.75rem, 2.65vw, 2.25rem);
-  --home-feature-size: clamp(1.625rem, 2.4vw, 2rem);
+  --intro-title-size: clamp(1.875rem, 3.25vw, 2.625rem);
+  --feature-title-size: clamp(1.625rem, 2.5vw, 2rem);
+  --home-feature-size: clamp(1.5rem, 2.25vw, 1.875rem);
   --section-title-size: var(--size-title);
   --reading-title-size: var(--size-page);
   --subscription-title-size: clamp(2rem, 4vw, 2.875rem);
   --row-title-size: 1.3125rem;
   --note-title-size: 1.1875rem;
   --moment-title-size: 1.375rem;
-  --summary-size: var(--size-small);
+  --summary-size: var(--size-label);
   --feature-summary-size: var(--size-body);
   --dialog-title-size: 1.375rem;
   --control-size: var(--size-small);
@@ -75,6 +73,9 @@
   --article-radius: var(--radius-lg);
   --article-shadow: 0 8px 40px rgb(29 63 63 / 4%);
   --cover-radius: var(--radius-md);
+  --cover-filter: saturate(0.68) contrast(0.94);
+  --cover-edge: rgb(17 52 54 / 13%);
+  --cover-zoom: 1.035;
   --code-radius: var(--radius-lg);
   --reading-image-radius: var(--radius-lg);
   --opacity-disabled: 0.5;
@@ -90,7 +91,9 @@
   --ease-out: ease-out;
   --ease-reveal: cubic-bezier(0.4, 0, 0.2, 1);
 
-  --color-background: #f8f8f4;
+  --color-background: #f9faf7;
+  --feed-veil: color-mix(in srgb, var(--color-background) 56%, transparent);
+  --home-sunlight: color-mix(in srgb, var(--glow-color-4) 24%, transparent);
   --color-paper: rgb(255 255 252 / 94%);
   --home-art: url("/backgrounds/ruomu-dusk.webp");
   --paper-filter: none;
@@ -107,7 +110,7 @@
   --color-divider: rgb(67 100 98 / 16%);
   --color-primary: #126e72;
   --color-on-primary: #ffffff;
-  --color-link: #086a6e;
+  --color-link: #056266;
   --color-highlight: #168586;
   --color-code: rgb(128 128 128 / 10%);
   --color-selection: #bde4df;
@@ -116,9 +119,9 @@
   --color-scrollbar-hover: #94a3b8;
   --color-gradient-mid: #3b82f6;
   --color-gradient-end: #7c3aed;
-  --color-action-bg: #1d4ed8;
-  --color-action-hover: #1e40af;
-  --color-action-active: #1e3a8a;
+  --color-action-bg: var(--color-primary);
+  --color-action-hover: var(--color-primary-hover);
+  --color-action-active: var(--color-primary-active);
   --color-primary-hover: #095b60;
   --color-primary-active: #08494c;
   --color-success: #187449;
@@ -162,8 +165,8 @@
   --glow-color-2: #98d4dc;
   --glow-color-3: #accfc7;
   --glow-color-4: #f5d298;
-  --glow-color-5: #e3d4b4;
-  --glow-intensity: 0.48;
+  --glow-color-5: #b4dad2;
+  --glow-intensity: 0.32;
   --sky-background: #05070c;
   --sky-image: url("/backgrounds/milky-way.webp");
   --sky-star: #e2e8ef;
@@ -180,17 +183,17 @@
 
   @media (max-width: 760px) {
     --page-heading-size: 1.75rem;
-    --intro-title-size: var(--size-page);
-    --feature-title-size: 1.625rem;
+    --intro-title-size: clamp(1.5rem, 8vw, 2rem);
+    --feature-title-size: var(--size-heading);
     --section-title-size: var(--size-lead);
     --reading-title-size: 1.625rem;
     --reading-heading-size: 1.375rem;
     --reading-subheading-size: var(--size-lead);
     --home-feature-size: var(--feature-title-size);
     --feature-summary-size: var(--size-label);
-    --row-title-size: var(--size-title);
+    --row-title-size: var(--size-lead);
     --note-title-size: var(--size-lead);
-    --summary-size: var(--size-detail);
+    --summary-size: var(--size-small);
     --moment-title-size: 1.3125rem;
   }
   @media (max-width: 640px) {
@@ -214,6 +217,10 @@
     --color-focus-ring: rgba(120, 204, 224, 0.28);
     --color-diagram-node: #163442;
     --color-background: #090e16;
+    --cover-filter: saturate(0.64) brightness(0.82);
+    --cover-edge: rgb(219 240 255 / 17%);
+    --feed-veil: color-mix(in srgb, var(--color-background) 80%, transparent);
+    --home-sunlight: transparent;
     --color-paper: rgb(14 25 42 / 36%);
     --home-art: url("/backgrounds/ruomu-night.webp");
     --paper-filter: blur(3.5px) brightness(122%) saturate(142%);
@@ -242,9 +249,6 @@
     --color-scrollbar-hover: #64748b;
     --color-gradient-mid: #60a5fa;
     --color-gradient-end: #a78bfa;
-    --color-action-bg: #93c5fd;
-    --color-action-hover: #bfdbfe;
-    --color-action-active: #dbeafe;
   }
 }
 
@@ -256,8 +260,7 @@ body:has(.article-layout) .site-background { opacity: var(--reading-scene-opacit
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 48% 60% at 5% 0%, color-mix(in srgb, var(--glow-color-1) 23%, transparent), transparent),
-    radial-gradient(ellipse 52% 52% at 87% 0%, color-mix(in srgb, var(--glow-color-4) 20%, transparent), transparent),
-    radial-gradient(ellipse 40% 60% at 100% 84%, color-mix(in srgb, var(--glow-color-2) 14%, transparent), transparent);
+    radial-gradient(ellipse 52% 52% at 10% 0%, color-mix(in srgb, var(--glow-color-1) 19%, transparent), transparent),
+    radial-gradient(ellipse 36% 52% at 100% 78%, color-mix(in srgb, var(--glow-color-2) 12%, transparent), transparent);
 }
 .glow-orbs > div { opacity: var(--glow-intensity); }

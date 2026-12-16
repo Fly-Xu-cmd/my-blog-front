@@ -88,7 +88,7 @@ test("recent reading resumes automatically, search anchors take priority and sto
           ).type,
       ),
     ).toBe("back_forward");
-    await page.getByRole("link", { name: "首页", exact: true }).first().click();
+    await page.getByRole("link", { name: /，首页$/ }).click();
     await page
       .getByRole("link", { name: "Resume article", exact: true })
       .first()
@@ -180,8 +180,7 @@ test("client-side departure flushes the latest original article position before 
     });
     expect(captured.ratio - captured.old).toBeGreaterThan(0.05);
     await page
-      .getByRole("link", { name: "首页", exact: true })
-      .first()
+      .getByRole("link", { name: /，首页$/ })
       .evaluate((link: HTMLAnchorElement) => link.click());
     await expect(page).toHaveURL("/");
     await expect
