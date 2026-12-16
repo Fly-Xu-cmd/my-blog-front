@@ -106,8 +106,11 @@
   --snow-top: #ffffff;
   --snow-base: #cde2f1;
   --snow-flake: #ffffff;
-  --snow-air: rgb(180 214 240 / 46%);
-  --snow-horizon: rgb(182 217 243 / 24%);
+  --snow-air: rgb(118 154 182 / 80%);
+  --snow-horizon: rgb(165 196 216 / 70%);
+  --snow-muted: #2c3e50;
+  --snow-link: #004447;
+  --snow-highlight: var(--color-link);
   --color-control: #ffffff;
   --color-text: #222c38;
   --color-muted: #566474;
@@ -242,6 +245,9 @@
     --snow-flake: #f3faff;
     --snow-air: rgb(110 167 210 / 10%);
     --snow-horizon: transparent;
+    --snow-muted: var(--color-muted);
+    --snow-link: var(--color-link);
+    --snow-highlight: var(--color-highlight);
     --color-control: #141b26;
     --color-text: #cdd8e5;
     --color-muted: #a8b6c8;

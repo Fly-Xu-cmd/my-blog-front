@@ -16,7 +16,7 @@
 | `--color-hover`、`--color-active`、`--color-focus`、`--color-error` 等 | 悬停、选中、焦点、禁用、遮罩和反馈 |
 | `--duration-*`、`--ease-*` | 链接、控件、入场、主题扩散与搜索定位；搜索高亮和清理共用 `--duration-search`（s 或 ms） |
 | `--glow-*`、`--sky-*`、`--meteor-*` | 静态与动态光晕共用色板，星空底图、星点、闪烁和流星拖尾 |
-| `--snow-*` | 导航栏积雪的亮部、底部、雪花和上下沿环境光，独立于页面背景 |
+| `--snow-*` | 冬季导航栏的积雪、雪花、上下沿环境光及配套的导航文字和选中色，独立于页面背景 |
 | `--color-paper`、`--paper-filter`、`--color-section-rule` | 正文阅读底色、纸面背后的磨砂效果、栏目分割线 |
 | `--home-art`、`--home-sunlight`、`--feed-veil` | 首页若木题图、落日局部暖光和列表区域渐隐底色；星空在题图和页边保留 |
 | `--cover-filter`、`--cover-edge`、`--cover-zoom` | 列表封面的色彩、内描边和悬停缩放，正文图片保留原色 |
