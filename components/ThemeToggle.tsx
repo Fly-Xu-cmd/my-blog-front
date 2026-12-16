@@ -6,8 +6,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuCheckboxItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { useTheme } from "@/themes/core/ThemeProvider";
@@ -24,11 +22,7 @@ const options: { key: ModePreference; label: string; icon: React.ReactNode }[] =
  * 主题切换按钮组件
  * 点击时获取按钮在视口中的中心坐标，传递给 View Transition 动画作为扩散原点
  */
-export default function ThemeToggle({
-  winter,
-}: {
-  winter: { enabled: boolean; setEnabled: (enabled: boolean) => void } | null;
-}) {
+export default function ThemeToggle() {
   const { preference, setPreference } = useTheme();
   const btnRef = useRef<HTMLButtonElement>(null);
 
@@ -79,18 +73,6 @@ export default function ThemeToggle({
             )}
           </DropdownMenuItem>
         ))}
-        {winter && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuCheckboxItem
-              checked={winter.enabled}
-              onCheckedChange={winter.setEnabled}
-              className="cursor-pointer py-2"
-            >
-              导航积雪
-            </DropdownMenuCheckboxItem>
-          </>
-        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

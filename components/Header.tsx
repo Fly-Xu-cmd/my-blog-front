@@ -47,7 +47,7 @@ export default function Header() {
   const searchTrigger = useRef<HTMLButtonElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
-  const winter = useWinter(header);
+  useWinter(header);
   useEffect(() => {
     const shortcut = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -134,7 +134,7 @@ export default function Header() {
           >
             <Search className="size-5" />
           </Button>
-          <ThemeToggle winter={winter} />
+          <ThemeToggle />
           <div className="hidden lg:block">
             <Link
               href="/subscribe"

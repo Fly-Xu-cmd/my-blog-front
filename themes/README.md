@@ -13,6 +13,7 @@
 | `--font-*`、`--size-*`、`--weight-*`、`--leading-*`、`--tracking-*` | 正文、展示与等宽字体，标题、摘要和辅助信息的排版 |
 | `--reading-*`、`--color-inline-*`、`--color-quote-*`、`--color-table-*` | Markdown 标题、代码、引用、表格等阅读样式 |
 | `--header-blur`、`--radius-*`、`--shadow-*`、`--opacity-*` | 导航、控件、头像、浮层、提示等；文章和封面保留独立圆角 |
+| `--toc-glass`、`--toc-sheen`、`--toc-rim`、`--toc-filter` | 移动端目录书签的玻璃底色、反光、边缘与模糊效果；减少透明度时使用实色背景 |
 | `--color-hover`、`--color-active`、`--color-focus`、`--color-error` 等 | 悬停、选中、焦点、禁用、遮罩和反馈 |
 | `--duration-*`、`--ease-*` | 链接、控件、入场、主题扩散与搜索定位；搜索高亮和清理共用 `--duration-search`（s 或 ms） |
 | `--glow-*`、`--sky-*`、`--meteor-*` | 静态与动态光晕共用色板，星空底图、星点、闪烁和流星拖尾 |
@@ -73,7 +74,7 @@ Mermaid 由 `core/mermaid.ts` 读取具体色值（优先十六进制），切�
 
 ## 导航栏季节装饰
 
-`components/winter/useWinter.ts` 按设备本地时间在 12 月至次年 2 月启用雪景。读者可在主题菜单关闭「导航积雪」，偏好保存在 `header-snow-disabled`，和主题模式互不影响。非冬季或关闭时不加载绘制模块。
+`components/winter/useWinter.ts` 按设备本地时间在 12 月至次年 2 月自动启用雪景，非冬季不加载绘制模块。主题菜单只用于切换浅色、深色和跟随系统。
 
 雪景挂在共享 Header 内，不依赖页面背景。两层 Canvas 分别绘制积雪与空中雪花，都不接管点击。布局变化时按 `data-snow` 标识读取头像和文字轮廓，按 `data-snow-tools` 中可见的 SVG 估算图标弧线。鼠标扫过时仅轻微改变空中雪花的飞行方向。点击或轻触才震落局部积雪，在当前布局内跨页保留，约一分钟恢复。切换明暗只重绘颜色。页面隐藏时暂停，减少动态效果时保留静态积雪。
 

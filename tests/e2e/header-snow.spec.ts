@@ -12,7 +12,7 @@ function coverage(canvas: Locator) {
   });
 }
 
-test("winter snow yields to navigation, keeps its disturbed surface and respects reader preferences", async ({
+test("seasonal snow yields to navigation and respects reduced motion independently of theme", async ({
   page,
 }) => {
   await page.clock.setFixedTime(winter);
@@ -49,18 +49,22 @@ test("winter snow yields to navigation, keeps its disturbed surface and respects
   await expect(page).toHaveURL(/\/notes$/);
   expect(await coverage(ground)).toBe(still);
   await page.getByRole("button", { name: "切换主题" }).click();
-  await page.getByRole("menuitemcheckbox", { name: "导航积雪" }).click();
-  await expect(layers).toHaveCount(0);
-  await page.reload();
-  await page.getByRole("button", { name: "切换主题" }).click();
-  const control = page.getByRole("menuitemcheckbox", { name: "导航积雪" });
-  await expect(control).not.toBeChecked();
-  await control.click();
+  const menu = page.getByRole("menu");
+  await expect(menu.getByRole("menuitem")).toHaveText([
+    "浅色",
+    "深色",
+    "跟随系统",
+  ]);
+  await expect(menu.getByRole("menuitemcheckbox")).toHaveCount(0);
+  await menu.getByRole("menuitem", { name: "深色" }).click();
   await expect(layers).toHaveCount(2);
+  await expect.poll(() => coverage(air)).toBe(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect.poll(() => coverage(air)).toBeGreaterThan(0);
   await page.clock.setFixedTime(new Date("2026-06-16T12:00:00Z"));
   await page.reload();
   await page.getByRole("button", { name: "切换主题" }).click();
-  await expect(control).toHaveCount(0);
+  await expect(menu).toBeVisible();
   await expect(layers).toHaveCount(0);
 });
 

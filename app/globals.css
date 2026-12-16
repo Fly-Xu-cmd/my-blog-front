@@ -358,13 +358,18 @@
   min-width: 2.75rem;
   min-height: 2.75rem;
   border-radius: var(--radius-notice);
-  border: 1px solid var(--color-divider);
-  background: color-mix(in srgb, var(--color-panel) 88%, transparent);
-  backdrop-filter: blur(var(--header-blur));
-  box-shadow: var(--shadow-popup);
-  color: var(--color-link);
+  background: var(--color-panel);
+  box-shadow: var(--toc-rim), var(--shadow-popup);
+  color: color-mix(in srgb, var(--color-link) 65%, var(--color-text));
 }
-.toc-trigger.ui-button:is(:hover, :active) { background: var(--color-panel); }
+@supports (backdrop-filter: blur(1px)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    .toc-trigger.ui-button {
+      background: linear-gradient(155deg, var(--toc-sheen), transparent 72%), var(--toc-glass);
+      backdrop-filter: var(--toc-filter);
+    }
+  }
+}
 .toc-label {
   display: grid;
   grid-template-columns: 1fr;
@@ -375,10 +380,12 @@
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .toc-trigger.ui-button { transition: scale var(--duration-fast) var(--ease-out); }
+  .toc-trigger.ui-button:active { scale: 0.96; }
   .toc-label { transition: grid-template-columns var(--duration-normal) var(--ease-out), opacity var(--duration-fast); }
 }
 .toc-count {
-  color: var(--color-muted);
+  color: var(--color-text);
   font-size: var(--size-detail);
   font-variant-numeric: tabular-nums;
 }

@@ -70,6 +70,14 @@
   --shadow-avatar:
     0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%);
   --header-blur: 24px;
+  --toc-glass: rgb(205 218 232 / 36%);
+  --toc-sheen: rgb(255 255 255 / 46%);
+  --toc-filter: blur(5px) saturate(140%);
+  --toc-rim:
+    inset 0.75px 1px 1px rgb(255 255 255 / 95%),
+    inset -0.75px -1px 1.5px rgb(255 255 255 / 70%),
+    inset 0 0 4px rgb(255 255 255 / 45%),
+    0 0 0 0.5px rgb(46 66 94 / 15%);
   --article-radius: var(--radius-lg);
   --article-shadow: 0 8px 40px rgb(29 63 63 / 4%);
   --cover-radius: var(--radius-md);
@@ -214,6 +222,13 @@
 
   @variant dark {
     --header-blur: 20px;
+    --toc-glass: rgb(29 38 57 / 43%);
+    --toc-sheen: rgb(232 234 255 / 18%);
+    --toc-rim:
+      inset 0.75px 1px 1px rgb(255 255 255 / 58%),
+      inset -0.75px -1px 1.5px rgb(228 237 255 / 35%),
+      inset 0 0 5px rgb(221 232 255 / 19%),
+      0 0 0 0.5px rgb(215 232 255 / 16%);
     --article-shadow: inset 0 0 0 1px rgb(167 207 238 / 12%), 0 10px 30px rgb(1 3 10 / 15%);
     --shadow-popup: 0 8px 24px rgb(0 0 0 / 40%);
     --shadow-notice: 0 4px 18px rgb(0 0 0 / 32%);
