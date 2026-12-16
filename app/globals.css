@@ -238,7 +238,7 @@
 }
 .site-header { backdrop-filter: blur(var(--header-blur)); }
 .site-header[data-winter] {
-  background-image: linear-gradient(to bottom, var(--snow-air), transparent 80%);
+  background-image: linear-gradient(to bottom, var(--snow-air), var(--snow-horizon));
 }
 .header-snow {
   position: absolute;

@@ -77,11 +77,11 @@ export function measureDrifts(header: HTMLElement) {
   for (let i = 0; i < sill.floor.length; i++) {
     sill.floor[i] = header.clientHeight;
     const crest =
-      1.95 * Math.cos((i - 58) * 0.026) +
-      1.6 * Math.sin(i * 0.053) +
+      3.1 * Math.cos((i - 58) * 0.026) +
+      2.2 * Math.sin(i * 0.053) +
       1.1 * Math.cos(i * 0.129) +
-      wave(i) * 0.9;
-    sill.capacity[i] = Math.max(0, crest + 0.67);
+      wave(i) * 0.45;
+    sill.capacity[i] = Math.max(0, crest + 1.55);
   }
   const banks = [sill];
   for (const node of header.querySelectorAll<HTMLElement | SVGSVGElement>(
@@ -138,7 +138,6 @@ export function paintDrifts(
 ) {
   const top = style.getPropertyValue("--snow-top");
   const base = style.getPropertyValue("--snow-base");
-  const edge = style.getPropertyValue("--snow-edge");
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   const body = new Path2D(),
     lip = new Path2D();
@@ -174,10 +173,6 @@ export function paintDrifts(
       }
     }
   }
-  ctx.strokeStyle = edge;
-  ctx.lineWidth = 1;
-  ctx.lineJoin = "round";
-  ctx.stroke(body);
   ctx.fillStyle = base;
   ctx.fill(body);
   ctx.fillStyle = top;

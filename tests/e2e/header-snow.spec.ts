@@ -25,12 +25,20 @@ test("winter snow yields to navigation, keeps its disturbed surface and respects
   await page.evaluate(() => document.fonts.ready);
   const before = await coverage(ground);
   expect(before).toBeGreaterThan(0);
+  const avatar = await page.locator("header.site-header img").boundingBox();
+  const x = avatar!.x + avatar!.width / 2;
+  const y = avatar!.y;
+  await page.mouse.move(x - 38, y);
+  await page.mouse.move(x + 38, y, { steps: 6 });
+  await page.mouse.move(x - 38, y, { steps: 6 });
+  const afterSweep = await coverage(ground);
+  expect(afterSweep).toBeGreaterThanOrEqual(before);
   await page
     .getByRole("banner")
     .getByRole("link", { name: "博客", exact: true })
     .click();
   await expect(page).toHaveURL(/\/allBlogs$/);
-  await expect.poll(() => coverage(ground)).toBeLessThan(before);
+  await expect.poll(() => coverage(ground)).toBeLessThan(afterSweep);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => coverage(air)).toBe(0);
   const still = await coverage(ground);

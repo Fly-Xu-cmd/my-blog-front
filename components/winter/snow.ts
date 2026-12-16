@@ -6,12 +6,16 @@ function sprite(style: CSSStyleDeclaration) {
   const image = document.createElement("canvas");
   image.width = image.height = 24;
   const ctx = image.getContext("2d")!;
-  const color = ctx.createRadialGradient(12, 9, 1, 12, 12, 12);
-  color.addColorStop(0, style.getPropertyValue("--snow-flake"));
-  color.addColorStop(0.34, style.getPropertyValue("--snow-flake"));
-  color.addColorStop(0.7, style.getPropertyValue("--snow-halo"));
-  color.addColorStop(1, "transparent");
+  // Tint a soft alpha mask without interpolating toward transparent black.
+  const color = ctx.createRadialGradient(12, 12, 0, 12, 12, 12);
+  color.addColorStop(0, "#fff");
+  color.addColorStop(0.35, "#ffffffed");
+  color.addColorStop(0.72, "#ffffff48");
+  color.addColorStop(1, "#ffffff00");
   ctx.fillStyle = color;
+  ctx.fillRect(0, 0, 24, 24);
+  ctx.globalCompositeOperation = "source-in";
+  ctx.fillStyle = style.getPropertyValue("--snow-flake");
   ctx.fillRect(0, 0, 24, 24);
   return image;
 }
@@ -55,8 +59,8 @@ export function startSnow(header: HTMLElement) {
     for (let i = 0; i < field.flakes.length; i++) {
       const p = field.flakes[i];
       if (economy && !p.loose && i % 2 === 0) continue;
-      const d = p.size * 1.8;
-      air!.globalAlpha = p.loose ? 0.94 : 0.32 + p.size * 0.24;
+      const d = p.size * 2.1;
+      air!.globalAlpha = p.loose ? 0.82 : 0.38 + p.size * 0.14;
       air!.drawImage(flake, p.x - d / 2, p.y - d / 2, d, d);
     }
   }
@@ -182,8 +186,7 @@ export function startSnow(header: HTMLElement) {
     (e) => {
       if (motion.matches || !e.isPrimary || e.button !== 0) return;
       press = previous = point(e);
-      if (e.pointerType !== "touch")
-        field.disturb(press.x, press.y, 27, 0, 5, 0);
+      if (e.pointerType !== "touch") field.disturb(press.x, press.y, false);
       next = press.time;
       activeUntil = press.time + 700;
     },
@@ -204,7 +207,7 @@ export function startSnow(header: HTMLElement) {
         Math.hypot(p.x - press.x, p.y - press.y) > 9
       )
         return;
-      field.disturb(p.x, p.y, 31, 0, -7, 0.9);
+      field.disturb(p.x, p.y, true);
       activeUntil = p.time + 900;
       reset();
     },
