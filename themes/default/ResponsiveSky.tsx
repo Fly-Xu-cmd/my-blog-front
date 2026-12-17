@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { SkyPicture } from "./Backdrop";
+import { Starlight, type Highlight } from "./Starlight";
 
 export interface SkyMeteor {
   id: number;
@@ -9,18 +11,9 @@ export interface SkyMeteor {
   interactive: boolean;
 }
 
-const sources = [
-  [0.81, 0.16],
-  [0.68, 0.39],
-  [0.35, 0.73],
-  [0.09, 0.32],
-  [0.92, 0.54],
-  [0.22, 0.88],
-];
 const excluded =
-  'a,button,input,textarea,select,label,summary,form,details,nav,header,footer,[role="button"],[role="link"],[role="combobox"],[role="dialog"],[contenteditable],[data-sky-no-interaction],.ant-select,.ant-popover,.ant-dropdown,.ant-modal,.ant-drawer,.ant-pagination';
-const overlays =
-  ".ant-popover,.ant-select-dropdown,.ant-dropdown,.ant-modal,.ant-drawer-open,dialog[open]";
+  'a,button,input,textarea,select,label,summary,form,details,nav,header,footer,[role="button"],[role="link"],[role="combobox"],[role="dialog"],[contenteditable],[data-scene-no-interaction],[data-ui-overlay]';
+const overlays = "[data-ui-overlay],dialog[open]";
 
 function hitsText(target: Element, x: number, y: number) {
   const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
@@ -44,16 +37,15 @@ function hitsText(target: Element, x: number, y: number) {
 }
 
 export default function ResponsiveSky({
-  active,
   interactive,
   onMeteor,
 }: {
-  active: boolean;
   interactive: boolean;
   onMeteor: (point: { x: number; y: number }) => boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
+  const highlight = useRef<Highlight>(null);
   const meteor = useRef(onMeteor);
   useEffect(() => {
     meteor.current = onMeteor;
@@ -65,7 +57,7 @@ export default function ResponsiveSky({
     if (!element || !picture) return;
     element.dataset.field = "idle";
     picture.style.transform = "translate3d(0,0,0)";
-    if (!active || !interactive) return;
+    if (!interactive) return;
 
     let frame = 0;
     let press: {
@@ -76,7 +68,7 @@ export default function ResponsiveSky({
     } | null = null;
     const entryAt = (x: number, y: number) => {
       const box = document
-        .querySelector("[data-sky-entry]")
+        .querySelector("[data-scene-entry]")
         ?.getBoundingClientRect();
       return box &&
         x >= box.left &&
@@ -89,6 +81,7 @@ export default function ResponsiveSky({
     const reset = () => {
       cancelAnimationFrame(frame);
       frame = 0;
+      highlight.current?.(null);
       picture.style.transform = "translate3d(0,0,0)";
       element.dataset.field = "idle";
       press = null;
@@ -107,6 +100,7 @@ export default function ResponsiveSky({
       }
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
+        highlight.current?.(event);
         const x = (event.clientX - box.left) / box.width - 0.5;
         const y = (event.clientY - box.top) / box.height - 0.5;
         picture.style.transform = `translate3d(${-x * 16}px,${-y * 10}px,0)`;
@@ -156,7 +150,7 @@ export default function ResponsiveSky({
       if (!event.relatedTarget && event.pointerType !== "touch") reset();
     };
     window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("pointerdown", down, { passive: true });
+    window.addEventListener("pointerdown", down, { passive: true, capture: true });
     window.addEventListener("pointercancel", reset);
     window.addEventListener("pointerout", out);
     window.addEventListener("blur", reset);
@@ -165,40 +159,18 @@ export default function ResponsiveSky({
     return () => {
       reset();
       window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointerdown", down, true);
       window.removeEventListener("pointercancel", reset);
       window.removeEventListener("pointerout", out);
       window.removeEventListener("blur", reset);
       window.removeEventListener("scroll", reset);
       document.removeEventListener("click", click);
     };
-  }, [active, interactive]);
+  }, [interactive]);
 
   return (
-    <div
-      ref={root}
-      className="responsive-sky absolute inset-0"
-      data-renderer="image"
-      data-field="idle"
-      data-active={active ? "true" : "false"}
-      data-interaction={interactive ? "entry" : "none"}
-    >
-      <div ref={scene} className="sky-scene">
-        <div className="sky-picture">
-          {sources.map(([x, y], i) => (
-            <span
-              key={i}
-              className="sky-glimmer"
-              style={{
-                left: `${x * 100}%`,
-                top: `${y * 100}%`,
-                animationDuration: `${11 + i * 2}s`,
-                animationDelay: `${-i * 3}s`,
-              }}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
+    <SkyPicture active root={root} scene={scene} interactive={interactive}>
+      <Starlight ref={highlight} />
+    </SkyPicture>
   );
 }

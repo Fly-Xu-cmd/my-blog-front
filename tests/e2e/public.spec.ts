@@ -1,26 +1,46 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { randomUUID } from 'crypto';
+
+// Let React commit the lazy scene under the paused clock before measuring
+// the meteor interval or dispatching input to the interactive layer.
+async function activateSky(page: Page) {
+  const sky = page.locator('.responsive-sky');
+  await expect.poll(async () => {
+    await page.clock.runFor(50);
+    return sky.getAttribute('data-active');
+  }, { intervals: [50] }).toBe('true');
+  return sky;
+}
 
 test('quiet stellar landscape keeps meteors occasional and respects motion preferences', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
   await page.clock.install({ time: new Date('2026-11-18T00:00:00Z') });
   await page.clock.pauseAt(new Date('2026-11-18T00:00:01Z'));
   await page.goto('/posts/e2e-public');
-  const sky = page.locator('.responsive-sky');
+  const sky = await activateSky(page);
   await expect(sky).toHaveAttribute('data-renderer', 'image');
   await expect(sky).toHaveAttribute('data-interaction', 'none');
   await expect(page.locator('.site-background canvas')).toHaveCount(0);
   await expect(page.locator('.sky-picture')).toHaveCSS('background-image', /milky-way/);
+  const flare = sky.locator('.sky-flare');
+  await expect(flare).toHaveCount(0);
+  await expect(sky.locator('.sky-dust').first()).toHaveCSS('animation-name', 'sky-pulse');
   await page.mouse.click(5, 500);
   await expect(page.locator('.meteor')).toHaveCount(0);
   await page.clock.fastForward(19000);
   await expect(page.locator('.meteor')).toHaveCount(0);
+  await expect(flare).toHaveCount(0);
   await page.clock.fastForward(21000);
   await expect(page.locator('.meteor[data-source="ambient"]')).toHaveCount(1);
+  await expect(flare).toHaveCount(1);
+  await expect(flare).toHaveCSS('animation-name', 'sky-flare');
+  await expect(flare).toHaveCSS('animation-iteration-count', '1');
   await page.clock.fastForward(1500);
   await expect(page.locator('.meteor')).toHaveCount(0);
+  await expect(flare).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(sky).toHaveAttribute('data-active', 'false');
+  await expect(sky.locator('.sky-lights')).toHaveCount(0);
   await expect(page.locator('.sky-glimmer').first()).toHaveCSS('animation-name', 'none');
   await page.clock.fastForward(40000);
   await expect(page.locator('.meteor')).toHaveCount(0);
@@ -30,6 +50,7 @@ test('quiet stellar landscape keeps meteors occasional and respects motion prefe
   await expect(page.locator('.meteor')).toHaveCount(0);
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(page.locator('.night-sky')).toBeVisible();
+  await expect(sky).toHaveAttribute('data-active', 'true');
   await page.clock.fastForward(40000);
   await expect(page.locator('.meteor')).toHaveCount(1);
 });
@@ -40,9 +61,9 @@ test('home entry responds with bounded parallax and click meteors then becomes q
   await page.clock.install({ time: new Date('2026-11-18T00:00:00Z') });
   await page.clock.pauseAt(new Date('2026-11-18T00:00:01Z'));
   await page.goto('/');
-  const sky = page.locator('.responsive-sky'), scene = page.locator('.sky-scene');
+  const sky = await activateSky(page), scene = page.locator('.sky-scene');
   await expect(sky).toHaveAttribute('data-interaction', 'entry');
-  const box = await page.locator('[data-sky-entry]').boundingBox();
+  const box = await page.locator('[data-scene-entry]').boundingBox();
   expect(box).not.toBeNull();
   const point = { x: box!.x + box!.width - 8, y: box!.y + box!.height - 8 };
   await page.mouse.move(point.x, point.y);
@@ -68,7 +89,7 @@ test('home entry responds with bounded parallax and click meteors then becomes q
   await expect(sky).toHaveAttribute('data-field', 'idle');
   await page.mouse.click(5, 600);
   await expect(page.locator('.meteor')).toHaveCount(0);
-  await page.getByRole('link', { name: '文章归档 ↗' }).click();
+  await page.getByRole('link', { name: '文章归档', exact: true }).click();
   await expect(page).toHaveURL(new RegExp('/archive$'));
   await expect(sky).toHaveAttribute('data-interaction', 'none');
   await page.mouse.move(1200, 500); await page.mouse.click(1200, 500);
@@ -85,6 +106,7 @@ test('reading and index pages keep a stable sky without requesting old GPU asset
     await page.goto(path);
     const sky = page.locator('.responsive-sky');
     await expect(sky).toHaveAttribute('data-renderer', 'image');
+    await expect(sky).toHaveAttribute('data-active', 'true');
     await expect(sky).toHaveAttribute('data-interaction', 'none');
     const before = await page.locator('.sky-scene').evaluate(el => (el as HTMLElement).style.transform);
     await page.mouse.move(5, 500); await page.mouse.click(5, 500);
@@ -99,11 +121,13 @@ test('reading and index pages keep a stable sky without requesting old GPU asset
 test('home popup dismissal and text selection consume clicks before the sky', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
   await page.goto('/');
-  const box = await page.locator('[data-sky-entry]').boundingBox();
+  await expect(page.locator('.responsive-sky')).toHaveAttribute('data-interaction', 'entry');
+  const box = await page.locator('[data-scene-entry]').boundingBox();
   const point = { x: box!.x + box!.width - 8, y: box!.y + box!.height - 8 };
-  await page.getByRole('button', { name: '切换主题' }).click();
+  await page.getByRole('button', { name: '搜索', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
   await page.mouse.click(point.x, point.y);
-  await expect(page.locator('.ant-dropdown')).toBeHidden();
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.locator('.meteor')).toHaveCount(0);
   await page.evaluate(() => {
     const range = document.createRange(); range.selectNodeContents(document.querySelector('h1')!);
@@ -125,12 +149,13 @@ test('home touch scrolling cancels interaction while a real tap can launch a met
   const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 }, colorScheme: 'dark', reducedMotion: 'no-preference' });
   const page = await context.newPage();
   await page.goto('/');
-  const box = await page.locator('[data-sky-entry]').boundingBox();
+  await expect(page.locator('.responsive-sky')).toHaveAttribute('data-interaction', 'entry');
+  const box = await page.locator('[data-scene-entry]').boundingBox();
   const x = box!.x + box!.width - 8, y = box!.y + 8;
   expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('a'), { x, y })).toBeNull();
-  await page.dispatchEvent('[data-sky-entry]', 'pointerdown', { pointerType: 'touch', pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y });
-  await page.dispatchEvent('[data-sky-entry]', 'pointermove', { pointerType: 'touch', pointerId: 1, isPrimary: true, clientX: x, clientY: y - 50 });
-  await page.dispatchEvent('[data-sky-entry]', 'pointercancel', { pointerType: 'touch', pointerId: 1 });
+  await page.dispatchEvent('[data-scene-entry]', 'pointerdown', { pointerType: 'touch', pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y });
+  await page.dispatchEvent('[data-scene-entry]', 'pointermove', { pointerType: 'touch', pointerId: 1, isPrimary: true, clientX: x, clientY: y - 50 });
+  await page.dispatchEvent('[data-scene-entry]', 'pointercancel', { pointerType: 'touch', pointerId: 1 });
   await expect(page.locator('.meteor')).toHaveCount(0);
   await page.touchscreen.tap(x, y);
   await expect(page.locator('.meteor[data-source="interaction"]')).toHaveCount(1);
@@ -147,6 +172,8 @@ test('sky markup survives disabled JavaScript and image failure keeps content re
   const staticPage = await context.newPage();
   await staticPage.goto('/archive');
   await expect(staticPage.getByRole('heading', { name: '文章归档', exact: true })).toBeVisible();
+  await expect(staticPage.locator('.night-sky')).toBeVisible();
+  await expect(staticPage.locator('html')).toHaveCSS('color-scheme', 'dark');
   await expect(staticPage.locator('.sky-picture')).toHaveCSS('background-image', /milky-way/);
   await expect(staticPage.locator('.site-background canvas')).toHaveCount(0);
   await expect(staticPage.locator('.sky-glimmer').first()).toHaveCSS('animation-name', 'none');
@@ -154,7 +181,8 @@ test('sky markup survives disabled JavaScript and image failure keeps content re
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.route('**/backgrounds/milky-way.webp', route => route.abort());
   await page.goto('/archive');
-  await expect(page.locator('.night-sky')).toHaveCSS('background-color', 'rgb(5, 7, 12)');
+  await expect(page.locator('.night-sky')).toHaveCSS('background-color', 'rgb(12, 18, 28)');
+  await expect(page.locator('.night-sky')).toHaveCSS('background-image', /radial-gradient/);
   await expect(page.getByRole('heading', { name: '文章归档', exact: true })).toBeVisible();
 });
 
@@ -426,15 +454,24 @@ test('editorial indexes retain covers, note filters and recoverable search failu
   }
 
   await page.goto('/notes');
+  const notes = page.locator('.editorial-note-row');
+  const initialCount = await notes.count();
+  const noteTop = () => notes.first().evaluate((note) => note.getBoundingClientRect().top);
+  const initialTop = await noteTop();
   await page.getByRole('textbox', { name: '搜索标题或正文' }).fill('E2E');
-  await page.locator('.ant-segmented-item-label').getByText('生活随笔', { exact: true }).click();
+  await page.getByRole('radiogroup', { name: '笔记类型' }).getByText('生活随笔', { exact: true }).click();
   await expect(page.getByRole('radio', { name: '生活随笔', exact: true })).toBeChecked();
   await expect(page.locator('.editorial-note-row')).toHaveCount(1);
   await expect(page.locator('.editorial-note-row')).toContainText('E2E Note');
-  await page.locator('.ant-segmented-item-label').getByText('技术笔记', { exact: true }).click();
+  await page.getByRole('radiogroup', { name: '笔记类型' }).getByText('技术笔记', { exact: true }).click();
   await expect(page.getByRole('radio', { name: '技术笔记', exact: true })).toBeChecked();
   await expect(page.locator('.editorial-note-row')).toHaveCount(1);
   await expect(page.locator('.editorial-note-row')).toContainText('E2E Technical Note');
+  expect(await noteTop()).toBe(initialTop);
+  await page.getByRole('button', { name: '清除筛选' }).click();
+  await expect(page.getByRole('radio', { name: '全部笔记' })).toBeChecked();
+  await expect(notes).toHaveCount(initialCount);
+  expect(await noteTop()).toBe(initialTop);
   await page.goto('/allStatus');
   await expect(page.locator('.editorial-timeline')).toBeVisible();
 
@@ -446,8 +483,9 @@ test('editorial indexes retain covers, note filters and recoverable search failu
   await expect(serverPage.getByRole('heading', { name: '最近动态', exact: true })).toBeVisible();
   await expect(serverPage.locator('.editorial-feature-cover img')).toBeVisible();
   await serverPage.goto('/notes');
-  await expect(serverPage.locator('style[data-antd-ssr]').first()).toBeAttached();
-  await expect(serverPage.locator('.ant-segmented-group')).toHaveCSS('display', 'flex');
-  await expect(serverPage.locator('.ant-segmented-item-input').first()).toHaveCSS('opacity', '0');
+  const types = serverPage.getByRole('radiogroup', { name: '笔记类型' });
+  await expect(types).toHaveCSS('display', 'flex');
+  await expect(types.getByRole('radio', { name: '全部笔记' })).toBeChecked();
+  await expect(types.getByText('全部笔记')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await context.close();
 });

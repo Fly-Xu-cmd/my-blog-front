@@ -1,0 +1,332 @@
+@import "./sky.css";
+
+:root[data-theme="default"] {
+  --font-sans:
+    var(--font-geist-sans), "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei",
+    "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", system-ui, sans-serif;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  --font-display: var(--font-sans);
+  --size-hint: 0.6875rem;
+  --size-caption: 0.75rem;
+  --size-detail: 0.8125rem;
+  --size-small: 0.875rem;
+  --size-label: 0.9375rem;
+  --size-body: 1rem;
+  --size-lead: 1.125rem;
+  --size-title: 1.25rem;
+  --size-heading: 1.5rem;
+  --size-page: 1.875rem;
+  --size-profile: 2.25rem;
+  --size-profile-lg: 3rem;
+  --size-numeral: clamp(5.5rem, 13vw, 8rem);
+  --weight-medium: 500;
+  --weight-emphasis: 550;
+  --weight-heading: 600;
+  --weight-section: 650;
+  --weight-bold: 700;
+  --weight-heavy: 900;
+  --tracking-title: -0.025em;
+  --tracking-label: 0.05em;
+  --tracking-eyebrow: 0.0875rem;
+  --leading-heading: 1.4;
+  --leading-body: 1.5;
+  --leading-title: 1.6;
+  --leading-summary: 1.8;
+  --leading-intro: 1.9;
+
+  --page-heading-size: 2rem;
+  --intro-title-size: clamp(1.875rem, 3.25vw, 2.625rem);
+  --feature-title-size: clamp(1.625rem, 2.5vw, 2rem);
+  --home-feature-size: clamp(1.5rem, 2.25vw, 1.875rem);
+  --section-title-size: var(--size-title);
+  --reading-title-size: var(--size-page);
+  --subscription-title-size: clamp(2rem, 4vw, 2.875rem);
+  --row-title-size: 1.3125rem;
+  --note-title-size: 1.1875rem;
+  --moment-title-size: 1.375rem;
+  --summary-size: var(--size-label);
+  --feature-summary-size: var(--size-body);
+  --dialog-title-size: 1.375rem;
+  --control-size: var(--size-small);
+  --reading-size: var(--size-body);
+  --reading-heading-font: var(--font-sans);
+  --reading-heading-size: var(--size-heading);
+  --reading-subheading-size: 1.2rem;
+  --reading-leading: 1.85;
+  --reading-code-size: 0.9375em;
+  --reading-code-leading: 1.6;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 0.75rem;
+  --radius-control: var(--radius-md);
+  --radius-notice: 1.5rem;
+  --shadow-notice: 0 4px 18px #0001;
+  --shadow-popup: 0 6px 20px rgb(20 36 60 / 14%);
+  --shadow-avatar:
+    0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%);
+  --header-blur: 24px;
+  --glass-tint: rgb(205 218 232 / 36%);
+  --glass-sheen: rgb(255 255 255 / 46%);
+  --glass-filter: blur(5px) saturate(140%);
+  --glass-rim:
+    inset 0.75px 1px 1px rgb(255 255 255 / 95%),
+    inset -0.75px -1px 1.5px rgb(255 255 255 / 70%),
+    inset 0 0 4px rgb(255 255 255 / 45%),
+    0 0 0 0.5px rgb(46 66 94 / 15%);
+  --article-radius: var(--radius-lg);
+  --article-shadow: 0 8px 40px rgb(29 63 63 / 4%);
+  --cover-radius: var(--radius-md);
+  --cover-filter: saturate(0.68) contrast(0.94);
+  --cover-edge: rgb(17 52 54 / 13%);
+  --cover-zoom: 1.035;
+  --code-radius: var(--radius-lg);
+  --reading-image-radius: var(--radius-lg);
+  --opacity-disabled: 0.5;
+  --opacity-hint: 0.65;
+  --opacity-secondary: 0.75;
+  --duration-fast: 160ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --duration-entry: 500ms;
+  --duration-home-hint: 3.2s;
+  --duration-reveal: 350ms;
+  --duration-search: 3s;
+  --ease-standard: ease;
+  --ease-out: ease-out;
+  --ease-reveal: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --color-background: #f6f8fa;
+  --feed-veil: color-mix(in srgb, var(--color-background) 45%, transparent);
+  --home-sunlight: rgb(255 202 124 / 18%);
+  --color-paper: #fcfdfe;
+  --home-art: url("/backgrounds/ruomu-dusk.webp");
+  --paper-filter: none;
+  --paper-fade: 128px;
+  --color-section-rule: rgb(62 83 109 / 20%);
+  --index-scene-opacity: 0.65;
+  --reading-scene-opacity: 0.42;
+  --color-surface: #ffffff;
+  --color-panel: #ffffff;
+  --color-header: rgb(255 255 255 / 84%);
+  --cord-tint: #4d8a99;
+  --cord-light: #19a4b2;
+  --cord-glass: radial-gradient(circle at 40% 34%, #f7ffffa6 10%, #a1dae67a 43%, #65a2b4b3 70%, #e8ffff 90%);
+  --cord-shadow:
+    inset 0 0 0 0.75px #487f9380,
+    inset 1px 1px 2px white,
+    inset -1px -1px 2px #42839266,
+    0 2px 4px #29586926;
+  --snow-top: #ffffff;
+  --snow-base: #e1ebf1;
+  --snow-flake: #ffffff;
+  --snow-sky: linear-gradient(
+    to bottom,
+    rgb(148 174 193 / 80%),
+    rgb(166 191 208 / 72%) 60%,
+    color-mix(in srgb, var(--color-background) 65%, #bccfdb)
+  );
+  --snow-divider: transparent;
+  --snow-muted: #2c3e50;
+  --snow-link: #004447;
+  --snow-highlight: var(--color-link);
+  --color-control: #ffffff;
+  --color-text: #222c38;
+  --color-muted: #566474;
+  --color-border: #d5dce5;
+  --color-divider: rgb(60 80 105 / 14%);
+  --color-primary: #126e72;
+  --color-on-primary: #ffffff;
+  --color-link: #056266;
+  --color-highlight: #168586;
+  --reading-trace: var(--color-highlight);
+  --reading-glow: color-mix(in srgb, var(--reading-trace) 48%, transparent);
+  --color-code: rgb(128 128 128 / 10%);
+  --color-selection: #bde4df;
+  --color-on-selection: #143e42;
+  --color-scrollbar: #cbd5e1;
+  --color-scrollbar-hover: #94a3b8;
+  --color-gradient-mid: #3b82f6;
+  --color-gradient-end: #7c3aed;
+  --color-action-bg: var(--color-primary);
+  --color-action-hover: var(--color-primary-hover);
+  --color-action-active: var(--color-primary-active);
+  --color-primary-hover: #095b60;
+  --color-primary-active: #08494c;
+  --color-success: #187449;
+  --color-warning: #925007;
+  --color-error: #b82735;
+  --color-info: var(--color-link);
+  --color-placeholder: var(--color-muted);
+  --color-disabled: #8994a1;
+  --color-overlay: rgba(0, 0, 0, 0.45);
+  --color-hover: rgba(32, 40, 49, 0.08);
+  --color-active: rgb(17 122 122 / 9%);
+  --color-focus: var(--color-link);
+  --color-focus-ring: rgba(8, 127, 155, 0.22);
+  --color-mark: color-mix(in srgb, var(--color-highlight) 20%, transparent);
+  --color-arrival: color-mix(in srgb, var(--color-highlight) 15%, transparent);
+  --color-match: color-mix(in srgb, var(--color-highlight) 30%, transparent);
+
+  --color-heading: var(--color-text);
+  --color-inline-code: var(--color-link);
+  --color-inline-bg: var(--color-code);
+  --color-code-text: var(--color-text);
+  --color-quote: var(--color-muted);
+  --color-quote-border: var(--color-highlight);
+  --color-quote-bg: transparent;
+  --color-table-border: var(--color-border);
+  --color-table-header: var(--color-hover);
+  --color-table-hover: var(--color-active);
+  --color-rule: var(--color-border);
+  --callout-border: color-mix(in srgb, var(--color-highlight) 20%, transparent);
+  --callout-background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-highlight) 8%, transparent),
+    color-mix(in srgb, var(--color-gradient-end) 8%, transparent)
+  );
+  --color-diagram-node: #e0f2fa;
+  --color-diagram-edge: var(--color-muted);
+  --color-diagram-border: var(--color-primary);
+
+  --glow-blur: 36px;
+  --glow-color-1: #a0d5ef;
+  --glow-color-2: #b3cbf2;
+  --glow-intensity: 0.22;
+  --sky-background: var(--color-background);
+  --sky-horizon: rgb(37 91 146 / 22%);
+  --sky-indigo: rgb(57 61 140 / 19%);
+  --sky-image: url("/backgrounds/milky-way.webp");
+  --sky-ratio: 1.6;
+  @media (max-aspect-ratio: 9/10) {
+    --sky-image: url("/backgrounds/milky-way-portrait.webp");
+    --sky-ratio: 0.5625;
+  }
+  --sky-contrast: 1.25;
+  --sky-brightness: 1.45;
+  --sky-star: #e2e8ef;
+  --sky-cool: #a7cfff;
+  --sky-warm: #ffd5a3;
+  --sky-flare: 32px;
+  --sky-star-shadow: 0 0 5px 1px rgb(165 191 228 / 22%);
+  --sky-star-opacity: 0.34;
+  --sky-star-peak: 0.7;
+  --sky-star-cycle: 11s;
+  --sky-star-step: 2s;
+  --sky-star-stagger: 3s;
+  --sky-parallax: 1s cubic-bezier(0.22, 1, 0.36, 1);
+  --meteor-color: #e6edf7;
+  --meteor-shadow: 0 0 4px rgb(197 216 241 / 30%);
+  --meteor-tail: rgb(218 230 245 / 60%);
+
+  @media (max-width: 760px) {
+    --sky-flare: 24px;
+    --page-heading-size: 1.75rem;
+    --intro-title-size: clamp(1.5rem, 8vw, 2rem);
+    --feature-title-size: var(--size-heading);
+    --section-title-size: var(--size-lead);
+    --reading-title-size: 1.625rem;
+    --reading-heading-size: 1.375rem;
+    --reading-subheading-size: var(--size-lead);
+    --home-feature-size: var(--feature-title-size);
+    --feature-summary-size: var(--size-label);
+    --row-title-size: var(--size-lead);
+    --note-title-size: var(--size-lead);
+    --summary-size: var(--size-small);
+    --moment-title-size: 1.3125rem;
+  }
+  @media (max-width: 640px) {
+    --dialog-title-size: 1.1875rem;
+  }
+
+  @variant dark {
+    --header-blur: 20px;
+    --glass-tint: rgb(29 38 57 / 43%);
+    --glass-sheen: rgb(232 234 255 / 18%);
+    --glass-rim:
+      inset 0.75px 1px 1px rgb(255 255 255 / 58%),
+      inset -0.75px -1px 1.5px rgb(228 237 255 / 35%),
+      inset 0 0 5px rgb(221 232 255 / 19%),
+      0 0 0 0.5px rgb(215 232 255 / 16%);
+    --article-shadow: inset 0 0 0 1px rgb(167 207 238 / 12%), 0 10px 30px rgb(1 3 10 / 15%);
+    --shadow-popup: 0 8px 24px rgb(0 0 0 / 40%);
+    --shadow-notice: 0 4px 18px rgb(0 0 0 / 32%);
+    --color-primary-hover: #98deee;
+    --color-primary-active: #5cb6cb;
+    --color-success: #74d8a5;
+    --color-warning: #f4c468;
+    --color-error: #ff919a;
+    --color-disabled: #747e8b;
+    --color-overlay: rgba(0, 0, 0, 0.6);
+    --color-hover: rgba(232, 237, 242, 0.08);
+    --color-active: rgba(34, 211, 238, 0.1);
+    --color-focus-ring: rgba(120, 204, 224, 0.28);
+    --color-diagram-node: #163442;
+    --color-background: #0c121c;
+    --cover-filter: saturate(0.64) brightness(0.82);
+    --cover-edge: rgb(219 240 255 / 17%);
+    --feed-veil: color-mix(in srgb, var(--color-background) 58%, transparent);
+    --home-sunlight: transparent;
+    --color-paper: rgb(22 32 48 / 54%);
+    --home-art: url("/backgrounds/ruomu-night.webp");
+    --paper-filter: blur(3.5px);
+    @media (width < 64rem) {
+      --paper-filter: blur(1.5px);
+    }
+    --color-section-rule: rgb(184 207 236 / 20%);
+    --index-scene-opacity: 0.6;
+    --reading-scene-opacity: 0.9;
+    --color-surface: rgb(255 255 255 / 4%);
+    --color-panel: #1d293a;
+    --color-header: rgb(18 27 41 / 82%);
+    --cord-tint: #98d9f7;
+    --cord-light: #f5ffff;
+    --cord-glass: radial-gradient(circle, #e3ffff 2%, #88def8b8 26%, #5694cc47 58%, #c5f6ffb3 89%);
+    --cord-shadow:
+      inset 0 0 0 0.75px #c5f5ffc9,
+      inset 1px 1px 2px #e1ffffa6,
+      0 0 5px #82e1ff85,
+      0 0 14px #52bff759;
+    --snow-top: #edf8ff;
+    --snow-base: #adc8dd;
+    --snow-flake: #f3faff;
+    --snow-sky: linear-gradient(to bottom, rgb(110 167 210 / 10%), transparent);
+    --snow-divider: var(--color-divider);
+    --snow-muted: var(--color-muted);
+    --snow-link: var(--color-link);
+    --snow-highlight: var(--color-highlight);
+    --color-control: #141b26;
+    --color-text: #c1cdd9;
+    --color-muted: #9eacbb;
+    --color-border: #405169;
+    --color-divider: rgb(183 207 240 / 14%);
+    --color-primary: #78cce0;
+    --color-on-primary: #07171f;
+    --color-link: #78cce0;
+    --color-highlight: #6ec5d9;
+    --color-code: rgb(128 128 128 / 10%);
+    --color-selection: #22d3ee;
+    --color-on-selection: #05060a;
+    --color-scrollbar: #334155;
+    --color-scrollbar-hover: #64748b;
+    --color-gradient-mid: #60a5fa;
+    --color-gradient-end: #a78bfa;
+  }
+}
+
+.site-background { --scene-opacity: var(--index-scene-opacity); }
+body:has(.editorial-home) .site-background { --scene-opacity: 1; }
+body:has(.article-layout) .site-background { --scene-opacity: var(--reading-scene-opacity); }
+
+.glow-still, .glow-orbs {
+  position: absolute;
+  inset: 0;
+  opacity: var(--scene-opacity);
+  background: radial-gradient(ellipse 72% min(44vh, 26rem) at 22% 0%,
+    color-mix(in srgb, var(--glow-color-1) 15%, transparent), transparent);
+}
+.glow-orbs > div { opacity: var(--glow-intensity); }

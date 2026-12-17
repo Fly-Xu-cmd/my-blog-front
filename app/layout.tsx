@@ -2,10 +2,10 @@ import { safeJson } from "@/lib/markdown";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import "../public/icon/iconfont.css";
-import ThemeProvider from "@/components/ThemeProvider";
-import AntdStyleRegistry from "@/components/AntdStyleRegistry";
-import Background from "@/components/Background";
+import { siteThemeId } from "@/themes/selection";
+import { bootstrapScript } from "@/themes/core/preference";
+import ThemeProvider from "@/themes/core/ThemeProvider";
+import Background from "@/themes/core/Background";
 import Header from "@/components/Header";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import InteractionTracker from "@/components/InteractionTracker";
@@ -13,6 +13,7 @@ import Footer from "@/components/Footer";
 import { SITE_OG_IMAGE, absoluteUrl } from "@/lib/seo";
 import { siteForPage } from "@/lib/site-settings";
 import SiteConfig from "@/components/SiteConfig";
+import { TooltipProvider } from "@/components/ui/tooltip";
 export const dynamic = "force-dynamic";
 
 const geistSans = Geist({
@@ -71,11 +72,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** WebSite 结构化数据：帮助搜索引擎识别站点名称与首页链接 */
-
-// 首屏前应用主题，避免闪烁
-const themeInitScript = `(function(){var t='system';try{var s=localStorage.getItem('theme');if(s==='light'||s==='dark'||s==='system')t=s}catch(e){}var r=document.documentElement;r.dataset.themePreference=t;r.classList.toggle('dark',t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches))})();`;
-
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -91,7 +87,12 @@ export default async function RootLayout({
     inLanguage: "zh-CN",
   };
   return (
-    <html lang="zh-CN" suppressHydrationWarning>
+    <html
+      lang="zh-CN"
+      data-theme={siteThemeId}
+      className={`${geistSans.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <meta name="referrer" content="no-referrer" />
         <link
@@ -101,30 +102,28 @@ export default async function RootLayout({
           href="/feed.xml"
         />
         <meta name="baidu-site-verification" content="codeva-4lXFAVteOq" />
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: bootstrapScript }} />
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased w-full`}
-      >
-        <AntdStyleRegistry>
-          <ThemeProvider>
-            <SiteConfig value={site}>
-              <Background />
-              <AnalyticsTracker />
-              <InteractionTracker />
-              <div className="relative w-full flex flex-col min-h-screen">
+      <body className="font-sans antialiased w-full">
+        <ThemeProvider>
+          <SiteConfig value={site}>
+            <Background />
+            <AnalyticsTracker />
+            <InteractionTracker />
+            <TooltipProvider>
+              <div className="relative isolate w-full flex flex-col min-h-screen">
                 <Header />
                 <div className="w-full flex flex-1">{children}</div>
                 <Footer />
               </div>
-              {/* WebSite 结构化数据（JSON-LD） */}
-              <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: safeJson(websiteJsonLd) }}
-              />
-            </SiteConfig>
-          </ThemeProvider>
-        </AntdStyleRegistry>
+            </TooltipProvider>
+            {/* WebSite 结构化数据（JSON-LD） */}
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: safeJson(websiteJsonLd) }}
+            />
+          </SiteConfig>
+        </ThemeProvider>
       </body>
     </html>
   );

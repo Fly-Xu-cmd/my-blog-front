@@ -1,6 +1,23 @@
 "use client";
-import { Alert, App, Button, Form, Input, Modal, Select, Space, Tooltip, Dropdown } from "antd";
-import { FormOutlined, ShareAltOutlined } from "@ant-design/icons";
+import { SquarePen, Share2, LoaderCircle } from "lucide-react";
+import {
+  Dialog,
+  DialogClose,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "./ui/dialog";
+import { Button, CloseButton } from "./controls/button";
+import { Input } from "./controls/input";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "./ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
+import { ToastProvider, useMessage } from "./controls/toast";
 import { useEffect, useRef, useState } from "react";
 type Props = {
   resource: "post" | "note";
@@ -9,45 +26,76 @@ type Props = {
   description: string;
   path: string;
 };
-export default function ArticleFeedback({
+const emptyDraft = {
+  type: "CORRECTION",
+  message: "",
+  contact: "",
+  website: "",
+};
+
+function submissionId() {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
+    "",
+  );
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20),
+  ].join("-");
+}
+
+export default function ArticleFeedback(props: Props) {
+  return (
+    <ToastProvider>
+      <ArticleActions {...props} />
+    </ToastProvider>
+  );
+}
+
+function ArticleActions({
   resource,
   contentId,
   title,
   description,
   path,
 }: Props) {
-  const { message } = App.useApp();
+  const message = useMessage();
   const [open, setOpen] = useState(false),
     [sending, setSending] = useState(false),
     [error, setError] = useState("");
-  const [form] = Form.useForm();
+  const [draft, setDraft] = useState(emptyDraft);
   const [nativeShare, setNativeShare] = useState(false);
   useEffect(() => setNativeShare(typeof navigator.share === "function"), []);
   const pending = useRef(false),
     key = useRef({ hash: "", id: "" });
-  const submit = async (value: {
-    type: string;
-    message: string;
-    contact?: string;
-    website?: string;
-  }) => {
+  const submit = async () => {
     if (pending.current) return;
+    if (!draft.message.trim()) {
+      setError("请填写具体内容");
+      return;
+    }
     pending.current = true;
     setSending(true);
     setError("");
     const payload = {
       resource,
       contentId,
-      type: value.type,
-      message: value.message.trim(),
-      contact: value.contact?.trim() || "",
-      website: value.website || "",
+      type: draft.type,
+      message: draft.message.trim(),
+      contact: draft.contact.trim(),
+      website: draft.website,
     };
     const hash = JSON.stringify(payload);
-    if (key.current.hash !== hash) {
-      key.current = { hash, id: crypto.randomUUID() };
-    }
     try {
+      if (key.current.hash !== hash) {
+        key.current = { hash, id: submissionId() };
+      }
       const response = await fetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -62,7 +110,7 @@ export default function ArticleFeedback({
         );
       message.success("反馈已私下送达，谢谢你帮忙完善这篇内容。");
       setOpen(false);
-      form.resetFields();
+      setDraft(emptyDraft);
       key.current = { hash: "", id: "" };
     } catch (e) {
       setError(
@@ -95,107 +143,139 @@ export default function ArticleFeedback({
     }
   };
   return (
-    <div className="ml-auto" role="group" aria-label="文章操作">
-      <Space size={2}>
-        <Tooltip title="纠错与反馈">
-          <Button
-            type="text"
-            aria-label="纠错与反馈"
-            icon={<FormOutlined />}
-            onClick={() => {
-              setError("");
-              setOpen(true);
-            }}
-          />
-        </Tooltip>
-        <Dropdown
-          trigger={["click"]}
-          menu={{
-            items: [
-              ...(nativeShare ? [{ key: "native", label: "系统分享" }] : []),
-              { key: "copy", label: "复制链接" },
-            ],
-            onClick: ({ key }) => void (key === "native" ? share() : copy()),
-          }}
-        >
-          <Button
-            type="text"
-            aria-label="分享文章"
-            aria-haspopup="menu"
-            title="分享文章"
-            className="text-gray-500! dark:text-gray-400!"
-            icon={<ShareAltOutlined />}
-          />
-        </Dropdown>
-      </Space>
-      <Modal
-        title="纠错与反馈"
-        rootClassName="article-feedback-modal"
+    <div className="ml-auto flex gap-0.5" role="group" aria-label="文章操作">
+      <Dialog
         open={open}
-        onCancel={() => {
-          if (!pending.current) setOpen(false);
+        onOpenChange={(next) => {
+          if (pending.current) return;
+          if (next) setError("");
+          setOpen(next);
         }}
-        footer={null}
-        maskClosable={!sending}
-        closable={!sending}
       >
-        <p className="mb-4 text-gray-500">
-          仅作者在后台可见，不会公开展示。无需登录，邮箱选填；这不是即时客服。
-        </p>
-        {error && <Alert type="error" showIcon message={error} />}
-        <Form
-          form={form}
-          layout="vertical"
-          initialValues={{ type: "CORRECTION", website: "" }}
-          disabled={sending}
-          onFinish={submit}
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <DialogTrigger
+                render={<Button size="icon" aria-label="纠错与反馈" />}
+              />
+            }
+          >
+            <SquarePen className="size-4" />
+          </TooltipTrigger>
+          <TooltipContent>纠错与反馈</TooltipContent>
+        </Tooltip>
+        <DialogContent
+          data-ui-overlay=""
+          showCloseButton={false}
+          className="flex flex-col p-6 sm:max-w-lg"
         >
-          <Form.Item name="type" label="反馈类型">
-            <Select
-              options={[
-                { value: "CORRECTION", label: "内容纠错" },
-                { value: "QUESTION", label: "阅读疑问" },
-                { value: "OTHER", label: "其他建议" },
-              ]}
-            />
-          </Form.Item>
-          <Form.Item
-            name="message"
-            label="反馈内容"
-            rules={[
-              { required: true, whitespace: true, message: "请填写具体内容" },
-              { max: 2000 },
-            ]}
+          <DialogTitle className="pr-10 text-lg font-semibold">
+            纠错与反馈
+          </DialogTitle>
+          <DialogDescription>
+            仅作者在后台可见，不会公开展示。无需登录，邮箱选填；这不是即时客服。
+          </DialogDescription>
+          {error && (
+            <p role="alert" className="text-sm text-(--color-error)">
+              {error}
+            </p>
+          )}
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void submit();
+            }}
           >
-            <Input.TextArea
-              rows={5}
-              showCount
-              maxLength={2000}
-              placeholder="哪一段有问题？也可以说明你的建议。"
-            />
-          </Form.Item>
-          <Form.Item
-            name="contact"
-            label="联系邮箱（选填）"
-            rules={[{ type: "email" }, { max: 160 }]}
-          >
-            <Input type="email" maxLength={160} />
-          </Form.Item>
-          <Form.Item name="website" hidden>
-            <Input tabIndex={-1} autoComplete="off" />
-          </Form.Item>
-          <Button
-            type="primary"
-            htmlType="submit"
-            aria-label="私下发送给作者"
-            aria-busy={sending}
-            disabled={sending}
-            loading={sending}
-          >
-            私下发送给作者
-          </Button>
-        </Form>
-      </Modal>
+            <fieldset disabled={sending} className="grid min-w-0 gap-4 text-sm">
+              <label className="grid gap-1.5">
+                反馈类型
+                <select
+                  className="ui-input"
+                  name="type"
+                  value={draft.type}
+                  onChange={(e) => setDraft({ ...draft, type: e.target.value })}
+                >
+                  <option value="CORRECTION">内容纠错</option>
+                  <option value="QUESTION">阅读疑问</option>
+                  <option value="OTHER">其他建议</option>
+                </select>
+              </label>
+              <div>
+                <label className="grid gap-1.5">
+                  反馈内容
+                  <textarea
+                    className="ui-input resize-y"
+                    rows={5}
+                    required
+                    maxLength={2000}
+                    name="message"
+                    placeholder="哪一段有问题？也可以说明你的建议。"
+                    value={draft.message}
+                    onChange={(e) =>
+                      setDraft({ ...draft, message: e.target.value })
+                    }
+                  />
+                </label>
+                <div className="mt-1 text-right text-xs text-(--color-muted)">
+                  {draft.message.length} / 2000
+                </div>
+              </div>
+              <label className="grid gap-1.5">
+                联系邮箱（选填）
+                <Input
+                  type="email"
+                  maxLength={160}
+                  name="contact"
+                  value={draft.contact}
+                  onChange={(e) =>
+                    setDraft({ ...draft, contact: e.target.value })
+                  }
+                />
+              </label>
+              <input
+                name="website"
+                hidden
+                tabIndex={-1}
+                autoComplete="off"
+                value={draft.website}
+                onChange={(e) =>
+                  setDraft({ ...draft, website: e.target.value })
+                }
+              />
+              <Button
+                className="justify-self-start"
+                variant="primary"
+                type="submit"
+                aria-busy={sending}
+                disabled={sending}
+              >
+                {sending && (
+                  <LoaderCircle className="size-4 motion-safe:animate-spin" />
+                )}
+                私下发送给作者
+              </Button>
+            </fieldset>
+          </form>
+          {!sending && <DialogClose render={<CloseButton />} />}
+        </DialogContent>
+      </Dialog>
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger
+          render={<Button size="icon" aria-label="分享文章" title="分享文章" />}
+        >
+          <Share2 className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent data-ui-overlay="" align="end">
+          {nativeShare && (
+            <DropdownMenuItem onClick={() => void share()}>
+              系统分享
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem onClick={() => void copy()}>
+            复制链接
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }

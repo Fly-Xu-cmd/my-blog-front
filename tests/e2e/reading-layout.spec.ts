@@ -1,5 +1,24 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+test("home keeps the title column aligned without horizontal overflow", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const recent = page.getByRole("region", { name: "最近写下" });
+  for (const width of [360, 1024, 1308]) {
+    await page.setViewportSize({ width, height: 860 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    const left = await recent
+      .getByRole("heading", { level: 3 })
+      .evaluateAll((titles) =>
+        titles.map((title) => title.getBoundingClientRect().left),
+      );
+    expect(left.length).toBeGreaterThan(1);
+    expect(new Set(left).size).toBe(1);
+  }
+});
 test("article without headings has no empty TOC and keeps a centred reading column", async ({
   page,
 }) => {
@@ -70,10 +89,15 @@ test("removing the featured article preserves the start section boundary and oth
     await expect(section).toBeVisible();
     await expect(section).toContainText("E2E Public");
     await expect(section).not.toContainText("Temporary featured");
-    expect(
-      await section.locator(".editorial-section-head").evaluate((n) => getComputedStyle(n).borderBottomWidth),
-    ).toBe("2px");
-    expect(await page.locator('section[aria-labelledby="recent-posts"] > .editorial-section-head').evaluate((n) => getComputedStyle(n).borderBottomWidth)).toBe("2px");
+    const recent = page.getByRole("region", { name: "最近写下" });
+    const last = await recent.getByRole("article").last().boundingBox();
+    const heading = await section
+      .getByRole("heading", { name: "从这里开始" })
+      .boundingBox();
+    expect(heading!.y - last!.y - last!.height).toBeGreaterThanOrEqual(24);
+    await expect(recent.getByRole("article").first()).toContainText(
+      /约 \d+ 分钟/,
+    );
   } finally {
     const latest = (
       await (

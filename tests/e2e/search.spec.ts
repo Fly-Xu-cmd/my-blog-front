@@ -6,6 +6,35 @@ const openSearch = async (page: import("@playwright/test").Page) => {
   await expect(page.getByRole("dialog")).toBeVisible();
   return page.getByLabel("搜索文章和笔记", { exact: true });
 };
+test("keyboard search keeps focus while clearing and respects IME confirmation", async ({ page }) => {
+  const input = await openSearch(page);
+  const trigger = page.getByRole("button", { name: "搜索", exact: true });
+  await expect(input).toBeFocused();
+  await input.fill("Readable server body");
+  await expect(page.getByRole("dialog").getByRole("link", { name: /E2E Public/ })).toBeVisible();
+  await input.press("ArrowDown");
+  await input.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  await expect(input).toBeFocused();
+  await page.getByRole("button", { name: "清空搜索" }).click();
+  await expect(input).toHaveValue("");
+  await expect(input).toBeFocused();
+  await expect(page.getByText("从一个关键词开始")).toBeVisible();
+  await input.press("Escape");
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press("Control+k");
+  await expect(input).toBeFocused();
+});
+
+test("choosing a search suggestion lets the reader keep typing", async ({ page }) => {
+  const input = await openSearch(page);
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "slug", exact: true }).click();
+  await expect(dialog.getByRole("status")).toContainText("条结果");
+  await expect(input).toBeFocused();
+  await page.keyboard.type("s");
+  await expect(input).toHaveValue("slugs");
+});
+
 test("Unicode search offsets reach the correct paragraph after emoji and a long body window", async ({
   page,
   request,
@@ -54,7 +83,7 @@ test("Unicode search offsets reach the correct paragraph after emoji and a long 
     await expect(page.getByRole("dialog").locator("mark").first()).toHaveText(
       needle,
     );
-    expect(await page.getByRole("dialog").getByRole("link", {name:/Unicode location fixture/}).evaluate((node) => getComputedStyle(node).color === getComputedStyle(node.closest(".ant-modal-content")!).color)).toBe(true);
+    expect(await page.getByRole("dialog").getByRole("link", {name:/Unicode location fixture/}).evaluate((node) => getComputedStyle(node).color === getComputedStyle(node.closest('[role="dialog"]')!).color)).toBe(true);
     await page
       .getByRole("dialog")
       .getByRole("link", { name: /Unicode location fixture/ })
@@ -162,6 +191,7 @@ test("filters, keyboard selection and mobile dialog retain clear empty and failu
   ).toBe(true);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "搜索", exact: true })).toBeFocused();
 });
 test("late search responses cannot overwrite a new query or reopen a closed dialog", async ({
   page,

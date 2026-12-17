@@ -67,7 +67,13 @@ function arrive() {
         mark.replaceWith(document.createTextNode(mark.textContent ?? ""));
     target.normalize();
   };
-  const timer = window.setTimeout(clear, 3000);
+  const duration = getComputedStyle(target)
+    .getPropertyValue("--duration-search")
+    .trim();
+  const timer = window.setTimeout(
+    clear,
+    parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000),
+  );
   return () => {
     clearTimeout(timer);
     clear();

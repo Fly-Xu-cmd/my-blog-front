@@ -44,6 +44,23 @@ const dynamicSummary = {
 export function format<T extends { tags?: { tag: { name: string } }[] }>(row: T) {
   return { ...row, ...(row.tags ? { tags: row.tags.map((t) => t.tag.name) } : {}) };
 }
+// UTF-8 粗估：每分钟约 350 个汉字或 175 个英文单词（含空格）。
+export const readingMinutes = (bytes: number) => Math.max(1, Math.ceil(bytes / 1050));
+
+// 只取本页公开文章的长度，避免列表查询传输 LongText。
+export async function postReadingTimes(ids: number[]) {
+  if (!ids.length) return new Map<number, number>();
+  try {
+    const rows = await prisma.$queryRaw<{ id: number; bytes: bigint }[]>`
+      SELECT id, OCTET_LENGTH(content) AS bytes FROM Post
+      WHERE published = 1 AND id IN (${Prisma.join(ids)})
+    `;
+    return new Map(rows.map(({ id, bytes }) => [id, readingMinutes(Number(bytes))]));
+  } catch (error) {
+    console.warn('Reading time unavailable', error instanceof Error ? error.name : 'Unknown');
+    return new Map<number, number>();
+  }
+}
 export function filter(params: URLSearchParams, isAdmin: boolean) {
   const status = params.get('published');
   if (status !== null && !['true', 'false'].includes(status))
@@ -75,9 +92,12 @@ export async function listContent(resource: Resource, params: URLSearchParams, i
       prisma.post.count({ where: classified }),
       prisma.post.findMany({ where: classified, select: postSummary, orderBy, skip, take }),
     ]);
+    const times = isAdmin ? null : await postReadingTimes(rows.map((row) => row.id));
     return {
       ok: true,
-      data: rows.map(format),
+      data: rows.map((row) =>
+        times ? { ...format(row), readingMinutes: times.get(row.id) } : format(row),
+      ),
       total,
       current,
       pageSize,

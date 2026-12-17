@@ -2,16 +2,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import {
-  Button,
-  Input,
-  Modal,
-  Pagination,
-  Segmented,
-  Spin,
-  type InputRef,
-} from "antd";
-import { Search } from "lucide-react";
+import { Button, CloseButton } from "./controls/button";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "./ui/dialog";
+import { SearchInput } from "./controls/input";
+import { Segmented } from "./controls/segmented";
+import { Pagination } from "./controls/pagination";
+import { LoaderCircle } from "lucide-react";
 import type { SearchHit, SearchResult, SearchType } from "@/lib/search";
 import { trackInteraction } from "@/lib/interaction-client";
 import { literalMatches } from "@/lib/text-match";
@@ -55,7 +51,13 @@ const empty: SearchResult = {
   pages: 0,
   groups: { post: 0, TECH: 0, ESSAY: 0 },
 };
-export default function SearchDialog({ onClose }: { onClose: () => void }) {
+export default function SearchDialog({
+  onClose,
+  trigger,
+}: {
+  onClose: () => void;
+  trigger: React.RefObject<HTMLButtonElement | null>;
+}) {
   const router = useRouter();
   const [query, setQuery] = useState(""),
     [type, setType] = useState<SearchType>("all"),
@@ -68,7 +70,8 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
     [error, setError] = useState(""),
     [active, setActive] = useState(-1);
   const controller = useRef<AbortController | null>(null),
-    input = useRef<InputRef>(null),
+    debounce = useRef<ReturnType<typeof setTimeout> | undefined>(undefined),
+    input = useRef<HTMLInputElement>(null),
     sequence = useRef(0);
   const rows = ["post", "TECH", "ESSAY"].flatMap((group) =>
     result.data.filter((hit) => groupOf(hit) === group),
@@ -122,14 +125,12 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
     ++sequence.current;
     controller.current?.abort();
   }, []);
-  useEffect(() => {
-    input.current?.focus();
-    return cancel;
-  }, [cancel]);
+  useEffect(() => cancel, [cancel]);
   useEffect(() => {
     controller.current?.abort();
     ++sequence.current;
     const timer = setTimeout(() => void search(query, type), 300);
+    debounce.current = timer;
     return () => clearTimeout(timer);
   }, [query, type, search]);
   useEffect(() => {
@@ -138,203 +139,223 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
       ?.scrollIntoView({ block: "nearest" });
   }, [active]);
   return (
-    <Modal
+    <Dialog
       open
-      title="搜索"
-      footer={null}
-      onCancel={() => {
-        onClose();
-        document
-          .querySelector<HTMLButtonElement>('button[aria-label="搜索"]')
-          ?.focus({ preventScroll: true });
-      }}
-      focusTriggerAfterClose={false}
-      width={760}
-      zIndex={11000}
-      className="blog-search-dialog"
-      afterOpenChange={(open) => {
-        if (open) input.current?.focus();
+      onOpenChange={(open) => {
+        if (!open) onClose();
       }}
     >
-      <div className="search-dialog-heading">
-        <Search size={20} />
-        <h2>找到需要的那一段</h2>
-      </div>
-      <Input.Search
-        ref={input}
-        aria-label="搜索文章和笔记"
-        aria-controls="blog-search-results"
-        aria-activedescendant={
-          active >= 0 ? "search-result-" + active : undefined
-        }
-        placeholder="输入标题或正文关键词"
-        maxLength={100}
-        allowClear
-        value={query}
-        onChange={(e) => {
-          controller.current?.abort();
-          ++sequence.current;
-          setActive(-1);
-          setQuery(e.target.value);
-        }}
-        onSearch={(value) => {
-          if (active < 0) void search(value, type);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-            e.preventDefault();
-            if (rows.length)
-              setActive((previous) =>
-                previous < 0
-                  ? e.key === "ArrowDown"
-                    ? 0
-                    : rows.length - 1
-                  : (previous +
-                      (e.key === "ArrowDown" ? 1 : -1) +
-                      rows.length) %
-                    rows.length,
-              );
-          }
-          if (
-            e.key === "Enter" &&
-            active >= 0 &&
-            rows[active] &&
-            query.trim() === displayed.query
-          ) {
-            e.preventDefault();
-            trackInteraction(
-              "search_click",
-              rows[active].kind + ":" + rows[active].id,
-            );
-            const href = hrefOf(rows[active], displayed.query);
-            repeatArrival(href);
-            router.push(href, { scroll: false });
-            onClose();
-          }
-        }}
-      />
-      <Segmented
-        aria-label="搜索内容类型"
-        block
-        value={type}
-        options={[
-          { label: "全部", value: "all" },
-          ...(["post", "TECH", "ESSAY"] as const).map((group) => ({
-            label:
-              labels[group] +
-              (displayed.query ? " " + result.groups[group] : ""),
-            value: group,
-          })),
-        ]}
-        onChange={(value) => setType(value as SearchType)}
-      />
-      <div
-        className="search-dialog-body"
-        id="blog-search-results"
-        aria-busy={pending}
+      <DialogContent
+        data-ui-overlay=""
+        showCloseButton={false}
+        className="blog-search-dialog flex flex-col gap-0 text-base"
+        initialFocus={input}
+        finalFocus={trigger}
       >
-        {error && (
-          <p role="alert" className="editorial-error">
-            {error}
-          </p>
-        )}
-        {!query.trim() ? (
-          <div className="search-placeholder">
-            <p>从一个关键词开始</p>
-            <span>可以查找标题，也可以找到正文里记得的那句话。</span>
-            <div>
-              {["slug", "Next.js", "阅读"].map((word) => (
-                <Button size="small" key={word} onClick={() => setQuery(word)}>
-                  {word}
-                </Button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <Spin spinning={pending}>
-            <p className="search-count" role="status">
-              {pending
-                ? "正在搜索…"
-                : displayed.query
-                  ? `“${displayed.query}” · ${result.total} 条结果`
-                  : ""}
+        <DialogTitle className="search-dialog-heading pr-10 leading-normal">
+          找到需要的那一段
+        </DialogTitle>
+        <SearchInput
+          ref={input}
+          aria-label="搜索文章和笔记"
+          aria-controls="blog-search-results"
+          aria-activedescendant={
+            active >= 0 ? "search-result-" + active : undefined
+          }
+          placeholder="输入标题或正文关键词"
+          maxLength={100}
+          onClear={() => {
+            cancel();
+            setActive(-1);
+            setQuery("");
+          }}
+          value={query}
+          onChange={(e) => {
+            controller.current?.abort();
+            ++sequence.current;
+            setActive(-1);
+            setQuery(e.target.value);
+          }}
+          onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing) return;
+            if (e.key === "Enter" && active < 0) {
+              e.preventDefault();
+              clearTimeout(debounce.current);
+              void search(query, type);
+              return;
+            }
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              e.preventDefault();
+              if (rows.length)
+                setActive((previous) =>
+                  previous < 0
+                    ? e.key === "ArrowDown"
+                      ? 0
+                      : rows.length - 1
+                    : (previous +
+                        (e.key === "ArrowDown" ? 1 : -1) +
+                        rows.length) %
+                      rows.length,
+                );
+            }
+            if (
+              e.key === "Enter" &&
+              active >= 0 &&
+              rows[active] &&
+              query.trim() === displayed.query
+            ) {
+              e.preventDefault();
+              trackInteraction(
+                "search_click",
+                rows[active].kind + ":" + rows[active].id,
+              );
+              const href = hrefOf(rows[active], displayed.query);
+              repeatArrival(href);
+              router.push(href, { scroll: false });
+              onClose();
+            }
+          }}
+        />
+        <Segmented<SearchType>
+          label="搜索内容类型"
+          value={type}
+          options={[
+            { label: "全部", value: "all" },
+            ...(["post", "TECH", "ESSAY"] as const).map((group) => ({
+              label:
+                labels[group] +
+                (displayed.query ? " " + result.groups[group] : ""),
+              value: group,
+            })),
+          ]}
+          onChange={setType}
+        />
+        <div
+          className="search-dialog-body"
+          id="blog-search-results"
+          aria-busy={pending}
+        >
+          {error && (
+            <p role="alert" className="editorial-error">
+              {error}
             </p>
-            {!!result.data.length &&
-              (["post", "TECH", "ESSAY"] as const).map((group) => {
-                const hits = result.data.filter(
-                  (hit) => groupOf(hit) === group,
-                );
-                if (!hits.length) return null;
-                return (
-                  <section
-                    className="search-result-group"
-                    key={group}
-                    aria-label={labels[group]}
+          )}
+          {!query.trim() ? (
+            <div className="search-placeholder">
+              <p>从一个关键词开始</p>
+              <span>可以查找标题，也可以找到正文里记得的那句话。</span>
+              <div>
+                {["slug", "Next.js", "阅读"].map((word) => (
+                  <Button
+                    size="sm"
+                    key={word}
+                    onClick={() => {
+                      input.current?.focus({ preventScroll: true });
+                      setQuery(word);
+                    }}
                   >
-                    <h3>
-                      {labels[group]}
-                      <span>{result.groups[group]}</span>
-                    </h3>
-                    <ul className="search-results">
-                      {hits.map((hit) => {
-                        const index = rows.indexOf(hit);
-                        return (
-                          <li
-                            key={hit.kind + hit.id}
-                            id={"search-result-" + index}
-                            className={active === index ? "is-active" : ""}
-                          >
-                            <Link
-                              href={hrefOf(hit, displayed.query)}
-                              scroll={false}
-                              onClick={() => {
-                                repeatArrival(hrefOf(hit, displayed.query));
-                                onClose();
-                              }}
-                              data-interaction="search_click"
-                              data-target={hit.kind + ":" + hit.id}
-                            >
-                              <h4>
-                                <Highlight
-                                  text={hit.title}
-                                  query={displayed.query}
-                                />
-                              </h4>
-                              <p>
-                                <Highlight
-                                  text={hit.snippet}
-                                  query={displayed.query}
-                                />
-                              </p>
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
-                );
-              })}
-            {!pending && displayed.query && !result.total && (
-              <p className="editorial-empty">
-                没有找到相关内容，试试更短的关键词或切换“全部”。
+                    {word}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <>
+              <p className="search-count flex items-center gap-2" role="status">
+                {pending && (
+                  <LoaderCircle
+                    className="size-3.5 motion-safe:animate-spin"
+                    aria-hidden="true"
+                  />
+                )}
+                {pending
+                  ? "正在搜索…"
+                  : displayed.query
+                    ? `“${displayed.query}” · ${result.total} 条结果`
+                    : ""}
               </p>
-            )}
-            {result.total > result.pageSize && (
+              {!!result.data.length &&
+                (["post", "TECH", "ESSAY"] as const).map((group) => {
+                  const hits = result.data.filter(
+                    (hit) => groupOf(hit) === group,
+                  );
+                  if (!hits.length) return null;
+                  return (
+                    <section
+                      className="search-result-group"
+                      key={group}
+                      aria-label={labels[group]}
+                    >
+                      <h3>
+                        {labels[group]}
+                        <span>{result.groups[group]}</span>
+                      </h3>
+                      <ul className="search-results">
+                        {hits.map((hit) => {
+                          const index = rows.indexOf(hit);
+                          return (
+                            <li
+                              key={hit.kind + hit.id}
+                              id={"search-result-" + index}
+                              className={active === index ? "is-active" : ""}
+                            >
+                              <Link
+                                href={hrefOf(hit, displayed.query)}
+                                scroll={false}
+                                onClick={() => {
+                                  repeatArrival(hrefOf(hit, displayed.query));
+                                  onClose();
+                                }}
+                                data-interaction="search_click"
+                                data-target={hit.kind + ":" + hit.id}
+                              >
+                                <h4>
+                                  <Highlight
+                                    text={hit.title}
+                                    query={displayed.query}
+                                  />
+                                </h4>
+                                <p>
+                                  <Highlight
+                                    text={hit.snippet}
+                                    query={displayed.query}
+                                  />
+                                </p>
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </section>
+                  );
+                })}
+              {!pending && displayed.query && !result.total && (
+                <p className="editorial-empty">
+                  没有找到相关内容，试试更短的关键词或切换“全部”。
+                </p>
+              )}
               <Pagination
-                size="small"
+                label="搜索结果分页"
                 current={result.current}
-                pageSize={result.pageSize}
-                total={result.total}
-                showSizeChanger={false}
+                pages={result.pages}
+                disabled={pending}
                 onChange={(current) =>
                   void search(displayed.query, displayed.type, current)
                 }
               />
-            )}
-          </Spin>
-        )}
-      </div>
-      <div className="search-dialog-hint">↑ ↓ 选择 · Enter 打开 · Esc 关闭</div>
-    </Modal>
+            </>
+          )}
+        </div>
+        <div className="search-dialog-hint">
+          <span className="md:pointer-fine:hidden">
+            轻点搜索结果，直达匹配位置
+          </span>
+          <span className="hidden md:pointer-fine:inline">
+            ↑ ↓ 选择 · Enter 打开 · Esc 关闭
+          </span>
+        </div>
+        <DialogClose render={<CloseButton />} />
+      </DialogContent>
+    </Dialog>
   );
 }

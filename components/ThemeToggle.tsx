@@ -1,73 +1,74 @@
 "use client";
-import { useRef } from "react";
-import { Moon, Sun, Monitor } from "lucide-react";
-import { Button, Dropdown } from "antd";
-import { useTheme, type Theme } from "@/components/ThemeProvider";
 
-const options: { key: Theme; label: string; icon: React.ReactNode }[] = [
-  { key: "light", label: "浅色", icon: <Sun size={16} /> },
-  { key: "dark", label: "深色", icon: <Moon size={16} /> },
-  { key: "system", label: "跟随系统", icon: <Monitor size={16} /> },
-];
+import { useId } from "react";
+import { Moon, Sun } from "lucide-react";
+import { useTheme } from "@/themes/core/ThemeProvider";
+import { Button } from "./controls/button";
+import { usePullCord } from "./usePullCord";
 
-/**
- * 主题切换按钮组件
- * 点击时获取按钮在视口中的中心坐标，传递给 View Transition 动画作为扩散原点
- */
 export default function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
-  const btnRef = useRef<HTMLButtonElement>(null);
-
-  const items = options.map((o) => ({
-    key: o.key,
-    label: (
-      <div className="flex items-center gap-2">
-        {o.icon}
-        <span>{o.label}</span>
-        {o.key === theme && <span className="ml-auto text-cyan-400">✓</span>}
-      </div>
-    ),
-  }));
-
-  /**
-   * 获取按钮中心在视口中的坐标，作为动画扩散原点
-   */
-  const getOrigin = () => {
-    const rect = btnRef.current?.getBoundingClientRect();
-    if (!rect) return undefined;
-    return {
+  const { mode, ready, toggleMode } = useTheme();
+  const cord = usePullCord((button, resumePress) => {
+    const rect = button.getBoundingClientRect();
+    toggleMode({
       x: rect.left + rect.width / 2,
       y: rect.top + rect.height / 2,
-    };
-  };
+      resumePress,
+    });
+  });
+  const id = useId();
+  const label = !ready
+    ? "切换主题"
+    : mode === "dark"
+      ? "切换到浅色模式"
+      : "切换到深色模式";
 
   return (
-    <Dropdown
-      menu={{
-        items,
-        selectable: true,
-        selectedKeys: [theme],
-        onClick: ({ key }) => setTheme(key as Theme, getOrigin()),
-      }}
-      trigger={["click"]}
-      placement="bottom"
-      getPopupContainer={() => document.body}
-      overlayStyle={{ marginTop: 8 }}
+    <Button
+      size="icon"
+      className="theme-toggle"
+      aria-label={label}
+      title={label}
+      {...cord.handlers}
     >
-      <Button
-        type="text"
-        shape="circle"
-        icon={
-          <span className="theme-toggle-symbol" aria-hidden="true">
-            <Sun size={16} className="theme-icon-light" />
-            <Moon size={16} className="theme-icon-dark" />
-            <Monitor size={16} className="theme-icon-system" />
-          </span>
-        }
-        ref={btnRef}
-        aria-label="切换主题"
-        className="theme-toggle flex h-9 w-9 items-center justify-center rounded-full transition-colors"
-      />
-    </Dropdown>
+      <span className="theme-toggle-symbol" aria-hidden="true">
+        <Sun className="size-5 theme-icon-light dark:hidden" />
+        <Moon className="size-5 theme-icon-dark hidden dark:block" />
+        <span className="theme-cord" ref={cord.thread}>
+          <svg viewBox="-8 0 16 42" preserveAspectRatio="none" fill="none">
+            <defs>
+              <linearGradient
+                id={id}
+                gradientUnits="userSpaceOnUse"
+                x1="0"
+                x2="0"
+                y1="2"
+                y2="42"
+              >
+                <stop stopColor="currentColor" stopOpacity="0" />
+                <stop offset=".22" stopColor="currentColor" stopOpacity=".65" />
+                <stop offset=".62" stopColor="currentColor" stopOpacity=".34" />
+                <stop offset="1" stopColor="var(--cord-tint)" />
+              </linearGradient>
+            </defs>
+            <g stroke={`url(#${id})`}>
+              <path
+                ref={cord.line}
+                id={id + "-line"}
+                d="M0 36 Q0 22 0 2"
+                pathLength="1"
+              />
+            </g>
+            <use
+              key={cord.pulse}
+              href={`#${id}-line`}
+              className="theme-spark"
+              data-lit={cord.pulse > 0}
+            />
+          </svg>
+          <span ref={cord.bead} className="theme-bead" />
+        </span>
+      </span>
+    </Button>
   );
 }

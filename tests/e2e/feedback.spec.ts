@@ -1,6 +1,24 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 let submittedMessage = "";
+test("feedback prevents empty submissions and keeps drafts after Escape", async ({ page }) => {
+  await page.goto("/posts/e2e-public");
+  const trigger = page.getByRole("button", { name: "纠错与反馈", exact: true });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "纠错与反馈" });
+  const content = dialog.getByLabel("反馈内容");
+  await content.fill("   ");
+  await dialog.getByRole("button", { name: "私下发送给作者" }).click();
+  await expect(dialog.getByRole("alert")).toHaveText("请填写具体内容");
+  await content.fill("暂存的阅读疑问");
+  await dialog.getByLabel("反馈类型").selectOption("QUESTION");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(content).toHaveValue("暂存的阅读疑问");
+  await expect(dialog.getByLabel("反馈类型")).toHaveValue("QUESTION");
+});
+
 test("private feedback retries a lost response with the same key and cannot be read anonymously", async ({
   page,
   request,
@@ -10,6 +28,9 @@ test("private feedback retries a lost response with the same key and cannot be r
     randomUUID() +
     " <script>window.feedbackAttack=1</script>";
   submittedMessage = prose;
+  await page.addInitScript(() => {
+    Object.defineProperty(crypto, "randomUUID", { value: undefined });
+  });
   await page.goto("/posts/e2e-public");
   await page.getByRole("button", { name: "纠错与反馈", exact: true }).click();
   const modal = page.getByRole("dialog", { name: "纠错与反馈", exact: true });
@@ -89,7 +110,7 @@ test("article hides the pending discussion entry and shares a directly usable ca
   await page.goto("/posts/e2e-public?highlight=example#search-1");
   await expect(page.locator("article header").getByRole("group", { name: "文章操作" })).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "GitHub 讨论 ↗", exact: true }),
+    page.getByRole("link", { name: "GitHub 讨论" }),
   ).toHaveCount(0);
   expect(
     await page.evaluate(

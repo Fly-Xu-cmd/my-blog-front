@@ -37,7 +37,7 @@ export default async function SeriesPage({ params }: Props) {
   return (
     <section className="max-w-4xl mx-auto w-full p-8">
       <h1 className="text-3xl font-bold mb-5">{series.name}</h1>
-      <p className="text-gray-500 mb-8">
+      <p className="text-(--color-muted) mb-8">
         {series.description} · 已公开 {series.posts.length} 篇
       </p>
       <ol className="space-y-5">
@@ -46,7 +46,7 @@ export default async function SeriesPage({ params }: Props) {
             <Link href={publicPath('post', p.slug)}>
               {i + 1}. {p.title}
             </Link>
-            <time className="block text-sm text-gray-500">{shanghaiDate(p.publishedAt)}</time>
+            <time className="block text-sm text-(--color-muted)">{shanghaiDate(p.publishedAt)}</time>
           </li>
         ))}
       </ol>

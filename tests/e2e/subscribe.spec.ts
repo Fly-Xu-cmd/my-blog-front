@@ -4,7 +4,7 @@ test("subscription controls and theme icon retain their theme before hydration",
   for (const scenario of [
     { stored: "dark", system: "light", dark: true, icon: "dark" },
     { stored: "light", system: "dark", dark: false, icon: "light" },
-    { stored: "system", system: "dark", dark: true, icon: "system" },
+    { stored: "system", system: "dark", dark: true, icon: "dark" },
   ] as const) {
     const context = await browser.newContext({ colorScheme: scenario.system });
     await context.addInitScript(({ stored }) => {
@@ -13,16 +13,16 @@ test("subscription controls and theme icon retain their theme before hydration",
       (window as unknown as { themeSamples: boolean[] }).themeSamples = samples;
       new MutationObserver(records => {
         if (records.some(r => r.target === document.documentElement)) {
-          samples.push(document.documentElement.classList.contains("dark"));
+          samples.push(document.documentElement.dataset.mode === "dark");
         }
-      }).observe(document, { subtree: true, attributes: true, attributeFilter: ["class"] });
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-mode"] });
     }, scenario);
     let blockHydration = true;
     await context.route("**/_next/static/**/*.js", route => blockHydration ? route.abort() : route.continue());
     const page = await context.newPage();
     await page.goto(baseURL + "/subscribe");
     const input = page.getByRole("textbox", { name: "RSS 订阅地址" });
-    await expect(input).toHaveCSS("background-color", scenario.dark ? "rgb(20, 20, 20)" : "rgb(255, 255, 255)");
+    await expect(input).toHaveCSS("background-color", scenario.dark ? "rgb(20, 27, 38)" : "rgb(255, 255, 255)");
     await expect(page.getByRole("button", { name: "复制地址", exact: true })).toBeDisabled();
     await expect(page.locator(".theme-icon-" + scenario.icon)).toBeVisible();
     const sample = async () => page.evaluate(() => {
@@ -31,8 +31,8 @@ test("subscription controls and theme icon retain their theme before hydration",
       return {
         background: input.backgroundColor, text: input.color,
         primaryBackground: primary.backgroundColor, primaryText: primary.color,
-        reader: getComputedStyle(document.querySelector(".subscription-reader-row .ant-btn")!).color,
-        guide: getComputedStyle(document.querySelector(".subscription-guide .ant-collapse-header")!).color,
+        reader: getComputedStyle(document.querySelector(".subscription-reader-row a")!).color,
+        guide: getComputedStyle(document.querySelector(".subscription-guide summary")!).color,
         icon: getComputedStyle(document.querySelector(".theme-toggle")!).color,
       };
     });
@@ -43,9 +43,9 @@ test("subscription controls and theme icon retain their theme before hydration",
     await expect(page.locator(".theme-icon-" + scenario.icon)).toBeVisible();
     expect(await sample()).toEqual(before);
     expect(await page.evaluate(() => (window as unknown as { themeSamples: boolean[] }).themeSamples.every(
-      dark => dark === document.documentElement.classList.contains("dark"),
+      dark => dark === (document.documentElement.dataset.mode === "dark"),
     ))).toBe(true);
-    expect(await page.locator("html").evaluate(el => el.classList.contains("dark"))).toBe(scenario.dark);
+    expect(await page.locator("html").evaluate(el => el.getAttribute("data-mode") === "dark")).toBe(scenario.dark);
     await context.close();
   }
 });
@@ -59,14 +59,13 @@ test("subscription navigation, preview and copy retain a human-facing blog page"
     `Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.copiedSubscription = text; } } });`,
   );
   await page.goto("/");
-  await page.getByRole("link", { name: "RSS 订阅 ↗", exact: true }).click();
+  await page.getByRole("link", { name: "RSS 订阅", exact: true }).click();
   await expect(page).toHaveURL(/\/subscribe$/);
   await expect(
     page.getByRole("heading", { name: "订阅，慢慢读。", exact: true }),
   ).toBeVisible();
-  await expect(page.locator("header nav a[aria-current=page]")).toHaveText(
-    "订阅",
-  );
+  await expect(page.getByRole("banner").getByRole("link", { name: "订阅" }))
+    .toHaveAttribute("aria-current", "page");
   const address = await page
     .getByRole("textbox", { name: "RSS 订阅地址" })
     .inputValue();
