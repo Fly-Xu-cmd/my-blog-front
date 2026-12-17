@@ -30,16 +30,21 @@ export default function ReadingMemory({
     const cancelled = () => {
       touched = true;
     };
+    // Markdown order is stable for this version, but images can shift its layout.
+    const blocks = article.querySelectorAll<HTMLElement>(
+      '.article-content [id^="block-"],.article-content [id^="heading-"]',
+    );
     const capture = () => {
       if (!article.isConnected || restoring) return;
       const top = article.getBoundingClientRect().top + scrollY;
-      const target = [
-        ...article.querySelectorAll<HTMLElement>(
-          '.article-content [id^="block-"],.article-content [id^="heading-"]',
-        ),
-      ]
-        .filter((n) => n.getBoundingClientRect().top <= 130)
-        .at(-1);
+      let low = 0,
+        high = blocks.length;
+      while (low < high) {
+        const mid = (low + high) >>> 1;
+        if (blocks[mid].getBoundingClientRect().top <= 130) low = mid + 1;
+        else high = mid;
+      }
+      const target = blocks[low - 1];
       cached = {
         kind,
         id,

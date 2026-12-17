@@ -303,6 +303,19 @@ test("long article navigation follows the reader on desktop and mobile", async (
       await links.nth(43).click();
       await expect(links.nth(43)).toHaveAttribute("aria-current", "location");
     });
+    await test.step("a direct link to the penultimate section releases on manual reading", async () => {
+      const links = page.locator(".toc-desktop nav a");
+      const hash = await links.nth(43).getAttribute("href");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/");
+      await page.goto("/posts/" + slug + hash);
+      await expect(links.nth(43)).toHaveAttribute("aria-current", "location");
+      await page.mouse.move(400, 400);
+      await page.mouse.wheel(0, -1100);
+      await expect(links.nth(43)).not.toHaveAttribute("aria-current", "location");
+      await page.keyboard.press("End");
+      await expect(links.last()).toHaveAttribute("aria-current", "location");
+    });
     await test.step("the mobile sheet follows the chapter without moving the page until selection", async () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.emulateMedia({ reducedMotion: "reduce" });

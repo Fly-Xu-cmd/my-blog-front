@@ -28,6 +28,9 @@ test("private feedback retries a lost response with the same key and cannot be r
     randomUUID() +
     " <script>window.feedbackAttack=1</script>";
   submittedMessage = prose;
+  await page.addInitScript(() => {
+    Object.defineProperty(crypto, "randomUUID", { value: undefined });
+  });
   await page.goto("/posts/e2e-public");
   await page.getByRole("button", { name: "纠错与反馈", exact: true }).click();
   const modal = page.getByRole("dialog", { name: "纠错与反馈", exact: true });

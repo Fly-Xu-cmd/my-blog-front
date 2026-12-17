@@ -50,11 +50,16 @@ export const readingMinutes = (bytes: number) => Math.max(1, Math.ceil(bytes / 1
 // 只取本页公开文章的长度，避免列表查询传输 LongText。
 export async function postReadingTimes(ids: number[]) {
   if (!ids.length) return new Map<number, number>();
-  const rows = await prisma.$queryRaw<{ id: number; bytes: bigint }[]>`
-    SELECT id, OCTET_LENGTH(content) AS bytes FROM Post
-    WHERE published = 1 AND id IN (${Prisma.join(ids)})
-  `;
-  return new Map(rows.map(({ id, bytes }) => [id, readingMinutes(Number(bytes))]));
+  try {
+    const rows = await prisma.$queryRaw<{ id: number; bytes: bigint }[]>`
+      SELECT id, OCTET_LENGTH(content) AS bytes FROM Post
+      WHERE published = 1 AND id IN (${Prisma.join(ids)})
+    `;
+    return new Map(rows.map(({ id, bytes }) => [id, readingMinutes(Number(bytes))]));
+  } catch (error) {
+    console.warn('Reading time unavailable', error instanceof Error ? error.name : 'Unknown');
+    return new Map<number, number>();
+  }
 }
 export function filter(params: URLSearchParams, isAdmin: boolean) {
   const status = params.get('published');

@@ -70,6 +70,7 @@ export default function SearchDialog({
     [error, setError] = useState(""),
     [active, setActive] = useState(-1);
   const controller = useRef<AbortController | null>(null),
+    debounce = useRef<ReturnType<typeof setTimeout> | undefined>(undefined),
     input = useRef<HTMLInputElement>(null),
     sequence = useRef(0);
   const rows = ["post", "TECH", "ESSAY"].flatMap((group) =>
@@ -129,6 +130,7 @@ export default function SearchDialog({
     controller.current?.abort();
     ++sequence.current;
     const timer = setTimeout(() => void search(query, type), 300);
+    debounce.current = timer;
     return () => clearTimeout(timer);
   }, [query, type, search]);
   useEffect(() => {
@@ -178,6 +180,7 @@ export default function SearchDialog({
             if (e.nativeEvent.isComposing) return;
             if (e.key === "Enter" && active < 0) {
               e.preventDefault();
+              clearTimeout(debounce.current);
               void search(query, type);
               return;
             }

@@ -1,7 +1,14 @@
 "use client";
 
 import { ArrowUpToLine, BookOpen, ChevronDown, ListTree } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { motionQuery } from "@/themes/core/preference";
 import { Button } from "./controls/button";
 import {
@@ -39,15 +46,12 @@ function useTocState(headings: Headings) {
   const [compact, setCompact] = useState(false);
   const [canReturn, setCanReturn] = useState(false);
   const meter = useRef<HTMLSpanElement>(null);
-  const anchor = useRef("");
-  const refresh = useRef<() => void>(null);
-  const selectAnchor = useCallback((id: string) => {
-    anchor.current = id;
-    // Clicking the same fragment may trigger neither hashchange nor scroll.
-    // On release keep the landed frame until the reader moves again.
-    if (id) refresh.current?.();
-  }, []);
+  const [destination, setDestination] = useState("");
+  const jump = useRef<(id: string) => void>(null);
+  const selectAnchor = useCallback((id: string) => jump.current?.(id), []);
   useEffect(() => {
+    // A refreshed article can replace the headings during a pinned jump.
+    setDestination("");
     const content = document.querySelector<HTMLElement>(
       "#article .article-content",
     );
@@ -63,6 +67,7 @@ function useTocState(headings: Headings) {
         : [];
     });
 
+    let anchor = "";
     let frame = 0;
     let offset = 0;
     const desktop = matchMedia("(min-width: 64rem)");
@@ -119,7 +124,7 @@ function useTocState(headings: Headings) {
         line += viewport * clamp(1 - remaining / stretch);
       }
       // A selected heading takes priority at its anchor or a clamped page end.
-      const targetId = desktop.matches ? anchor.current : location.hash.slice(1);
+      const targetId = anchor;
       if (targetId && (line > offset || y >= end - 1)) {
         const target = document.getElementById(targetId);
         if (target && content.contains(target)) {
@@ -170,68 +175,41 @@ function useTocState(headings: Headings) {
       schedule();
     };
     const observer = new ResizeObserver(measure);
-    refresh.current = schedule;
-    const followHash = () => selectAnchor(location.hash.slice(1));
-    followHash();
-    observer.observe(content);
-    if (nav) observer.observe(nav);
-    measure();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", measure);
-    window.addEventListener("hashchange", followHash);
-    return () => {
-      refresh.current = null;
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", measure);
-      window.removeEventListener("hashchange", followHash);
-    };
-  }, [headings, selectAnchor]);
-  return { current, compact, canReturn, meter, selectAnchor };
-}
-
-function TocLinks({
-  headings,
-  current,
-  onChoose,
-  selectAnchor,
-}: {
-  headings: Headings;
-  current: string;
-  onChoose?: (id: string) => void;
-  selectAnchor?: (id: string) => void;
-}) {
-  const list = useRef<HTMLElement>(null);
-  const [destination, setDestination] = useState("");
-  const highlighted = destination || current;
-  const lastHighlight = useRef("");
-  const rootLevel = Math.min(...headings.map((heading) => heading.level));
-
-  // Keep the native anchor jump and let the trail follow the actual scroll.
-  // Only the desktop highlight is pinned, including when a click retargets a jump.
-  useEffect(() => {
-    const nav = list.current;
-    if (!destination || !nav) return;
-    const events = new AbortController();
-    const options = { signal: events.signal, passive: true };
+    // Pin only explicit desktop clicks. Deep links and history must also
+    // release the last-screen clamp when scrolling settles or is interrupted.
     let timer: ReturnType<typeof setTimeout>;
+    let pinned = "";
     const release = () => {
-      selectAnchor?.("");
-      setDestination("");
+      clearTimeout(timer);
+      anchor = "";
+      if (pinned) setDestination("");
+      pinned = "";
     };
     const settle = () => {
+      if (!anchor) return;
       clearTimeout(timer);
       timer = setTimeout(release, 160);
     };
     const interrupt = (event: Event) => {
-      if (event.composedPath().includes(nav)) return;
-      // Some browsers continue a native smooth jump even after a wheel event.
-      window.scrollTo({ top: scrollY, behavior: "instant" });
+      if (!anchor || (nav && event.composedPath().includes(nav))) return;
+      if (pinned) window.scrollTo({ top: scrollY, behavior: "instant" });
       release();
     };
-    // Also covers jumps with no movement and browsers without scrollend.
-    settle();
+    const follow = (id: string) => {
+      if (id !== pinned) release();
+      anchor = id;
+      settle();
+      schedule();
+    };
+    jump.current = (id) => {
+      pinned = desktop.matches ? id : "";
+      setDestination(pinned);
+      follow(id);
+    };
+    const followHash = () => follow(location.hash.slice(1));
+    followHash();
+    const events = new AbortController();
+    const options = { signal: events.signal, passive: true };
     window.addEventListener("scroll", settle, options);
     window.addEventListener("resize", release, options);
     window.addEventListener("wheel", interrupt, options);
@@ -244,11 +222,50 @@ function TocLinks({
       },
       options,
     );
+    observer.observe(content);
+    if (nav) observer.observe(nav);
+    measure();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", measure);
+    window.addEventListener("hashchange", followHash);
     return () => {
+      jump.current = null;
       clearTimeout(timer);
       events.abort();
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("hashchange", followHash);
     };
-  }, [destination, selectAnchor]);
+  }, [headings]);
+  return { current, compact, canReturn, meter, selectAnchor, destination };
+}
+
+function TocLinks({
+  headings,
+  indices,
+  current,
+  onChoose,
+  destination = "",
+  selectAnchor,
+}: {
+  headings: Headings;
+  indices: Map<string, number>;
+  current: string;
+  destination?: string;
+  onChoose?: (id: string) => void;
+  selectAnchor?: (id: string) => void;
+}) {
+  const list = useRef<HTMLElement>(null);
+  const highlighted = destination || current;
+  const lastHighlight = useRef("");
+
+  useLayoutEffect(() => {
+    const link = list.current?.children[indices.get(highlighted) ?? -1];
+    link?.setAttribute("aria-current", "location");
+    return () => link?.removeAttribute("aria-current");
+  }, [indices, highlighted]);
 
   useLayoutEffect(() => {
     const nav = list.current;
@@ -256,7 +273,7 @@ function TocLinks({
     lastHighlight.current = highlighted;
     if (!nav || destination) return;
     function reveal() {
-      const link = nav?.querySelector('[aria-current="location"]');
+      const link = nav?.children[indices.get(highlighted) ?? -1];
       if (!link || !nav || !nav.clientHeight) return;
       const box = nav.getBoundingClientRect();
       const item = link.getBoundingClientRect();
@@ -269,8 +286,7 @@ function TocLinks({
       }
       // Move only the list, by the smallest distance past the padded edge.
       const gap = Math.min(8, Math.max(0, (box.height - item.height) / 2));
-      if (item.top < box.top + gap)
-        nav.scrollTop += item.top - box.top - gap;
+      if (item.top < box.top + gap) nav.scrollTop += item.top - box.top - gap;
       else if (item.bottom > box.bottom - gap)
         nav.scrollTop += item.bottom - box.bottom + gap;
     }
@@ -284,7 +300,31 @@ function TocLinks({
     });
     observer.observe(nav);
     return () => observer.disconnect();
-  }, [highlighted, destination, onChoose]);
+  }, [highlighted, destination, onChoose, indices]);
+
+  const links = useMemo(() => {
+    const rootLevel = Math.min(...headings.map((heading) => heading.level));
+    return headings.map(({ id, level, title }) => (
+      <a
+        key={id}
+        href={"#" + id}
+        className={level === rootLevel ? "toc-section" : undefined}
+        style={{ paddingInlineStart: 14 + (level - rootLevel) * 14 }}
+        onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+            return;
+          if (onChoose) {
+            event.preventDefault();
+            onChoose(id);
+          } else {
+            selectAnchor?.(id);
+          }
+        }}
+      >
+        {title}
+      </a>
+    ));
+  }, [headings, onChoose, selectAnchor]);
 
   return (
     <nav
@@ -292,44 +332,26 @@ function TocLinks({
       className="toc-links custom-scrollbar"
       aria-label="文章目录"
     >
-      {headings.map(({ id, level, title }) => (
-        <a
-          key={id}
-          href={"#" + id}
-          aria-current={id === highlighted ? "location" : undefined}
-          className={level === rootLevel ? "toc-section" : undefined}
-          style={{ paddingInlineStart: 14 + (level - rootLevel) * 14 }}
-          onClick={(event) => {
-            if (
-              event.metaKey ||
-              event.ctrlKey ||
-              event.shiftKey ||
-              event.altKey
-            )
-              return;
-            if (onChoose) {
-              event.preventDefault();
-              onChoose(id);
-            } else {
-              selectAnchor?.(id);
-              setDestination(id);
-            }
-          }}
-        >
-          {title}
-        </a>
-      ))}
+      {links}
     </nav>
   );
 }
 
 export default function ArticleToc({ headings }: { headings: Headings }) {
-  const { current, compact, canReturn, meter, selectAnchor } =
+  const { current, compact, canReturn, meter, selectAnchor, destination } =
     useTocState(headings);
   const [open, setOpen] = useState(false);
   const pending = useRef("");
   const closeButton = useRef<HTMLButtonElement>(null);
-  const section = Math.max(1, headings.findIndex((h) => h.id === current) + 1);
+  const indices = useMemo(
+    () => new Map(headings.map(({ id }, index) => [id, index])),
+    [headings],
+  );
+  const section = (indices.get(current) ?? 0) + 1;
+  const choose = useCallback((id: string) => {
+    pending.current = id;
+    setOpen(false);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -384,7 +406,9 @@ export default function ArticleToc({ headings }: { headings: Headings }) {
         <h2>文章目录</h2>
         <TocLinks
           headings={headings}
+          indices={indices}
           current={current}
+          destination={destination}
           selectAnchor={selectAnchor}
         />
       </div>
@@ -401,8 +425,10 @@ export default function ArticleToc({ headings }: { headings: Headings }) {
           const heading = document.getElementById(id);
           if (!heading) return;
           heading.focus({ preventScroll: true });
-          if (location.hash === "#" + id) heading.scrollIntoView();
-          else location.hash = id;
+          if (location.hash === "#" + id) {
+            selectAnchor(id);
+            heading.scrollIntoView();
+          } else location.hash = id;
         }}
       >
         <SheetTrigger
@@ -437,11 +463,9 @@ export default function ArticleToc({ headings }: { headings: Headings }) {
           <SheetTitle>文章目录</SheetTitle>
           <TocLinks
             headings={headings}
+            indices={indices}
             current={current}
-            onChoose={(id) => {
-              pending.current = id;
-              setOpen(false);
-            }}
+            onChoose={choose}
           />
           <SheetClose
             render={<Button ref={closeButton} className="toc-close" />}
