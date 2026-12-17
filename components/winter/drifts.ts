@@ -87,7 +87,7 @@ export function measureDrifts(header: HTMLElement) {
   }
   const banks = [sill];
   for (const node of header.querySelectorAll<HTMLElement | SVGSVGElement>(
-    "[data-snow], [data-snow-tools] svg",
+    "[data-snow], [data-snow-tools] svg.lucide",
   )) {
     const rect = node.getBoundingClientRect();
     if (!rect.width || !rect.height) continue;
@@ -99,9 +99,7 @@ export function measureDrifts(header: HTMLElement) {
       lettering(node, bank, y, rect.height);
     } else {
       const search = node.classList.contains("lucide-search");
-      const flat =
-        node.classList.contains("lucide-menu") ||
-        node.classList.contains("lucide-monitor");
+      const flat = node.classList.contains("lucide-menu");
       const rss = node.classList.contains("lucide-rss");
       const r = width * (avatar ? 0.5 : 0.36);
       for (let i = 0; i < width; i++) {
@@ -112,7 +110,7 @@ export function measureDrifts(header: HTMLElement) {
           y +
           (avatar
             ? 1.2 + 0.65 * Math.sin(i * 0.81)
-            : node.classList.contains("lucide-menu")
+            : flat
               ? 5.5
               : 2.6) +
           (flat ? 0 : r * (1 - arc));
@@ -136,18 +134,33 @@ export function measureDrifts(header: HTMLElement) {
 export function paintDrifts(
   ctx: CanvasRenderingContext2D,
   banks: Drift[],
-  style: CSSStyleDeclaration,
+  { left, right }: { left: number; right: number },
+  { top, base }: { top: string; base: string },
 ) {
-  const top = style.getPropertyValue("--snow-top");
-  const base = style.getPropertyValue("--snow-base");
-  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  // Align the clip to device pixels. Include neighbouring samples for the
+  // curved crest, but never paint over the untouched snow outside the clip.
+  const scale = ctx.getTransform().a;
+  const height = ctx.canvas.height / scale;
+  const startX = Math.max(0, Math.floor((left - 2) * scale) / scale);
+  const endX = Math.min(ctx.canvas.width, Math.ceil((right + 2) * scale)) / scale;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(startX, 0, endX - startX, height);
+  ctx.clip();
+  ctx.clearRect(startX, 0, endX - startX, height);
   const body = new Path2D(),
     lip = new Path2D();
   for (const { x, floor, depth } of banks) {
-    for (let i = 0; i < depth.length; i++) {
+    const from = Math.max(0, Math.floor(startX) - x - 2);
+    const to = Math.min(depth.length, Math.ceil(endX) - x + 2);
+    for (let i = from; i < to; i++) {
       if (depth[i] < 0.35) continue;
       const start = i;
-      while (depth[i + 1] >= 0.35 && Math.abs(floor[i + 1] - floor[i]) < 2.5)
+      while (
+        i + 1 < to &&
+        depth[i + 1] >= 0.35 &&
+        Math.abs(floor[i + 1] - floor[i]) < 2.5
+      )
         i++;
       if (start === i) continue;
       for (const path of [body, lip]) {
@@ -179,4 +192,5 @@ export function paintDrifts(
   ctx.fill(body);
   ctx.fillStyle = top;
   ctx.fill(lip);
+  ctx.restore();
 }

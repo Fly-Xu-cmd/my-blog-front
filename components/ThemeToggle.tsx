@@ -1,79 +1,74 @@
 "use client";
-import { useRef } from "react";
-import { Check, Moon, Sun, Monitor } from "lucide-react";
-import { Button } from "./controls/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
+
+import { useId } from "react";
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/themes/core/ThemeProvider";
-import type { ModePreference } from "@/themes/core/types";
+import { Button } from "./controls/button";
+import { usePullCord } from "./usePullCord";
 
-const options: { key: ModePreference; label: string; icon: React.ReactNode }[] =
-  [
-    { key: "light", label: "浅色", icon: <Sun className="size-4" /> },
-    { key: "dark", label: "深色", icon: <Moon className="size-4" /> },
-    { key: "system", label: "跟随系统", icon: <Monitor className="size-4" /> },
-  ];
-
-/**
- * 主题切换按钮组件
- * 点击时获取按钮在视口中的中心坐标，传递给 View Transition 动画作为扩散原点
- */
 export default function ThemeToggle() {
-  const { preference, setPreference } = useTheme();
-  const btnRef = useRef<HTMLButtonElement>(null);
-
-  /**
-   * 获取按钮中心在视口中的坐标，作为动画扩散原点
-   */
-  const getOrigin = () => {
-    const rect = btnRef.current?.getBoundingClientRect();
-    if (!rect) return undefined;
-    return {
+  const { mode, ready, toggleMode } = useTheme();
+  const cord = usePullCord((button, resumePress) => {
+    const rect = button.getBoundingClientRect();
+    toggleMode({
       x: rect.left + rect.width / 2,
       y: rect.top + rect.height / 2,
-    };
-  };
+      resumePress,
+    });
+  });
+  const id = useId();
+  const label = !ready
+    ? "切换主题"
+    : mode === "dark"
+      ? "切换到浅色模式"
+      : "切换到深色模式";
 
   return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            size="icon"
-            ref={btnRef}
-            aria-label="切换主题"
-            className="theme-toggle"
-          />
-        }
-      >
-        <span className="theme-toggle-symbol" aria-hidden="true">
-          <Sun className="size-5 theme-icon-light" />
-          <Moon className="size-5 theme-icon-dark" />
-          <Monitor className="size-5 theme-icon-system" />
-        </span>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent data-ui-overlay="" align="center" sideOffset={8}>
-        {options.map(({ key, icon, label }) => (
-          <DropdownMenuItem
-            key={key}
-            aria-current={preference === key ? "true" : undefined}
-            onClick={() => setPreference(key, getOrigin())}
-          >
-            {icon}
-            {label}
-            {preference === key && (
-              <Check
-                aria-hidden="true"
-                className="ml-auto size-4 text-(--color-primary)"
+    <Button
+      size="icon"
+      className="theme-toggle"
+      aria-label={label}
+      title={label}
+      {...cord.handlers}
+    >
+      <span className="theme-toggle-symbol" aria-hidden="true">
+        <Sun className="size-5 theme-icon-light dark:hidden" />
+        <Moon className="size-5 theme-icon-dark hidden dark:block" />
+        <span className="theme-cord" ref={cord.thread}>
+          <svg viewBox="-8 0 16 42" preserveAspectRatio="none" fill="none">
+            <defs>
+              <linearGradient
+                id={id}
+                gradientUnits="userSpaceOnUse"
+                x1="0"
+                x2="0"
+                y1="2"
+                y2="42"
+              >
+                <stop stopColor="currentColor" stopOpacity="0" />
+                <stop offset=".22" stopColor="currentColor" stopOpacity=".65" />
+                <stop offset=".62" stopColor="currentColor" stopOpacity=".34" />
+                <stop offset="1" stopColor="var(--cord-tint)" />
+              </linearGradient>
+            </defs>
+            <g stroke={`url(#${id})`}>
+              <path
+                ref={cord.line}
+                id={id + "-line"}
+                d="M0 36 Q0 22 0 2"
+                pathLength="1"
               />
-            )}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+            </g>
+            <use
+              key={cord.pulse}
+              href={`#${id}-line`}
+              className="theme-spark"
+              data-lit={cord.pulse > 0}
+            />
+          </svg>
+          <span ref={cord.bead} className="theme-bead" />
+        </span>
+      </span>
+    </Button>
   );
 }

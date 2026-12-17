@@ -69,7 +69,7 @@
     background: var(--color-primary-active);
   }
   .theme-toggle {
-    color: var(--color-muted);
+    position: relative;
   }
   .ui-input,
   .ui-search {
@@ -214,19 +214,80 @@
   }
 }
 
-.theme-toggle-symbol > svg {
-  display: none;
+.theme-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -6px -2px;
 }
-.theme-toggle-symbol > .theme-icon-system {
-  display: block;
+.theme-toggle-symbol {
+  position: relative;
+  pointer-events: none;
 }
-[data-theme-preference="light"] .theme-toggle-symbol > .theme-icon-system,
-[data-theme-preference="dark"] .theme-toggle-symbol > .theme-icon-system {
-  display: none;
+/* Only this narrow strip captures gestures below the sticky header. */
+.theme-cord {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% - 1px);
+  left: 50%;
+  margin-left: -8px;
+  width: 16px;
+  height: 42px;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
 }
-[data-theme-preference="light"] .theme-toggle-symbol > .theme-icon-light,
-[data-theme-preference="dark"] .theme-toggle-symbol > .theme-icon-dark {
-  display: block;
+@media (width < 40rem) {
+  .theme-cord { height: 36px; }
+}
+.theme-cord:active { cursor: grabbing; }
+.theme-cord svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.theme-spark {
+  stroke: var(--cord-light);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.22 1;
+  opacity: 0;
+}
+.theme-bead {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+  border-radius: 50%;
+  background: var(--cord-glass);
+  box-shadow: var(--cord-shadow);
+}
+/* Paint both reflections without stacking gradients on the moving bead. */
+.theme-bead::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 3px;
+  height: 2px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 1px white, 4px 6px 2px rgb(255 255 255 / 85%);
+}
+.theme-bead::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background: var(--cord-light);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+@keyframes cord-light {
+  from { stroke-dashoffset: 0.22; opacity: 0; }
+  26%, 78% { opacity: 1; }
+  to { stroke-dashoffset: -1; opacity: 0; }
 }
 @keyframes theme-reveal {
   from {
@@ -237,6 +298,15 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .theme-spark[data-lit="true"] {
+    animation: cord-light var(--duration-slow) var(--ease-out);
+  }
+  .theme-bead {
+    transition: scale var(--duration-fast) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .theme-toggle:hover .theme-bead { scale: 1.1; }
+  }
   html[data-theme-reveal]::view-transition-old(root) {
     animation: none;
   }

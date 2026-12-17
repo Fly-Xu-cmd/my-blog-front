@@ -4,7 +4,7 @@ test("subscription controls and theme icon retain their theme before hydration",
   for (const scenario of [
     { stored: "dark", system: "light", dark: true, icon: "dark" },
     { stored: "light", system: "dark", dark: false, icon: "light" },
-    { stored: "system", system: "dark", dark: true, icon: "system" },
+    { stored: "system", system: "dark", dark: true, icon: "dark" },
   ] as const) {
     const context = await browser.newContext({ colorScheme: scenario.system });
     await context.addInitScript(({ stored }) => {

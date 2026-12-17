@@ -15,7 +15,7 @@ const clamp = (x: number, limit: number) =>
 
 export class SnowField {
   flakes: Particle[] = [];
-  dirty = true;
+  dirty?: { left: number; right: number };
   private recovery = 0;
   private elapsed = 0;
   readonly count: number;
@@ -30,7 +30,16 @@ export class SnowField {
       ? Math.min(14, Math.max(9, Math.round(width / 35)))
       : Math.min(34, Math.max(21, Math.round(width / 44)));
     this.limit = mobile ? 35 : 80;
+    this.invalidate();
     for (let i = 0; i < this.count; i++) this.flakes.push(this.flake(true));
+  }
+
+  invalidate(left = 0, right = this.width) {
+    if (!this.dirty) this.dirty = { left, right };
+    else {
+      this.dirty.left = Math.min(this.dirty.left, left);
+      this.dirty.right = Math.max(this.dirty.right, right);
+    }
   }
 
   private flake(initial = false): Particle {
@@ -94,7 +103,7 @@ export class SnowField {
         if (f <= 0) continue;
         const amount = depth * f * 0.9;
         bank.depth[i] -= amount;
-        this.dirty = true;
+        this.invalidate(bank.x + i, bank.x + i + 1);
         removed += amount;
         if (removed < 3.2 || this.flakes.length >= this.limit) continue;
         this.flakes.push({
@@ -115,11 +124,11 @@ export class SnowField {
     this.elapsed += dt;
     this.recovery += dt;
     if (this.recovery >= 1) {
-      for (const { depth, capacity } of this.banks) {
+      for (const { x, depth, capacity } of this.banks) {
         for (let i = 0; i < depth.length; i++) {
           if (depth[i] >= capacity[i]) continue;
           depth[i] = Math.min(capacity[i], depth[i] + capacity[i] / 55);
-          this.dirty = true;
+          this.invalidate(x + i, x + i + 1);
         }
       }
       this.recovery = 0;
@@ -151,7 +160,7 @@ export class SnowField {
             bank.capacity[i],
             bank.depth[i] + p.size * 0.35,
           );
-          this.dirty = true;
+          this.invalidate(bank.x + i, bank.x + i + 1);
         }
         landed = true;
         break;

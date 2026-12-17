@@ -249,6 +249,87 @@
   z-index: 1;
   pointer-events: none;
 }
+.home-mark {
+  position: absolute;
+  right: -11px;
+  bottom: -8px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 7px;
+  color: var(--color-link);
+  background: color-mix(in srgb, var(--color-panel) 74%, var(--glass-tint));
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim);
+}
+.site-home[aria-current] .home-mark {
+  opacity: 0;
+  visibility: hidden;
+}
+.home-hint {
+  position: absolute;
+  z-index: 2;
+  left: calc(100% + 0.875rem);
+  top: calc(100% - 6px);
+  white-space: nowrap;
+  color: var(--color-link);
+  font-size: var(--size-caption);
+  font-weight: var(--weight-heading);
+  line-height: 16px;
+  letter-spacing: 0.06em;
+}
+/* The dusting follows the moving roof, independent of the fixed snow canvas. */
+.site-header[data-winter] .home-mark::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  width: 12px;
+  height: 6px;
+  background: linear-gradient(var(--snow-top), var(--snow-base));
+  clip-path: polygon(0 91%, 24% 36%, 35% 30%, 49% 4%, 64% 16%, 96% 76%, 86% 87%, 50% 34%, 8% 100%);
+}
+.site-home:not([aria-current]):focus-visible { color: var(--color-link); }
+@media (hover: hover) {
+  .site-home:not([aria-current]):hover { color: var(--color-link); }
+}
+/* Follow the avatar's edge on the way up, leaving translate for hover. */
+@keyframes home-mark-hop {
+  0%, 58%, 100% { transform: translate(0, 0); }
+  29% { transform: translate(2px, -4px); animation-timing-function: ease-in; }
+  79% { transform: translate(1px, -2px); animation-timing-function: ease-in; }
+}
+/* Implicit endpoints keep the hint open if the link is hovered or focused. */
+@keyframes home-hint-show {
+  9%, 90% { opacity: 1; clip-path: inset(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-home {
+    transition: color var(--duration-fast), translate var(--duration-fast) var(--ease-out);
+  }
+  .site-home img { transition: scale var(--duration-fast) var(--ease-out); }
+  .home-mark {
+    transition: opacity var(--duration-fast), visibility var(--duration-fast),
+      translate var(--duration-fast) var(--ease-out), scale var(--duration-fast) var(--ease-out);
+  }
+  .site-home[aria-current] .home-mark { scale: 0.8; }
+  .site-home:not([aria-current]) .home-mark {
+    animation: home-mark-hop var(--duration-entry) var(--ease-out) var(--duration-fast);
+  }
+  .home-hint {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    animation: home-hint-show var(--duration-home-hint) var(--ease-out) var(--duration-slow);
+    transition: opacity var(--duration-fast), clip-path var(--duration-normal) var(--ease-out);
+  }
+  .site-home:focus-visible .home-hint { opacity: 1; clip-path: inset(0); }
+  @media (hover: hover) {
+    .site-home:hover .home-hint { opacity: 1; clip-path: inset(0); }
+    .site-home:not([aria-current]):hover img { scale: 1.04; }
+    .site-home:not([aria-current]):hover .home-mark { translate: 1px -1px; }
+  }
+  .site-home:active { translate: 0 1px; }
+}
 .site-header nav a::after {
   content: "";
   position: absolute;
@@ -335,6 +416,17 @@
 }
 .toc-desktop { display: none; }
 @media (width < 64rem) {
+  /* Fade the paper and blur together after the text, without adding scroll space. */
+  @supports (mask-image: linear-gradient(black, transparent)) {
+    .article-panel::before {
+      bottom: calc(2.5rem - var(--paper-fade));
+      mask-image: linear-gradient(to bottom,
+        black calc(100% - var(--paper-fade)),
+        rgb(0 0 0 / 85%) calc(100% - var(--paper-fade) * 0.75),
+        rgb(0 0 0 / 15%) calc(100% - var(--paper-fade) * 0.25),
+        transparent);
+    }
+  }
   body:has(.article-toc) {
     --toc-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
     --toc-clearance: calc(var(--toc-bottom) + 2.75rem + 0.75rem);

@@ -131,7 +131,7 @@ export default async function Article({
         <Markdown source={data.content} />
         <SearchArrival />
         {((series && position >= 0) || related.length > 0) && (
-          <footer className="article-reading-footer mt-7 border-t border-(--color-divider) pt-4 space-y-3">
+          <footer className="article-reading-footer mt-7 border-t border-(--color-divider) pt-4 space-y-2 sm:space-y-3">
             {series && position >= 0 && (
               <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
                 <Link
@@ -148,7 +148,7 @@ export default async function Article({
                 {(previous || next) && (
                   <nav
                     aria-label="系列上下篇"
-                    className="min-w-0 basis-full sm:basis-auto sm:flex-1 flex flex-wrap justify-end gap-x-5 gap-y-2 text-sm"
+                    className="min-w-0 basis-full flex flex-col gap-x-5 gap-y-2 text-sm sm:basis-auto sm:flex-1 sm:flex-row sm:flex-wrap sm:justify-end"
                   >
                     {previous && (
                       <Link
@@ -165,7 +165,7 @@ export default async function Article({
                     )}
                     {next && (
                       <Link
-                        className="min-w-0 max-w-full flex items-baseline justify-end gap-2 text-right hover:text-(--color-link)"
+                        className="min-w-0 max-w-full flex items-baseline gap-2 hover:text-(--color-link) sm:justify-end sm:text-right"
                         href={publicPath("post", next.slug)}
                       >
                         <span className="shrink-0 text-xs text-(--color-muted)">
@@ -187,10 +187,10 @@ export default async function Article({
             {related.length > 0 && (
               <nav
                 aria-label="推荐阅读"
-                className="flex items-baseline gap-3 text-sm text-(--color-muted)"
+                className="flex items-baseline gap-2 text-sm text-(--color-muted) sm:gap-3"
               >
-                <span className="shrink-0 text-xs">另读</span>
-                <ul className="min-w-0 flex flex-wrap gap-x-5 gap-y-1">
+                <span className="shrink-0 text-xs max-sm:w-[3em]">另读</span>
+                <ul className="min-w-0 flex flex-col gap-x-5 gap-y-2 sm:flex-row sm:flex-wrap sm:gap-y-1">
                   {related.map((p) => (
                     <li
                       className="min-w-0 max-w-full [overflow-wrap:anywhere]"

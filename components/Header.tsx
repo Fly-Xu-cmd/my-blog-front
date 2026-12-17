@@ -9,6 +9,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   Archive,
+  House,
   Menu,
   Newspaper,
   NotebookPen,
@@ -81,21 +82,29 @@ export default function Header() {
           href="/"
           aria-label={site.name + "，首页"}
           aria-current={isActive("/") ? "page" : undefined}
-          className="min-w-0 flex items-center gap-2.5"
-          title={site.name}
+          className="site-home flex min-w-0 min-h-13 items-center gap-3.5 text-(--color-text)"
+          title={isActive("/") ? site.name : undefined}
         >
-          <Image
-            data-snow="avatar"
-            src={site.avatar}
-            alt={site.author + "的头像"}
-            unoptimized
-            width={36}
-            height={36}
-            className="w-9 h-9 shrink-0 rounded-full object-cover ring-2 ring-(--color-divider)"
-          />
+          <span className="relative shrink-0">
+            <Image
+              data-snow="avatar"
+              src={site.avatar}
+              alt={site.author + "的头像"}
+              unoptimized
+              width={36}
+              height={36}
+              className="size-9 rounded-full object-cover ring-2 ring-(--color-divider)"
+            />
+            <span className="home-mark" aria-hidden="true">
+              <House className="size-3.5" />
+            </span>
+            {!isActive("/") && (
+              <span className="home-hint" aria-hidden="true">返回首页</span>
+            )}
+          </span>
           <span
             data-snow="brand"
-            className="max-w-[55vw] lg:max-w-60 truncate text-xl font-semibold text-(--color-text)"
+            className="max-w-[55vw] lg:max-w-60 truncate text-xl max-[22.5rem]:text-lg font-semibold"
           >
             {site.name}
           </span>

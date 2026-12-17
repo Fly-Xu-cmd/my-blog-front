@@ -1,8 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
-async function selectMode(page: Page, label: string) {
-  await page.getByRole("button", { name: "切换主题" }).click();
-  await page.getByRole("menuitem", { name: label }).click();
+async function selectMode(page: Page, label: "浅色" | "深色") {
+  await page.getByRole("button", { name: `切换到${label}模式` }).click();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-theme-preference",
+    label === "深色" ? "dark" : "light",
+  );
 }
 
 test("one theme override reaches the article, diagram and portal controls", async ({
@@ -34,6 +37,15 @@ test("one theme override reaches the article, diagram and portal controls", asyn
     "32px",
   );
   await expect(node).toHaveCSS("fill", "rgb(105, 66, 131)");
+  // A cached diagram must not mask a change to the same mode's palette.
+  await selectMode(page, "浅色");
+  await expect(node).not.toHaveCSS("fill", "rgb(105, 66, 131)");
+  await page.addStyleTag({
+    content:
+      ':root[data-theme][data-mode="dark"] { --color-diagram-node: #316782; }',
+  });
+  await selectMode(page, "深色");
+  await expect(node).toHaveCSS("fill", "rgb(49, 103, 130)");
   await page.getByRole("button", { name: "搜索", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCSS("border-radius", "20px");
   await expect(page.locator('[data-slot="dialog-overlay"]')).toHaveCSS(
@@ -48,9 +60,9 @@ test("each scene loads on demand without replacing or fetching stylesheets", asy
 }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.goto("/archive");
-  await selectMode(page, "浅色");
   const root = page.locator("html");
-  await expect(root).toHaveAttribute("data-theme-preference", "light");
+  await expect(root).toHaveAttribute("data-theme-preference", "system");
+  await expect(page.locator(".theme-icon-light")).toBeVisible();
   await expect(page.locator(".glow-still")).toBeVisible();
   await expect(page.locator(".glow-orbs")).toHaveCount(0);
   const still = page.locator(".glow-still");
@@ -126,7 +138,11 @@ test("blocked storage and unsupported transitions still allow manual and system 
   await expect(page.locator(".night-sky")).toBeVisible();
   await selectMode(page, "浅色");
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
-  await selectMode(page, "跟随系统");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-theme-preference",
+    "system",
+  );
   await expect(page.locator(".night-sky")).toBeVisible();
 });
 
@@ -162,7 +178,7 @@ test("dark notes controls use the same colors before and after hydration", async
   const initial = await sample();
   expect(initial.scheme).toBe("dark");
   expect(initial.selected).toBe("rgb(29, 41, 58)");
-  expect(initial.placeholder).toBe("rgb(168, 182, 200)");
+  expect(initial.placeholder).toBe("rgb(158, 172, 187)");
   await page.unroute("**/_next/static/**/*.js");
   await page.reload();
   await expect(page.locator(".responsive-sky")).toHaveAttribute(
@@ -172,7 +188,7 @@ test("dark notes controls use the same colors before and after hydration", async
   expect(await sample()).toEqual(initial);
 });
 
-test("manual choices sync across tabs and restoring system follows each device", async ({
+test("system changes apply until a manual choice persists and syncs across tabs", async ({
   page,
   context,
 }) => {
@@ -182,6 +198,10 @@ test("manual choices sync across tabs and restoring system follows each device",
   await page.goto("/");
   await other.goto("/archive");
   await expect(other.locator(".night-sky")).toBeVisible();
+  await expect(page.locator(".theme-icon-light")).toBeVisible();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator(".theme-icon-dark")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("theme"))).toBeNull();
   await selectMode(page, "浅色");
   await expect(other.locator(".night-sky")).toBeHidden();
   await other.emulateMedia({ colorScheme: "light" });
@@ -191,16 +211,25 @@ test("manual choices sync across tabs and restoring system follows each device",
     "light",
   );
   await expect(other.locator(".night-sky")).toBeHidden();
-  await selectMode(page, "跟随系统");
-  await expect(other.locator(".night-sky")).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("theme"))).toBeNull();
+  await page.reload();
+  expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(
+    "light",
+  );
   await expect(page.locator(".night-sky")).toBeHidden();
-  await page.emulateMedia({ colorScheme: "dark" });
+  await page.getByRole("button", { name: "切换到深色模式" }).press("Space");
+  await expect(other.locator(".night-sky")).toBeVisible();
   await expect(page.locator(".night-sky")).toBeVisible();
+  await other.evaluate(() => localStorage.removeItem("theme"));
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-theme-preference",
+    "system",
+  );
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator(".night-sky")).toBeHidden();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "default");
 });
 
-test("mode changes respect reduced motion and do not animate equivalent preferences", async ({
+test("the cord and theme reveal only animate when motion is allowed", async ({
   page,
 }) => {
   await page.emulateMedia({
@@ -224,10 +253,14 @@ test("mode changes respect reduced motion and do not animate equivalent preferen
     .locator(".node rect")
     .first()
     .evaluate((el) => getComputedStyle(el).fill);
-  await selectMode(page, "浅色");
-  await selectMode(page, "浅色");
+  const spark = page.locator(".theme-spark");
+  const bead = page.locator(".theme-bead");
+  await expect(spark).toHaveCSS("animation-name", "none");
+  const rest = await bead.boundingBox();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await selectMode(page, "深色");
+  await expect(spark).toHaveCSS("animation-name", "none");
+  expect(await bead.boundingBox()).toEqual(rest);
   await expect(root).toHaveCSS("color-scheme", "dark");
   await expect(root).not.toHaveAttribute("data-revealed");
   await expect
@@ -240,7 +273,104 @@ test("mode changes respect reduced motion and do not animate equivalent preferen
     .not.toBe(before);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await selectMode(page, "浅色");
+  await expect(spark).toHaveCSS("animation-name", "cord-light");
   await expect(root).toHaveAttribute("data-revealed", "true");
   await expect(root).toHaveCSS("color-scheme", "light");
   await expect(root).not.toHaveAttribute("data-theme-reveal");
+});
+
+test("a second press interrupts the reveal and a burst preserves every choice", async ({
+  page,
+}) => {
+  await page.emulateMedia({
+    colorScheme: "light",
+    reducedMotion: "no-preference",
+  });
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "切换到深色模式" });
+  await expect(button).toBeVisible();
+  const root = page.locator("html");
+  const box = (await button.boundingBox())!;
+  // Locator.click waits for the snapshot to clear, hiding intercepted presses.
+  const press = () =>
+    page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.addStyleTag({
+    content: ":root[data-theme] { --duration-reveal: 2s; }",
+  });
+  await press();
+  await expect(root).toHaveAttribute("data-mode", "dark");
+  await expect(root).toHaveAttribute("data-theme-reveal", "");
+  for (const mode of ["light", "dark", "light"]) {
+    await press();
+    await expect(root).toHaveAttribute("data-mode", mode);
+    await expect(root).not.toHaveAttribute("data-theme-reveal");
+  }
+  expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(
+    "light",
+  );
+  await page.waitForTimeout(550);
+  await button.press("Enter");
+  await expect(root).toHaveAttribute("data-theme-reveal", "");
+  await page.keyboard.press("Enter");
+  await expect(root).not.toHaveAttribute("data-theme-reveal");
+  await expect(root).toHaveAttribute("data-mode", "light");
+});
+
+test("a click on search during the reveal reaches the live button", async ({
+  page,
+}) => {
+  await page.emulateMedia({
+    colorScheme: "light",
+    reducedMotion: "no-preference",
+  });
+  await page.goto("/notes");
+  await page.addStyleTag({
+    content: ":root[data-theme] { --duration-reveal: 2s; }",
+  });
+  const search = page.getByRole("button", { name: "搜索", exact: true });
+  const box = (await search.boundingBox())!;
+  await selectMode(page, "深色");
+  await expect(page.locator("html")).toHaveAttribute("data-theme-reveal", "");
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
+test("nudging the glass bead swings it, pulling down switches once", async ({
+  page,
+}) => {
+  await page.emulateMedia({
+    colorScheme: "light",
+    reducedMotion: "no-preference",
+  });
+  await page.goto("/notes");
+  await expect(
+    page.getByRole("button", { name: "切换到深色模式" }),
+  ).toBeVisible();
+  const bead = page.locator(".theme-bead");
+  const center = () =>
+    bead.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    });
+  const rest = await center();
+  await page.mouse.move(rest.x, rest.y);
+  await page.mouse.down();
+  await page.mouse.move(rest.x + 24, rest.y, { steps: 4 });
+  expect((await center()).x).toBeGreaterThan(rest.x + 10);
+  await page.mouse.up();
+  await expect.poll(center).toEqual(rest);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-theme-preference",
+    "system",
+  );
+  await page.mouse.move(rest.x, rest.y);
+  await page.mouse.down();
+  await page.mouse.move(rest.x, rest.y + 24, { steps: 4 });
+  expect((await center()).y).toBeGreaterThan(rest.y + 10);
+  await page.mouse.up();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-theme-preference",
+    "dark",
+  );
+  await expect.poll(center).toEqual(rest);
 });

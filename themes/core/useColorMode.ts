@@ -7,7 +7,7 @@ import {
   resolveMode,
   savePreference,
 } from "./preference";
-import { revealMode, type ThemeOrigin } from "./transition";
+import { interruptReveal, revealMode, type ThemeOrigin } from "./transition";
 import type { ColorMode, ModePreference } from "./types";
 
 interface Appearance {
@@ -63,15 +63,23 @@ export function useColorMode() {
 
   function setPreference(value: ModePreference, origin?: ThemeOrigin) {
     const request = ++pending.current;
-    if (value === appearance.preference) return;
+    const root = document.documentElement;
+    if (value === root.dataset.themePreference) return;
     const commit = () => {
       if (request !== pending.current) return;
       apply(value);
       savePreference(value);
     };
-    if (resolveMode(value) === appearance.mode) commit();
+    if (resolveMode(value) === root.dataset.mode) commit();
     else revealMode(commit, origin);
   }
 
-  return { ...appearance, setPreference };
+  function toggleMode(origin: ThemeOrigin) {
+    // A second input can arrive before React has rendered the first choice.
+    interruptReveal();
+    const mode = document.documentElement.dataset.mode ?? appearance.mode;
+    setPreference(mode === "dark" ? "light" : "dark", origin);
+  }
+
+  return { ...appearance, setPreference, toggleMode };
 }

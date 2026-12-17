@@ -93,24 +93,34 @@
   --duration-normal: 200ms;
   --duration-slow: 300ms;
   --duration-entry: 500ms;
-  --duration-reveal: 650ms;
+  --duration-home-hint: 3.2s;
+  --duration-reveal: 350ms;
   --duration-search: 3s;
   --ease-standard: ease;
   --ease-out: ease-out;
   --ease-reveal: cubic-bezier(0.4, 0, 0.2, 1);
 
-  --color-background: #fafbfc;
+  --color-background: #f6f8fa;
   --feed-veil: color-mix(in srgb, var(--color-background) 45%, transparent);
   --home-sunlight: rgb(255 202 124 / 18%);
-  --color-paper: rgb(255 255 255 / 96%);
+  --color-paper: #fcfdfe;
   --home-art: url("/backgrounds/ruomu-dusk.webp");
   --paper-filter: none;
+  --paper-fade: 128px;
   --color-section-rule: rgb(62 83 109 / 20%);
   --index-scene-opacity: 0.65;
   --reading-scene-opacity: 0.42;
   --color-surface: #ffffff;
   --color-panel: #ffffff;
   --color-header: rgb(255 255 255 / 84%);
+  --cord-tint: #4d8a99;
+  --cord-light: #19a4b2;
+  --cord-glass: radial-gradient(circle at 40% 34%, #f7ffffa6 10%, #a1dae67a 43%, #65a2b4b3 70%, #e8ffff 90%);
+  --cord-shadow:
+    inset 0 0 0 0.75px #487f9380,
+    inset 1px 1px 2px white,
+    inset -1px -1px 2px #42839266,
+    0 2px 4px #29586926;
   --snow-top: #ffffff;
   --snow-base: #e1ebf1;
   --snow-flake: #ffffff;
@@ -188,13 +198,23 @@
   --glow-color-2: #b3cbf2;
   --glow-intensity: 0.22;
   --sky-background: var(--color-background);
-  --sky-horizon: rgb(57 104 146 / 36%);
-  --sky-indigo: rgb(71 73 139 / 30%);
+  --sky-horizon: rgb(37 91 146 / 22%);
+  --sky-indigo: rgb(57 61 140 / 19%);
   --sky-image: url("/backgrounds/milky-way.webp");
+  --sky-ratio: 1.6;
+  @media (max-aspect-ratio: 9/10) {
+    --sky-image: url("/backgrounds/milky-way-portrait.webp");
+    --sky-ratio: 0.5625;
+  }
+  --sky-contrast: 1.25;
+  --sky-brightness: 1.45;
   --sky-star: #e2e8ef;
+  --sky-cool: #a7cfff;
+  --sky-warm: #ffd5a3;
+  --sky-flare: 32px;
   --sky-star-shadow: 0 0 5px 1px rgb(165 191 228 / 22%);
-  --sky-star-opacity: 0.2;
-  --sky-star-peak: 0.6;
+  --sky-star-opacity: 0.34;
+  --sky-star-peak: 0.7;
   --sky-star-cycle: 11s;
   --sky-star-step: 2s;
   --sky-star-stagger: 3s;
@@ -204,6 +224,7 @@
   --meteor-tail: rgb(218 230 245 / 60%);
 
   @media (max-width: 760px) {
+    --sky-flare: 24px;
     --page-heading-size: 1.75rem;
     --intro-title-size: clamp(1.5rem, 8vw, 2rem);
     --feature-title-size: var(--size-heading);
@@ -245,23 +266,31 @@
     --color-active: rgba(34, 211, 238, 0.1);
     --color-focus-ring: rgba(120, 204, 224, 0.28);
     --color-diagram-node: #163442;
-    --color-background: #101722;
+    --color-background: #0c121c;
     --cover-filter: saturate(0.64) brightness(0.82);
     --cover-edge: rgb(219 240 255 / 17%);
     --feed-veil: color-mix(in srgb, var(--color-background) 58%, transparent);
     --home-sunlight: transparent;
-    --color-paper: rgb(26 37 53 / 54%);
+    --color-paper: rgb(22 32 48 / 54%);
     --home-art: url("/backgrounds/ruomu-night.webp");
     --paper-filter: blur(3.5px);
     @media (width < 64rem) {
       --paper-filter: blur(1.5px);
     }
     --color-section-rule: rgb(184 207 236 / 20%);
-    --index-scene-opacity: 0.54;
-    --reading-scene-opacity: 1;
+    --index-scene-opacity: 0.6;
+    --reading-scene-opacity: 0.9;
     --color-surface: rgb(255 255 255 / 4%);
     --color-panel: #1d293a;
     --color-header: rgb(18 27 41 / 82%);
+    --cord-tint: #98d9f7;
+    --cord-light: #f5ffff;
+    --cord-glass: radial-gradient(circle, #e3ffff 2%, #88def8b8 26%, #5694cc47 58%, #c5f6ffb3 89%);
+    --cord-shadow:
+      inset 0 0 0 0.75px #c5f5ffc9,
+      inset 1px 1px 2px #e1ffffa6,
+      0 0 5px #82e1ff85,
+      0 0 14px #52bff759;
     --snow-top: #edf8ff;
     --snow-base: #adc8dd;
     --snow-flake: #f3faff;
@@ -271,8 +300,8 @@
     --snow-link: var(--color-link);
     --snow-highlight: var(--color-highlight);
     --color-control: #141b26;
-    --color-text: #cdd8e5;
-    --color-muted: #a8b6c8;
+    --color-text: #c1cdd9;
+    --color-muted: #9eacbb;
     --color-border: #405169;
     --color-divider: rgb(183 207 240 / 14%);
     --color-primary: #78cce0;

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { SkyPicture } from "./Backdrop";
+import { Starlight, type Highlight } from "./Starlight";
 
 export interface SkyMeteor {
   id: number;
@@ -44,6 +45,7 @@ export default function ResponsiveSky({
 }) {
   const root = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
+  const highlight = useRef<Highlight>(null);
   const meteor = useRef(onMeteor);
   useEffect(() => {
     meteor.current = onMeteor;
@@ -79,6 +81,7 @@ export default function ResponsiveSky({
     const reset = () => {
       cancelAnimationFrame(frame);
       frame = 0;
+      highlight.current?.(null);
       picture.style.transform = "translate3d(0,0,0)";
       element.dataset.field = "idle";
       press = null;
@@ -97,6 +100,7 @@ export default function ResponsiveSky({
       }
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
+        highlight.current?.(event);
         const x = (event.clientX - box.left) / box.width - 0.5;
         const y = (event.clientY - box.top) / box.height - 0.5;
         picture.style.transform = `translate3d(${-x * 16}px,${-y * 10}px,0)`;
@@ -165,6 +169,8 @@ export default function ResponsiveSky({
   }, [interactive]);
 
   return (
-    <SkyPicture active root={root} scene={scene} interactive={interactive} />
+    <SkyPicture active root={root} scene={scene} interactive={interactive}>
+      <Starlight ref={highlight} />
+    </SkyPicture>
   );
 }

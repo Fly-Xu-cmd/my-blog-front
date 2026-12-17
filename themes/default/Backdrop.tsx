@@ -1,4 +1,4 @@
-import type { CSSProperties, Ref } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 
 const sources = [
   [0.81, 0.16],
@@ -24,12 +24,14 @@ export function SkyStill() {
 export function SkyPicture({
   root,
   scene,
+  children,
   active = false,
   interactive = false,
 }: {
   active?: boolean;
   root?: Ref<HTMLDivElement>;
   scene?: Ref<HTMLDivElement>;
+  children?: ReactNode;
   interactive?: boolean;
 }) {
   return (
@@ -57,6 +59,7 @@ export function SkyPicture({
             />
           ))}
         </div>
+        {children}
       </div>
     </div>
   );

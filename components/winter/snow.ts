@@ -45,14 +45,19 @@ export function startSnow(header: HTMLElement) {
     activeUntil = 0;
   let slowFrames = 0,
     economy = false;
+  const snowColors = () => ({
+    top: style.getPropertyValue("--snow-top"),
+    base: style.getPropertyValue("--snow-base"),
+  });
+  let colors = snowColors();
   let flake = sprite(style);
   let left = 0,
     top = 0;
 
   function draw() {
     if (field.dirty) {
-      paintDrifts(ground!, field.banks, style);
-      field.dirty = false;
+      paintDrifts(ground!, field.banks, field.dirty, colors);
+      field.dirty = undefined;
     }
     air!.clearRect(0, 0, field.width, field.height);
     if (motion.matches) return;
@@ -66,20 +71,14 @@ export function startSnow(header: HTMLElement) {
   }
 
   function tick(now: number) {
+    if (motion.matches || document.hidden) return;
     frame = requestAnimationFrame(tick);
-    const fps = economy
-      ? 18
-      : now < activeUntil
-        ? mobile
-          ? 30
-          : 60
-        : mobile
-          ? 24
-          : 30;
+    const idleFps = economy ? 18 : mobile ? 24 : 30;
+    const fps = now < activeUntil ? (mobile || economy ? 30 : 60) : idleFps;
     const period = 1000 / fps;
     if (now < next - 0.8) return;
     const elapsed = now - last;
-    next = Math.max(next + period, now + period / 2);
+    next = Math.max((next || now) + period, now + period / 2);
     last = now;
     const start = performance.now();
     field.step(Math.min(0.065, elapsed / 1000));
@@ -134,8 +133,9 @@ export function startSnow(header: HTMLElement) {
   motion.addEventListener("change", resume, { signal });
   document.addEventListener("visibilitychange", resume, { signal });
   const theme = new MutationObserver(() => {
+    colors = snowColors();
     flake = sprite(style);
-    field.dirty = true;
+    field.invalidate();
     if (!document.hidden) draw();
   });
   theme.observe(document.documentElement, {
@@ -187,7 +187,7 @@ export function startSnow(header: HTMLElement) {
       if (motion.matches || !e.isPrimary || e.button !== 0) return;
       press = previous = point(e);
       if (e.pointerType !== "touch") field.disturb(press.x, press.y, false);
-      next = press.time;
+      next = 0;
       activeUntil = press.time + 700;
     },
     passive,
@@ -208,6 +208,9 @@ export function startSnow(header: HTMLElement) {
       )
         return;
       field.disturb(p.x, p.y, true);
+      // The first RAF timestamp can precede the event. Bypass the idle cap
+      // for the release frame, including taps and keyboard activation.
+      next = 0;
       activeUntil = p.time + 900;
       reset();
     },

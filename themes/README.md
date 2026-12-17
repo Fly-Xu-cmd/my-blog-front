@@ -1,10 +1,12 @@
 # 博客风格与明暗偏好
 
-站点通过 `selection.ts` 指定风格 ID。目前只有 `default`。读者选择浅色、深色或跟随系统，原来的 `localStorage.theme` 只保存显式明暗偏好。
+站点通过 `selection.ts` 指定风格 ID。目前只有 `default`。没有显式偏好时跟随系统，导航栏的太阳或月亮显示当前实际模式。点击拉绳按钮直接切换明暗，并用 `localStorage.theme` 记住选择。
+
+默认的明暗扩散持续 350ms。再次按下时中断旧过渡；相邻切换间隔小于 500ms 时直接应用选择，保留拉绳反馈。仅在用户允许动画且浏览器支持时使用全屏过渡。
 
 ## 静态样式
 
-`app/globals.css` 在构建时引入 `default/theme.css` 和场景样式。根元素的 `data-theme` 选择风格，`data-mode` 指定实际明暗，`data-theme-preference` 用于菜单和图标。Tailwind 的 `@variant dark` 编译成属性选择器；没有 `data-mode` 时由系统的 `prefers-color-scheme` 决定。切换模式无需加载或替换 CSS 文件。
+`app/globals.css` 在构建时引入 `default/theme.css` 和场景样式。根元素的 `data-theme` 选择风格，`data-mode` 指定实际明暗及对应图标，`data-theme-preference` 记录是否跟随系统或手动指定明暗。Tailwind 的 `@variant dark` 编译成属性选择器；没有 `data-mode` 时由系统的 `prefers-color-scheme` 决定。切换模式无需加载或替换 CSS 文件。
 
 换风格时需要一起调整的属性放在 `default/theme.css`。先定义基础尺度，再按用途组合，例如 `--size-small` → `--summary-size` → 列表摘要。窄屏只覆盖对应的语义变量。`app/globals.css` 的 `@theme inline` 让 Tailwind 和普通 CSS 共用一套尺度。布局、点击区域、层级和第三方品牌色由组件负责。
 
@@ -18,7 +20,7 @@
 | `--duration-*`、`--ease-*` | 链接、控件、入场、主题扩散与搜索定位；搜索高亮和清理共用 `--duration-search`（s 或 ms） |
 | `--glow-*`、`--sky-*`、`--meteor-*` | 静态与动态光晕共用色板，星空底图、星点、闪烁和流星拖尾 |
 | `--snow-*` | 冬季导航栏的积雪、雪花、上下沿环境光及配套的导航文字和选中色，独立于页面背景 |
-| `--color-paper`、`--paper-filter`、`--color-section-rule` | 正文阅读底色、纸面背后的磨砂效果、栏目分割线 |
+| `--color-paper`、`--paper-filter`、`--paper-fade`、`--color-section-rule` | 正文阅读底色、纸面背后的磨砂效果、窄屏纸面底部渐隐长度、栏目分割线 |
 | `--home-art`、`--home-sunlight`、`--feed-veil` | 首页若木题图、落日局部暖光和列表区域渐隐底色；星空在题图和页边保留 |
 | `--cover-filter`、`--cover-edge`、`--cover-zoom` | 列表封面的色彩、内描边和悬停缩放，正文图片保留原色 |
 | `--index-scene-opacity`、`--reading-scene-opacity` | 列表等普通页面与文章详情的背景强度；首页完整显示 |
@@ -70,13 +72,19 @@ pnpm exec shadcn add dialog sheet dropdown-menu popover tooltip combobox --yes
 
 ### 图表
 
-Mermaid 由 `core/mermaid.ts` 读取具体色值（优先十六进制），切换明暗模式时重绘。普通控件直接响应 CSS 变量覆盖，不需要切换模式。
+Mermaid 由 `core/mermaid.ts` 读取具体色值（优先十六进制）。每张图在组件内各保留一份明暗 SVG，切换时若源码或主题变量变化则重新绘制。普通控件直接响应 CSS 变量覆盖，不需要切换模式。
+
+## 银河底图
+
+运行 `node scripts/generate-night-sky.mjs` 可离线重建横屏（1920×1200）和竖屏（900×1600）两张 WebP。竖屏单独计算弧度，保留两侧星团。默认主题按视口宽高比同时切换 `--sky-image` 和 `--sky-ratio`，每个方向只加载对应底图。
+
+底图生成器与动态层共用 `default/stars.ts` 中的星点和星团坐标。懒加载的 `Starlight.tsx` 根据可见范围选择星点，窄屏减量，星芒避开中间阅读区。星光与底图一起做视差移动，CSS 分别改变小光点的透明度。首页指针只带亮最近的一颗星。静态占位的六颗星仍由 `default/Backdrop.tsx` 和生成脚本中的固定坐标控制。
 
 ## 导航栏季节装饰
 
-`components/winter/useWinter.ts` 按设备本地时间在 12 月至次年 2 月自动启用雪景，非冬季不加载绘制模块。主题菜单只用于切换浅色、深色和跟随系统。
+`components/winter/useWinter.ts` 按设备本地时间在 12 月至次年 2 月自动启用雪景，非冬季不加载绘制模块。
 
-雪景挂在共享 Header 内，不依赖页面背景。两层 Canvas 分别绘制积雪与空中雪花，都不接管点击。布局变化时按 `data-snow` 标识读取头像和文字轮廓，按 `data-snow-tools` 中可见的 SVG 估算图标弧线。鼠标扫过时仅轻微改变空中雪花的飞行方向。点击或轻触才震落局部积雪，在当前布局内跨页保留，约一分钟恢复。切换明暗只重绘颜色。页面隐藏时暂停，减少动态效果时保留静态积雪。
+雪景挂在共享 Header 内，不依赖页面背景。两层 Canvas 分别绘制积雪与空中雪花，都不接管点击。布局变化时按 `data-snow` 标识读取头像和文字轮廓，按 `data-snow-tools` 中可见的 Lucide 图标估算弧线，跳过拉绳光丝。鼠标扫过时仅轻微改变空中雪花的飞行方向。点击或轻触才震落局部积雪，在当前布局内跨页保留，约一分钟恢复。切换明暗只重绘颜色。页面隐藏时暂停，减少动态效果时保留静态积雪。
 
 ## 背景加载
 
@@ -86,7 +94,7 @@ Mermaid 由 `core/mermaid.ts` 读取具体色值（优先十六进制），切�
 
 文章有标题时，桌面侧栏与窄屏底部 Sheet 复用目录链接。窄屏书签沿外轮廓显示正文进度，下滚收成图标，上滚展开章节序号。桌面目录沿竖线显示章节内进度。没有章节标题的长文使用独立进度环，窄屏与目录书签一样在底部居中，桌面端位于右下角。滚动后点击进度环可回到顶部；正文一屏内可见时隐藏。进度只计算 `.article-content`，不含推荐阅读与页脚；轨迹颜色与光晕使用 `--reading-trace` 和 `--reading-glow`。标题定位与章节判定共用 `--anchor-offset`。恢复阅读提示与页脚为书签留出空间。
 
-`default/scene.ts` 管理随机光晕的分布、大小、漂移和周期，以及流星的冷却、自动触发间隔与播放时间。流星的动画与清理计时共用这份配置。指针命中判断、插值和弹簧算法留在场景组件内。
+`default/scene.ts` 管理随机光晕的分布、大小、漂移和周期，以及流星的冷却、自动触发间隔与播放时间。十字星芒和流星共用间隔范围，分别随机计时。每轮全屏只选一颗星播放一次星芒，鼠标靠近只产生圆形微光。指针命中判断、插值和弹簧算法留在场景组件内。
 
 服务端布局只导入 `selection.ts`，避免把客户端背景模块带入首屏包。`default/Backdrop.tsx` 提供静态光晕和星空，`default/theme.ts` 为每种模式声明静态占位和异步加载函数。只有在偏好已恢复、页面可见且允许动画时，`core/Background.tsx` 才加载当前模式的交互组件。隐藏、减少动画、脚本失败时保留静态场景；交互组件卸载时必须清理监听和定时器。首页交互区使用 `data-scene-entry` 标记。
 

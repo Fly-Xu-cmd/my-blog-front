@@ -22,16 +22,25 @@ test('quiet stellar landscape keeps meteors occasional and respects motion prefe
   await expect(sky).toHaveAttribute('data-interaction', 'none');
   await expect(page.locator('.site-background canvas')).toHaveCount(0);
   await expect(page.locator('.sky-picture')).toHaveCSS('background-image', /milky-way/);
+  const flare = sky.locator('.sky-flare');
+  await expect(flare).toHaveCount(0);
+  await expect(sky.locator('.sky-dust').first()).toHaveCSS('animation-name', 'sky-pulse');
   await page.mouse.click(5, 500);
   await expect(page.locator('.meteor')).toHaveCount(0);
   await page.clock.fastForward(19000);
   await expect(page.locator('.meteor')).toHaveCount(0);
+  await expect(flare).toHaveCount(0);
   await page.clock.fastForward(21000);
   await expect(page.locator('.meteor[data-source="ambient"]')).toHaveCount(1);
+  await expect(flare).toHaveCount(1);
+  await expect(flare).toHaveCSS('animation-name', 'sky-flare');
+  await expect(flare).toHaveCSS('animation-iteration-count', '1');
   await page.clock.fastForward(1500);
   await expect(page.locator('.meteor')).toHaveCount(0);
+  await expect(flare).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(sky).toHaveAttribute('data-active', 'false');
+  await expect(sky.locator('.sky-lights')).toHaveCount(0);
   await expect(page.locator('.sky-glimmer').first()).toHaveCSS('animation-name', 'none');
   await page.clock.fastForward(40000);
   await expect(page.locator('.meteor')).toHaveCount(0);
@@ -115,10 +124,10 @@ test('home popup dismissal and text selection consume clicks before the sky', as
   await expect(page.locator('.responsive-sky')).toHaveAttribute('data-interaction', 'entry');
   const box = await page.locator('[data-scene-entry]').boundingBox();
   const point = { x: box!.x + box!.width - 8, y: box!.y + box!.height - 8 };
-  await page.getByRole('button', { name: '切换主题' }).click();
-  await expect(page.getByRole('menu')).toBeVisible();
+  await page.getByRole('button', { name: '搜索', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
   await page.mouse.click(point.x, point.y);
-  await expect(page.getByRole('menu')).toBeHidden();
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.locator('.meteor')).toHaveCount(0);
   await page.evaluate(() => {
     const range = document.createRange(); range.selectNodeContents(document.querySelector('h1')!);
@@ -172,7 +181,7 @@ test('sky markup survives disabled JavaScript and image failure keeps content re
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.route('**/backgrounds/milky-way.webp', route => route.abort());
   await page.goto('/archive');
-  await expect(page.locator('.night-sky')).toHaveCSS('background-color', 'rgb(16, 23, 34)');
+  await expect(page.locator('.night-sky')).toHaveCSS('background-color', 'rgb(12, 18, 28)');
   await expect(page.locator('.night-sky')).toHaveCSS('background-image', /radial-gradient/);
   await expect(page.getByRole('heading', { name: '文章归档', exact: true })).toBeVisible();
 });

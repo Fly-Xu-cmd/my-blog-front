@@ -14,14 +14,20 @@
   opacity: var(--scene-opacity);
   transition: transform var(--sky-parallax);
 }
-.sky-picture {
+.sky-picture,
+.sky-lights {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: max(100%, calc(160dvh + 51.2px));
-  aspect-ratio: 8 / 5;
+  /* Cover the viewport plus the 16px parallax margin on each side. */
+  width: max(100%, calc((100dvh + 32px) * var(--sky-ratio)));
+  aspect-ratio: var(--sky-ratio);
   transform: translate(-50%, -50%);
+}
+.sky-picture {
   background: var(--sky-image) center / cover no-repeat;
+  /* Cut dim haze first, then lift the remaining starlight before blending. */
+  filter: contrast(var(--sky-contrast)) brightness(var(--sky-brightness));
 }
 .sky-glimmer {
   position: absolute;
@@ -33,19 +39,60 @@
   box-shadow: var(--sky-star-shadow);
   opacity: var(--sky-star-opacity);
 }
+/* Keep point lights outside the image's contrast/brightness filter. */
+.sky-light,
+.sky-glint {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(circle, white 0.6px, currentColor 1px, transparent 1.7px),
+    radial-gradient(closest-side, currentColor, color-mix(in srgb, currentColor 19%, transparent) 30%, transparent);
+  opacity: 0;
+}
+.sky-dust {
+  width: 6px;
+  height: 6px;
+}
+.sky-flare {
+  width: var(--sky-flare);
+  height: var(--sky-flare);
+  background:
+    radial-gradient(circle, white 1px, currentColor 1.5px, transparent 2.6px),
+    radial-gradient(ellipse 49% 3.5% at center, white, currentColor 24%, transparent),
+    radial-gradient(ellipse 3.5% 45% at center, white, currentColor 24%, transparent),
+    radial-gradient(closest-side, currentColor, color-mix(in srgb, currentColor 24%, transparent) 22%, transparent 90%);
+}
+.sky-glint {
+  color: var(--sky-cool);
+  transition: opacity 350ms ease-out;
+}
+@keyframes sky-pulse {
+  0%, 100% { opacity: 0.06; }
+  22% { opacity: 0.54; }
+  41% { opacity: 0.16; }
+  68% { opacity: 0.82; }
+}
+@keyframes sky-flare {
+  0%, 100% { opacity: 0; }
+  33% { opacity: 1; }
+  58% { opacity: 0.55; }
+}
 @keyframes sky-glimmer {
   0%, 100% { opacity: calc(var(--sky-star-opacity) * 0.6); }
   45% { opacity: var(--sky-star-peak); }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .sky-light {
+    animation: sky-pulse calc(var(--period) * 1s) ease-in-out calc(var(--phase) * 1s) infinite;
+  }
+  .sky-flare { animation: sky-flare 1.2s ease-in-out; }
   .responsive-sky[data-active="true"] .sky-glimmer {
     animation: sky-glimmer ease-in-out infinite;
     animation-duration: calc(var(--sky-star-cycle) + var(--star-index) * var(--sky-star-step));
     animation-delay: calc(-1 * var(--star-index) * var(--sky-star-stagger));
   }
-}
-@media (max-width: 640px) {
-  .sky-picture { left: 68%; transform: translate(-68%, -50%); }
 }
 @media (prefers-reduced-motion: reduce) {
   .sky-scene { transition: none; }
