@@ -27,6 +27,7 @@ import {
   SheetClose,
 } from "./ui/sheet";
 import { useSiteConfig } from "./SiteConfig";
+import { defaultSite } from "@/lib/site-default";
 import { markHistoryNavigation } from "@/lib/reading-position";
 const SearchDialog = dynamic(() => import("./SearchDialog"), { ssr: false });
 
@@ -90,7 +91,7 @@ export default function Header() {
               data-snow="avatar"
               src={site.avatar}
               alt={site.author + "的头像"}
-              unoptimized
+              unoptimized={site.avatar !== defaultSite.avatar}
               width={36}
               height={36}
               className="size-9 rounded-full object-cover ring-2 ring-(--color-divider)"
