@@ -38,6 +38,8 @@ async function trackView(path: string, visitorId: string): Promise<void> {
   try {
     await fetch("/api/analytics/track", {
       method: "POST",
+      // 统计接口读取 Referer，同站请求的当前页面不应算作访客来源。
+      referrerPolicy: "no-referrer",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ path, visitorId }),
     });

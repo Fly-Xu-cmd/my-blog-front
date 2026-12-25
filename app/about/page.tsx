@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Markdown from "@/components/Markdown";
 import { aboutForPage } from "@/lib/about";
+import { defaultSite } from "@/lib/site-default";
 import { extractDescription } from "@/lib/seo";
 import styles from "./about.module.css";
 import { siteForPage } from '@/lib/site-settings';
@@ -27,7 +28,7 @@ export default async function About() {
           <Image
             src={site.avatar}
             alt={site.author + '的头像'}
-            unoptimized
+            unoptimized={site.avatar !== defaultSite.avatar}
             width={112}
             height={112}
             priority

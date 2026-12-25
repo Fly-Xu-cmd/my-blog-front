@@ -94,7 +94,6 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <meta name="referrer" content="no-referrer" />
         <link
           rel="alternate"
           type="application/rss+xml"

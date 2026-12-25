@@ -135,7 +135,7 @@ export function ArticleRow({ item, headingLevel = 2 }: { item: Summary; headingL
             alt=""
             width={320}
             height={200}
-            sizes="(max-width: 760px) 28vw, 208px"
+            sizes="(max-width: 760px) clamp(80px, 28vw, 156px), 208px"
             className="editorial-cover-image"
           />
         ) : (

@@ -2,9 +2,15 @@
 import { useEffect, useRef, useState, type ImgHTMLAttributes } from "react";
 import { cdnImage, cdnSrcSet } from "@/lib/image-cdn";
 
+const variants = {
+  thumbnail: { widths: [100, 160, 240, 320], fallback: 320 },
+  feature: { widths: [320, 480, 640, 768, 960, 1200, 1600], fallback: 768 },
+  body: { widths: [480, 768, 1200, 1600], fallback: 1200 },
+};
+
 type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "srcSet"> & {
   src: string;
-  variant?: "thumbnail" | "feature" | "body";
+  variant?: keyof typeof variants;
 };
 
 function ImageContent({
@@ -16,8 +22,7 @@ function ImageContent({
 }: Props) {
   const [original, setOriginal] = useState(false);
   const image = useRef<HTMLImageElement>(null);
-  const widths =
-    variant === "thumbnail" ? [100, 160, 240, 320] : [480, 768, 1200, 1600];
+  const { widths, fallback } = variants[variant];
   const srcSet = original ? undefined : cdnSrcSet(src, widths);
   useEffect(() => {
     // An SSR image can fail before React attaches its error handler.
@@ -32,7 +37,7 @@ function ImageContent({
       {...props}
       ref={image}
       alt={alt}
-      src={original ? src : cdnImage(src, variant === "thumbnail" ? 320 : 1200)}
+      src={original ? src : cdnImage(src, fallback)}
       srcSet={srcSet}
       sizes={props.sizes ?? "(max-width: 800px) calc(100vw - 32px), 768px"}
       loading={props.loading ?? "lazy"}
