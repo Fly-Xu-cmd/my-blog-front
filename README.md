@@ -1,5 +1,28 @@
 # 若木的小世界
 
+我的个人博客，线上地址：[xylxf.xyz](https://xylxf.xyz)
+
+记录技术学习、项目实践和日常思考。支持文章、笔记、动态（status）三种内容形态，带归档、标签、系列和 RSS 订阅。
+
+## 技术栈
+
+- Next.js 15 / React 19，前台与 API 一体
+- Prisma 6 + MySQL，Redis 做缓存
+- pnpm 管理依赖，CI 自动部署
+- 管理后台在独立仓库 [my-blog-admin](https://github.com/Fly-Xu-cmd/my-blog-admin)
+
+## 功能一览
+
+- 文章 / 笔记 / 动态的发布与展示，Markdown 渲染
+- 标签、系列、归档，内容可按主题组织
+- RSS 订阅（/feed.xml）
+- 图片走七牛云缩略图，列表与封面加载做了性能优化
+- 管理接口鉴权、幂等键防重复提交、隐私内容审计脚本
+
+---
+
+以下为开发与部署文档。
+
 前台与 API 使用 Next.js 15 / React 19 / Prisma 6 / MySQL / Redis，后台在独立的 my-blog-admin 仓库。两仓均使用 pnpm 12.3.4，各自保留 pnpm-lock.yaml；CI 和部署使用 Node 24。旧 /frontend 链接继续重定向；内容 URL 不批量重写。
 
 ## 本地开发
